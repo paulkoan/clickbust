@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clickbust — Rewritten Headlines</title>
+<meta name="description" content="Clickbait-free headlines from your favourite sites">
+<meta name="robots" content="index, follow">
+<meta name="google-site-verification" content="HrPazGiSD1g-kaGJxhzL6YpOUAYGMlK4_nvy_uz4QAo" />
+<link rel="icon" type="image/png" href="https://www.google.com/s2/favicons?domain=cybr.fi&sz=32">
+
+<!-- Google Discover / News meta -->
+<meta property="og:title" content="Clickbust — Rewritten Headlines">
+<meta property="og:description" content="Clickbait-free headlines from your favourite sites">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://clickbust.cybr.fi">
+<meta property="og:image" content="https://clickbust.cybr.fi/assets/og-default.svg">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="Clickbust — Rewritten Headlines" href="https://clickbust.cybr.fi/feed.xml">
+
+<!-- JSON-LD Site schema for Google Discover -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Clickbust \u2014 Rewritten Headlines",
+  "url": "https://clickbust.cybr.fi",
+  "description": "Clickbait-free headlines from your favourite sites",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Paul Murphy",
+    "url": "https://clickbust.cybr.fi",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://clickbust.cybr.fi/assets/og-default.svg"
+    }
+  },
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": "https://clickbust.cybr.fi?q={search_term_string}"
+    },
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #0f0f0f;
+    color: #e0e0e0;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  header {
+    text-align: center;
+    padding: 40px 0 30px;
+    border-bottom: 1px solid #1e1e2e;
+    margin-bottom: 30px;
+  }
+  header h1 { font-size: 1.8rem; color: #fff; margin-bottom: 8px; }
+  header p { color: #888; font-size: 0.9rem; }
+  .nav-links { margin-top: 12px; }
+  .nav-links a {
+    color: #7c5cfc;
+    text-decoration: none;
+    font-size: 0.85rem;
+    margin: 0 8px;
+  }
+  .nav-links a:hover { text-decoration: underline; }
+  .preferred-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    color: #7c5cfc;
+    border: 1px solid #3a3a5c;
+    padding: 10px 22px;
+    border-radius: 24px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .preferred-source:hover {
+    border-color: #7c5cfc;
+    background: rgba(124, 92, 252, 0.08);
+  }
+  .preferred-source .icon { font-size: 1rem; }
+  .preferred-source .hint {
+    display: block;
+    color: #666;
+    font-size: 0.7rem;
+    font-weight: 400;
+    margin-top: 1px;
+  }
+  .article-card {
+    display: block;
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+    border: 1px solid #2a2a4a;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    color: inherit;
+  }
+  .article-card:hover { border-color: #7c5cfc; }
+  .article-card .card-inner {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  .article-card .card-thumb {
+    flex-shrink: 0;
+    width: 160px;
+    height: 100px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #2a2a4a;
+  }
+  @media (max-width: 600px) {
+    .article-card .card-inner { flex-direction: column; }
+    .article-card .card-thumb { width: 100%; height: auto; aspect-ratio: 16/9; }
+  }
+  .article-card .card-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .article-card .card-body { flex: 1; min-width: 0; }
+  .article-card h2 { font-size: 1.15rem; margin-bottom: 8px; line-height: 1.4; }
+  .article-card h2 .clickable-title { color: #e0e0e0; }
+  .article-card p.meta {
+    color: #666;
+    font-size: 0.8rem;
+    margin-bottom: 8px;
+  }
+  .article-card p.meta .site-tag {
+    display: inline-block;
+    background: #2a2a4a;
+    padding: 2px 8px;
+    border-radius: 10px;
+    color: #aaa;
+    font-size: 0.75rem;
+  }
+  .article-card .summary {
+    color: #999;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .article-card .clickbait-badge {
+    display: inline-block;
+    background: #3a1a1a;
+    color: #ff6b6b;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-left: 6px;
+  }
+  .original-title {
+    color: #666;
+    font-size: 0.8rem;
+    text-decoration: line-through;
+    margin-top: 6px;
+  }
+  footer {
+    text-align: center;
+    padding: 30px 0;
+    color: #555;
+    font-size: 0.8rem;
+  }
+  footer a { color: #7c5cfc; text-decoration: none; }
+  .stats {
+    text-align: center;
+    color: #666;
+    font-size: 0.85rem;
+    margin-bottom: 20px;
+  }
+  .site-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+  .site-card {
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    border: 1px solid #2a2a4a;
+    text-align: center;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    display: block;
+    color: inherit;
+  }
+  .site-card:hover { border-color: #7c5cfc; }
+  .site-card img {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+  .site-card h2 { font-size: 1.2rem; color: #fff; margin-bottom: 4px; }
+  .site-card p { color: #888; font-size: 0.85rem; }
+  .recent-section h3 {
+    font-size: 1rem;
+    color: #888;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: 24px 0;
+    font-size: 0.85rem;
+  }
+  .pagination a, .pagination span {
+    padding: 6px 12px;
+    border-radius: 6px;
+    color: #7c5cfc;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .pagination a:hover { background: rgba(124, 92, 252, 0.1); }
+  .pagination .current {
+    background: #7c5cfc;
+    color: #fff;
+    font-weight: 600;
+  }
+  .pagination .disabled { color: #444; pointer-events: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Clickbust — Rewritten Headlines</h1>
+  <p>Clickbait-free headlines from your favourite sites</p>
+  <div class="nav-links">
+    <a href="https://clickbust.cybr.fi/notes/">Notes</a>
+    <a href="https://clickbust.cybr.fi/about.html">About</a>
+  </div>
+  <div style="margin-top: 16px;">
+    <a href="https://google.com/preferences/source?q=clickbust.cybr.fi" class="preferred-source" target="_blank" rel="noopener">
+      <span class="icon">+</span>
+      <span>
+        Add Clickbust as preferred source
+        <span class="hint">Follow clickbust.cybr.fi in Google Discover to get clickbait-free headlines</span>
+      </span>
+    </a>
+  </div>
+</header>
+
+<div class="stats">
+  30 articles shown · 500 total · 9 sites · Generated 2026-12-06 00:03 UTC
+</div>
+
+<div class="site-grid">
+
+  <a href="/bgr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.bgr.com&sz=64" alt="" width="48" height="48">
+    <h2>BGR</h2>
+    <p>34 articles</p>
+  </a>
+
+  <a href="/cbr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.cbr.com&sz=64" alt="" width="48" height="48">
+    <h2>CBR</h2>
+    <p>108 articles</p>
+  </a>
+
+  <a href="/collider.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=collider.com&sz=64" alt="" width="48" height="48">
+    <h2>Collider</h2>
+    <p>108 articles</p>
+  </a>
+
+  <a href="/giant-freakin-robot.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.giantfreakinrobot.com&sz=64" alt="" width="48" height="48">
+    <h2>Giant Freakin Robot</h2>
+    <p>7 articles</p>
+  </a>
+
+  <a href="/looper.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.looper.com&sz=64" alt="" width="48" height="48">
+    <h2>Looper</h2>
+    <p>7 articles</p>
+  </a>
+
+  <a href="/movieweb.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.movieweb.com&sz=64" alt="" width="48" height="48">
+    <h2>Movieweb</h2>
+    <p>62 articles</p>
+  </a>
+
+  <a href="/polygon.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.polygon.com&sz=64" alt="" width="48" height="48">
+    <h2>Polygon</h2>
+    <p>42 articles</p>
+  </a>
+
+  <a href="/screenrant.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=screenrant.com&sz=64" alt="" width="48" height="48">
+    <h2>ScreenRant</h2>
+    <p>120 articles</p>
+  </a>
+
+  <a href="/the-direct.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=thedirect.com&sz=64" alt="" width="48" height="48">
+    <h2>The Direct</h2>
+    <p>12 articles</p>
+  </a>
+
+</div>
+
+<div class="recent-section">
+<h3>Recent Articles</h3>
+
+<main>
+
+<a href="https://thedirect.com/article/dave-filoni-grogu-future-the-mandalorian-and-grogu-movie-lucasfilm" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://images.thedirect.com/media/article_full/dave-filoni-grogu-future.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">The Direct</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Dave Filoni Says He Won't Allow Grogu's Future After 'The Mandalorian & Grogu' Movie To Become Filoni-fied Now That He's Lucasfilm's President
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Lucasfilm CEO Dave Filoni has shared his vision for Grogu's future in the world of Star Wars. The Mandalorian's sweet young apprentice captured hearts the minute he was introduced in the Disney+ series, unofficially dubbed "Baby Yoda" until his true &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/samurai-jack-where-to-stream-pluto-tv-free/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/05/vs-max-samuraijack-s1e1i-20-14.jpg?q=70&fit=crop&w=825&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Samurai Jack Is Now Streaming for Free on Pluto TV
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: One of the Best Cartoons Ever Made Is Now Streaming for Free on Pluto TV</div>
+      
+      
+      <div class="summary">There are plenty of animated shows where casual viewing is totally acceptable. If you’ve seen every episode of Futurama a dozen times and just want to half-watch it while you’re getting stuff done around the house, that’s fine.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/greatest-miniseries-6-episodes-ranked/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/08/the-little-drummer-girl-florence-pugh-1.jpeg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            8 Greatest 6-Episode Miniseries of All Time, Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Striking a perfect middle ground between the expansive scope that extended television series wield and the contained, taut plotting of films that can be absorbed in one sitting, miniseries have become something of a rising phenomenon in recent years.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/star-trek-picard-jeri-ryan-jonathan-frakes-brent-spiner-honest-assessment/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/seven-of-nine-picard-and-riker.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Star Trek: Picard Gets Honest Assessment From Jeri Ryan, Jonathan Frakes & Brent Spiner
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Star Trek: Picard gets an honest assessment of its behind-the-scenes goings-on from three of its stars, Brent Spiner, Jonathan Frakes, and Jeri Ryan.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/battlestar-galactica-game-2027-release/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/10/screenshot-2026-10-23-091719.png?q=70&fit=crop&w=825&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            New Battlestar Galactica Board Game Confirmed For 2027
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: New Battlestar Galactica Game Confirmed For 2027</div>
+      
+      
+      <div class="summary">Battlestar Galactica seems to be drawing more interest from fans over the last few years, despite there not being much in the way of newer traditional adaptations in recent times.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/2026-movies-better-than-project-hail-mary/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/06/ryan-gosling-as-ryland-grace-looking-at-rocky-in-project-hail-mary.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            7 Movies From 2026 That Are Even Better Than Project Hail Mary
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Project Hail Mary is one of the best movies of 2026 so far, but there are a handful of other movies released this year that are arguably even stronger.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/monomoon-pc-recommendation/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/monomoon-sitting-on-bench.jpg?q=49&fit=contain&w=1918&h=1080&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Metroidvania 'Monomoon' on Steam Is a Must-Play Puzzle Platformer
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Forget Silksong DLC, 2026's Best Metroidvania Is a Must-Play on Steam</div>
+      
+      
+      <div class="summary">Monomoon is a classic example of a video game that’s nearly impossible to talk about without giving away what makes it special.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/jason-statham-the-beekeeper-stream-free-tubi-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/11/10435164.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The Beekeeper Now Streaming Free on Tubi Ahead of Sequel
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Jason Statham's Near-Perfect 105-Minute Action Thriller Officially Hits Free Streaming Ahead of Sequel</div>
+      
+      
+      <div class="summary">Jason Statham's non-stop action thriller is officially getting a sequel, and before the sequel is released, now is your chance to watch the original action epic for free on streaming. Statham's action movies over the past few years haven't exactly be&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/daniel-craig-james-bond-no-time-to-die-streaming-peacock-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/06/no-time-to-die-daniel-craig-james-bond.jpg?q=49&fit=contain&w=2100&h=1050&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Robert Pattinson and Denis Villeneuve to Lead James Bond Reboot; No Time to Die on Peacock
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: The James Bond Movie That Changed 007 Forever Is Officially Back on Streaming</div>
+      
+      
+      <div class="summary">With the legendary James Bond franchise set to enter a new era with Robert Pattinson in the lead role and Denis Villeneuve at the helm, now's as good a time as any to revisit some of the franchise's highlights.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/best-far-side-comics-about-fairy-tales-nursery-rhymes/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2025/03/far-side-feature.jpg?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The Best Far Side Comics About Fairy Tales and Nursery Rhymes
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">While The Far Side strips occasionally parodied real people or referenced pop culture, Gary Larson wasn’t afraid to draw inspiration fromstranger places, like classic fairy tales and children’s nursery rhymes.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/steven-spielberg-into-the-west-beats-taylor-sheridan-westerns/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/keri-russell-jessica-capshaw-and-emily-holmes-ride-in-a-wagon-from-into-the-west.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Steven Spielberg's 'Into the West' Miniseries Surpasses Taylor Sheridan's '1883'
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Steven Spielberg’s 6-Part Western Beats Taylor Sheridan at His Own Game</div>
+      
+      
+      <div class="summary">Taylor Sheridan has spent the last several years convincing audiences that the Western belongs on television, and 1883 is the crown jewel of that argument. It ran for ten episodes, following a wagon train and a family's brutal road to Montana.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/unwatchable-sci-fi-book-to-movie-adaptations-list/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/11/ice-cube-in-the-terrible-war-of-the-worlds-adaptation.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            8 Most Unwatchable Sci-Fi Book-to-Movie Adaptations of All Time, Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The sci-fi genre includes some of the greatest book-to-movie adaptations ever, but some haven't achieved the same level of popularity and are instead avoided by fans as unwatchable failures.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/pokemon-unite-best-pokemon-new-players/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2022/10/Pokemon-Unite-Clefable-Promotional-Image.jpg?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Pokémon UNITE: Best Pokémon For New & Learning Players
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Being the best player on your team isn't necessary to secure victory, and it certainly isn't necessary to climb.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/alien-romulus-streaming-success-peacock-80-days-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/sharedimages/2024/06/alien-romulus-poster-showing-a-facehugger-attacking-a-human.jpeg?q=49&fit=contain&w=480&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Alien: Romulus Tops Streaming Charts on Peacock
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Ridley Scott’s Hit Sci-Fi Reboot Officially Takes Over Streaming Charts</div>
+      
+      
+      <div class="summary">Ridley Scott is on a bit of a cold streak right now, especially after his most recent movie struggled at the box office under the weight of a bloated budget.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2333252/common-mistake-cause-headphones-break-faster/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/the-common-mistake-thats-wearing-out-your-headphones-faster/buying-a-headphone-case-can-help-prevent-wired-headphone-wear-1796204406.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Improper Cable Storage Can Wear Out Your Wired Headphones Faster
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: The Common Mistake That's Wearing Out Your Headphones Faster</div>
+      
+      
+      <div class="summary">The Common Mistake That's Wearing Out Your Headphones Faster YouraPechkin/Shutterstock We may receive a commission on purchases made from links. By many accounts, wired headphones are officially back in style, to the great delight of many experiencin&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/ridley-scott-raised-by-wolves-hbo-peak-scifi/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/08/tcdraby_h7097.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Ridley Scott's Canceled Series 'Raised by Wolves' Is a Must-Watch Sci-Fi
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Forget Blade Runner 2099, Ridley Scott’s Canceled Sci-Fi Series Is Westworld Meets Blade Runner</div>
+      
+      
+      <div class="summary">The premise of Blade Runner 2099 is an easy sell. Give us more time in the world where Ridley Scott made the question of what it means to be human feel like a matter of life and death. But my favorite version of that question in Scott’s science ficti&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/legend-zelda-next-remake-link-between-worlds-problem/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/princess-hilda-from-the-legend-of-zelda-a-link-between-worlds.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            A Link Between Worlds Remake Faces Major Dual-Screen Hurdle
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: New Legend Of Zelda Remake Has One Major Hurdle To Clear</div>
+      
+      
+      <div class="summary">If internet leaks and rumors are to be believed, it sounds like the next remake in development for The Legend of Zelda series will be one of the most beloved games in the franchise: A Link Between Worlds​​​​​.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/the-best-doctor-who-christmas-specials-ranked/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/doctor-who-christmas-list-smith.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            A Definitive List of Every 'Doctor Who' Christmas Episode, Ranked From Worst to Best
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">As a Brit, I’ve always loved a good televised Christmas special. There’s nothing better than settling down on Christmas Eve, Christmas Day, or even Boxing Day to enjoy a standalone or extended episode of your favorite series. While U.S.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/anya-taylor-joy-alexander-skarsgard-the-northman-streaming-peacock-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/11/olga.jpg?q=49&fit=contain&w=2800&h=1575&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The Northman Starring Anya Taylor-Joy Now Streaming on Peacock
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Anya Taylor-Joy's Near-Perfect Historical Epic Officially Finds a New Streaming Home</div>
+      
+      
+      <div class="summary">With a new movie from director Robert Eggers around the corner, fans have the perfect opportunity to revisit some of his past work at home.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/behemoth-tony-gilroy-eva-victor-interview/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/12/behemoth-tony-gilroy-eva-victor-interview.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Tony Gilroy Talks Behemoth!, Andor 4K, and a Dropped Script
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: ‘Andor’ Creator Tony Gilroy Reveals the Movie He Still Regrets Not Making 15 Years Later</div>
+      
+      
+      <div class="summary">Summary Collider's Steve Weintraub talks with Tony Gilroy and Eva Victor for Behemoth!. The pair discuss the Andor team's behind-the-scenes influence on the film, Victor's performance with Pedro Pascal, and reflect on career regrets.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/jon-bernthal-taylor-sheridan-those-who-wish-me-dead-leaving-netflix-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/11/those-who-wish-me-dead-jon-bernthal.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Those Who Wish Me Dead Leaves Netflix, Now Streaming on Vix
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Jon Bernthal’s 100-Minute Taylor Sheridan Western Officially Says Goodbye to Netflix</div>
+      
+      
+      <div class="summary">2026 has been a record-shattering year for Jon Bernthal, who had a somewhat quiet lead into the year with only a few projects in 2024 and 2025.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/fallout-shelter-the-experiment-release-date-january-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/08/fallout-season-2-walton-goggins-as-the-ghoul.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Fallout Shelter: The Experiment Reality Show Premieres on Prime Video in 2027
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Prime Video’s First ‘Fallout’ Spin-Off Officially Premieres in 2027</div>
+      
+      
+      <div class="summary">Adaptations are inherently riskier than original ideas. Whether it's books, games, short stories, or internet phenomena, adapting a pre-existing story for a different medium can be a challenge because it must fit that medium without alienating fans o&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/peanuts-best-peppermint-patty-quote/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/08/peanuts-marcie-peppermint-patty-charlie-brown.jpg?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            26 Years Later, Peppermint Patty's Final 'Peanuts' Strip Is Still Her Most Memorable Quote
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Here's an interesting fact about Peanuts: Peppermint Patty has a full canonical name, which was mentioned only once. It’s Patricia Reichardt, as revealed in the Jan. 15, 1972, comic strip​​​​​​​.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/bosch-michael-connnelly-the-hollow-aging-flashbacks/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/11/the-hollow-bosch.jpeg?q=49&fit=crop&w=750&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The Hollow Solves Bosch's Aging Problem with Dual Timelines
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Michael Connelly’s New Bosch Book Solves 1 Major Franchise Problem</div>
+      
+      
+      <div class="summary">Michael Connelly’s newest book, The Hollow, found the perfect solution to a problem that has loomed over the Bosch franchise for years. Bosch is undeniably one of the most beloved crime series of all time, with an impressive 26 main novels.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/blind-descent-open-world-co-op-game-free-steam/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/blind-descent-open-world.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Free Open-World Sci-Fi Game Blind Descent Available on Steam Now
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Free Open-World Sci-Fi Game Is Available On Steam Now</div>
+      
+      
+      <div class="summary">Free play tests over on Steam are often a dime a dozen, but they are also a great way for players to get to grips with a title and decide whether they are worth handing over some cash for after launch.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/calvin-hobbes-love/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/calvin-and-hobbes-weirdos-from-another-planet-closing-art.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            33 Years Later, the Best 'Calvin and Hobbes' Quote About Love Is Still an All-Time Classic
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">"What did Calvin and Hobbes have to say on the subject of love?" my editor asked, because he enjoys giving me strange challenges. (Send help.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/jason-statham-mutiny-streaming-starz-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/06/jason-statham.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Mutiny Starring Jason Statham Now Streaming on Starz
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Jason Statham’s 2026 Action Thriller Officially Scores a New Streaming Home</div>
+      
+      
+      <div class="summary">Everyone's favorite British ass-kicker, Jason Statham, is making a habit of bringing fire to our cold Januaries with a brand-new, adrenaline-fueled action movie.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/twilight-of-the-gods-netflix-norse-mythology-fantasy-series/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2024/09/a-battle-scene-from-the-twilight-of-the-gods-trailer.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Twilight of the Gods Blends Vikings and God of War on Netflix
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Vikings Meets God Of War In Netflix's 8-Episode Fantasy Series</div>
+      
+      
+      <div class="summary">Two of the best stories about Norse mythology and history of the 21st century, Vikings and God of War, come together in Netflix's eight-episode series created by Zack Snyder.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://thedirect.com/article/daredevil-born-again-season-3-vincent-donofrio-kingpin" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://images.thedirect.com/media/article_full/daredevil-kingpin-era.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">The Direct</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Daredevil: Born Again Season 3 Is the End of an Era for Vincent D'Onofrio's Kingpin
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Kingpin, played by Vincent D'Onofrio in both Daredevil and Daredevil: Born Again, has always been the master of his domain, whether behind bars or on New York City's streets.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/sharp-objects-thriller-not-easy-binge/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/03/image-4.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Sharp Objects: HBO's Dark Psychological Thriller Is Difficult but Rewarding
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: HBO's 8-Part Thriller Masterpiece Is Not An Easy Binge, But It's Worth Every Minute</div>
+      
+      
+      <div class="summary">Although one of HBO’s best psychological thrillers is far from an easy watch, this doesn’t mean that viewers shouldn’t seek out the series. As far as genre classifications go, the term “psychological thriller” isn’t the most helpful tag under the sun&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+</main>
+
+
+<div class="pagination">
+  
+    
+      <a href="https://clickbust.cybr.fi/page/9.html">&laquo; Newer</a>
+    
+  
+
+  
+    
+      <a href="https://clickbust.cybr.fi/">1</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/2.html">2</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/3.html">3</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/4.html">4</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/5.html">5</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/6.html">6</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/7.html">7</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/8.html">8</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/9.html">9</a>
+    
+  
+    
+      <span class="current">10</span>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/11.html">11</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/12.html">12</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/13.html">13</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/14.html">14</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/15.html">15</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/16.html">16</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/17.html">17</a>
+    
+  
+
+  
+    <a href="https://clickbust.cybr.fi/page/11.html">Older &raquo;</a>
+  
+</div>
+
+
+</div>
+
+<footer>
+  <p>Powered by <a href="https://github.com/paulkoan/clickbust">Clickbust</a> · All articles link to original sources</p>
+</footer>
+</body>
+</html>

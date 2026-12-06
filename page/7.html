@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clickbust — Rewritten Headlines</title>
+<meta name="description" content="Clickbait-free headlines from your favourite sites">
+<meta name="robots" content="index, follow">
+<meta name="google-site-verification" content="HrPazGiSD1g-kaGJxhzL6YpOUAYGMlK4_nvy_uz4QAo" />
+<link rel="icon" type="image/png" href="https://www.google.com/s2/favicons?domain=cybr.fi&sz=32">
+
+<!-- Google Discover / News meta -->
+<meta property="og:title" content="Clickbust — Rewritten Headlines">
+<meta property="og:description" content="Clickbait-free headlines from your favourite sites">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://clickbust.cybr.fi">
+<meta property="og:image" content="https://clickbust.cybr.fi/assets/og-default.svg">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="Clickbust — Rewritten Headlines" href="https://clickbust.cybr.fi/feed.xml">
+
+<!-- JSON-LD Site schema for Google Discover -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Clickbust \u2014 Rewritten Headlines",
+  "url": "https://clickbust.cybr.fi",
+  "description": "Clickbait-free headlines from your favourite sites",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Paul Murphy",
+    "url": "https://clickbust.cybr.fi",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://clickbust.cybr.fi/assets/og-default.svg"
+    }
+  },
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": "https://clickbust.cybr.fi?q={search_term_string}"
+    },
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #0f0f0f;
+    color: #e0e0e0;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  header {
+    text-align: center;
+    padding: 40px 0 30px;
+    border-bottom: 1px solid #1e1e2e;
+    margin-bottom: 30px;
+  }
+  header h1 { font-size: 1.8rem; color: #fff; margin-bottom: 8px; }
+  header p { color: #888; font-size: 0.9rem; }
+  .nav-links { margin-top: 12px; }
+  .nav-links a {
+    color: #7c5cfc;
+    text-decoration: none;
+    font-size: 0.85rem;
+    margin: 0 8px;
+  }
+  .nav-links a:hover { text-decoration: underline; }
+  .preferred-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    color: #7c5cfc;
+    border: 1px solid #3a3a5c;
+    padding: 10px 22px;
+    border-radius: 24px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .preferred-source:hover {
+    border-color: #7c5cfc;
+    background: rgba(124, 92, 252, 0.08);
+  }
+  .preferred-source .icon { font-size: 1rem; }
+  .preferred-source .hint {
+    display: block;
+    color: #666;
+    font-size: 0.7rem;
+    font-weight: 400;
+    margin-top: 1px;
+  }
+  .article-card {
+    display: block;
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+    border: 1px solid #2a2a4a;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    color: inherit;
+  }
+  .article-card:hover { border-color: #7c5cfc; }
+  .article-card .card-inner {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  .article-card .card-thumb {
+    flex-shrink: 0;
+    width: 160px;
+    height: 100px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #2a2a4a;
+  }
+  @media (max-width: 600px) {
+    .article-card .card-inner { flex-direction: column; }
+    .article-card .card-thumb { width: 100%; height: auto; aspect-ratio: 16/9; }
+  }
+  .article-card .card-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .article-card .card-body { flex: 1; min-width: 0; }
+  .article-card h2 { font-size: 1.15rem; margin-bottom: 8px; line-height: 1.4; }
+  .article-card h2 .clickable-title { color: #e0e0e0; }
+  .article-card p.meta {
+    color: #666;
+    font-size: 0.8rem;
+    margin-bottom: 8px;
+  }
+  .article-card p.meta .site-tag {
+    display: inline-block;
+    background: #2a2a4a;
+    padding: 2px 8px;
+    border-radius: 10px;
+    color: #aaa;
+    font-size: 0.75rem;
+  }
+  .article-card .summary {
+    color: #999;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .article-card .clickbait-badge {
+    display: inline-block;
+    background: #3a1a1a;
+    color: #ff6b6b;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-left: 6px;
+  }
+  .original-title {
+    color: #666;
+    font-size: 0.8rem;
+    text-decoration: line-through;
+    margin-top: 6px;
+  }
+  footer {
+    text-align: center;
+    padding: 30px 0;
+    color: #555;
+    font-size: 0.8rem;
+  }
+  footer a { color: #7c5cfc; text-decoration: none; }
+  .stats {
+    text-align: center;
+    color: #666;
+    font-size: 0.85rem;
+    margin-bottom: 20px;
+  }
+  .site-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+  .site-card {
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    border: 1px solid #2a2a4a;
+    text-align: center;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    display: block;
+    color: inherit;
+  }
+  .site-card:hover { border-color: #7c5cfc; }
+  .site-card img {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+  .site-card h2 { font-size: 1.2rem; color: #fff; margin-bottom: 4px; }
+  .site-card p { color: #888; font-size: 0.85rem; }
+  .recent-section h3 {
+    font-size: 1rem;
+    color: #888;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: 24px 0;
+    font-size: 0.85rem;
+  }
+  .pagination a, .pagination span {
+    padding: 6px 12px;
+    border-radius: 6px;
+    color: #7c5cfc;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .pagination a:hover { background: rgba(124, 92, 252, 0.1); }
+  .pagination .current {
+    background: #7c5cfc;
+    color: #fff;
+    font-weight: 600;
+  }
+  .pagination .disabled { color: #444; pointer-events: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Clickbust — Rewritten Headlines</h1>
+  <p>Clickbait-free headlines from your favourite sites</p>
+  <div class="nav-links">
+    <a href="https://clickbust.cybr.fi/notes/">Notes</a>
+    <a href="https://clickbust.cybr.fi/about.html">About</a>
+  </div>
+  <div style="margin-top: 16px;">
+    <a href="https://google.com/preferences/source?q=clickbust.cybr.fi" class="preferred-source" target="_blank" rel="noopener">
+      <span class="icon">+</span>
+      <span>
+        Add Clickbust as preferred source
+        <span class="hint">Follow clickbust.cybr.fi in Google Discover to get clickbait-free headlines</span>
+      </span>
+    </a>
+  </div>
+</header>
+
+<div class="stats">
+  30 articles shown · 500 total · 9 sites · Generated 2026-12-06 00:03 UTC
+</div>
+
+<div class="site-grid">
+
+  <a href="/bgr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.bgr.com&sz=64" alt="" width="48" height="48">
+    <h2>BGR</h2>
+    <p>34 articles</p>
+  </a>
+
+  <a href="/cbr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.cbr.com&sz=64" alt="" width="48" height="48">
+    <h2>CBR</h2>
+    <p>108 articles</p>
+  </a>
+
+  <a href="/collider.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=collider.com&sz=64" alt="" width="48" height="48">
+    <h2>Collider</h2>
+    <p>108 articles</p>
+  </a>
+
+  <a href="/giant-freakin-robot.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.giantfreakinrobot.com&sz=64" alt="" width="48" height="48">
+    <h2>Giant Freakin Robot</h2>
+    <p>7 articles</p>
+  </a>
+
+  <a href="/looper.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.looper.com&sz=64" alt="" width="48" height="48">
+    <h2>Looper</h2>
+    <p>7 articles</p>
+  </a>
+
+  <a href="/movieweb.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.movieweb.com&sz=64" alt="" width="48" height="48">
+    <h2>Movieweb</h2>
+    <p>62 articles</p>
+  </a>
+
+  <a href="/polygon.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.polygon.com&sz=64" alt="" width="48" height="48">
+    <h2>Polygon</h2>
+    <p>42 articles</p>
+  </a>
+
+  <a href="/screenrant.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=screenrant.com&sz=64" alt="" width="48" height="48">
+    <h2>ScreenRant</h2>
+    <p>120 articles</p>
+  </a>
+
+  <a href="/the-direct.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=thedirect.com&sz=64" alt="" width="48" height="48">
+    <h2>The Direct</h2>
+    <p>12 articles</p>
+  </a>
+
+</div>
+
+<div class="recent-section">
+<h3>Recent Articles</h3>
+
+<main>
+
+<a href="https://screenrant.com/minecraft-best-diamond-farm-seeds/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2023/07/minecraftseeds_diamonds.jpg?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            12 Best Seeds For Diamonds In Minecraft
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Diamonds are one of the rarest and most valuable minerals in Minecraft, but by using custom seeds, players can track down this rare mineral with ease.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/classic-daredevil-villain-stilt-man-marvel-studios-first-look/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/neighborhood-spider-man-1-page-1.jpg?q=49&fit=contain&w=1920&h=2924&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Stilt-Man to Make Marvel Studios Debut in Your Friendly Neighborhood Spider-Man Season 2
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Classic Daredevil Villain Is Finally Getting His Marvel Studios Debut Ahead Of Born Again Season 3</div>
+      
+      
+      <div class="summary">Following Daredevil’s cancellation after three seasons in 2018, it seemed as though this chapter of The Man Without Fear’s media history was over.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/doctor-doom-mcu-heroes-taken-ranked-power-avengers-doomsday/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/09/elizabeth-olsen-as-scarlet-witch-in-doctor-strange-in-the-multiverse-of-madness.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Every MCU Hero Captured By Doctor Doom, Ranked By How Powerful They Are
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Warning: Contains spoilers for Spider-Man: (Brand New) Brand New Day! Doctor Doom has rounded up some of the most powerful MCU heroes ahead of Avengers: Doomsday.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/chekovs-only-time-as-a-star-trek-captain-was-officially-just-pretend/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/chekov-first-star-trek-appearance.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Chekov's Only Time As A Star Trek Captain Was Officially Just Pretend
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Pavel Chekov (Walter Koenig) had a distinguished Starfleet career, but his only time as a Star Trek captain was pretend, and it was thanks to William Shatner. Walter Koenig, who was a talented writer and director as well as an actor, passed away in O&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/chrono-trigger-march-2027-new-figures-release/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/06/chrono-trigger-key-art.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Chrono Trigger Officially Returns March 2027 With New Release
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Chrono Trigger is making an official return to the world with a new release scheduled to happen in March 2027, so mark your calendar if you’re a fan of the game.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/blade-runner-2099streaming-hit-prime-video-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/11/movieweb-featured-image-template-2026-11-25t095122-882.jpg?q=49&fit=contain&w=1920&h=1080&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Blade Runner 2099 Becomes One of Prime Video's Biggest Streaming Hits
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Ridley Scott's New Sci-Fi Action Thriller Just Became One of Prime Video's Biggest Streaming Hits</div>
+      
+      
+      <div class="summary">It didn't take long for Ridley Scott's new sci-fi action thriller to take over Prime Video, as after just one week, the eight-part series is already one of the most popular shows on streaming. Released on Nov.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/mob-city-streaming-recommendation/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2025/02/jon-bernthal-in-mob-city.jpg?q=49&fit=crop&w=875&h=540&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Mob City: Jon Bernthal's 1940s Crime Thriller Series Is Still a Perfect Weekend Binge
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: 13 Years Later, Jon Bernthal’s 6-Episode Crime Thriller Is Still a Perfect Weekend Binge</div>
+      
+      
+      <div class="summary">Jon Bernthal is enjoying one of the best stretches of his career, turning raw intensity, vulnerability, and volatile charm into some of his most acclaimed work. Yet the signs were there long before he became a household name.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/tom-cruise-sci-fi-war-of-the-worlds-streaming-success-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2024/04/war-of-the-worlds-tom-cruise.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Tom Cruise's 'War of the Worlds' (2005) Hits HBO Max Global Top 10, Unavailable in US
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Tom Cruise's 21-Year-Old Sci-Fi Blockbuster Is a Streaming Hit After Failed Reboot</div>
+      
+      
+      <div class="summary">Tom Cruise's masterpiece sci-fi alien invasion movie War of the Worlds is enjoying worldwide success on its new streaming home. There's one major catch for U.S. viewers, though. FlixPatrol show's Cruise's 2005 version of War of the Worlds is #7 on HB&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/crunchyroll-anime-movies-perfect-from-start-to-finish/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2025/11/reze-1.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            7 Crunchyroll Anime Movies That Are Perfect From Start to Finish
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Crunchyroll is the premier anime streamer, hosting over 1000 unique titles to discover, explore, and celebrate. The majority of Crunchyroll's library is made up of series, OVAs, and ONAs, but the streamer also features a standout selection of anime m&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/sugar-apple-tv-undisputed-mystery-masterpiece/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/05/colin-farrell-sugar-season-2.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Apple TV+ Noir Series 'Sugar' With Colin Farrell Is a Critically Acclaimed 8-Episode Mystery
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Apple TV's 8-Episode Noir Gem Is Streaming's Undisputed Mystery TV Masterpiece</div>
+      
+      
+      <div class="summary">Apple TV's desire for high-quality programming, compared to other major streamers like Netflix and Amazon Prime Video, shows that the streamer is willing to take larger risks.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/netflix-pride-and-prejudice-show-rotten-tomatoes-audience-score-record/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/jack-lowden-as-mr-darcy-riding-a-horse-in-pride-and-prejudice.jpg?q=49&fit=contain&w=1920&h=1080&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Netflix's Pride and Prejudice Starring Jack Lowden Debuts with 28% Rotten Tomatoes Audience Score
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Slow Horses Star's New Netflix Adaptation Officially Sets Rotten Tomatoes Audience Record</div>
+      
+      
+      <div class="summary">Despite Netflix adapting one of Jane Austen's greatest classics, it doesn't exactly make viewers swoon. Austen's Regency-era romance Pride and Prejudice follows the iconic love story between the wealthy, reserved Mr. Darcy and the clever young woman &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/mckenna-grace-hunger-games-sunrise-on-the-reaping-box-office-week-3-domestic-chart-result/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/11/mckenna-grace-as-in-the-hunger-games-sunrise-on-the-reaping.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The Odyssey's Streak At No. 1 Beaten By The Hunger Games: Sunrise On The Reaping
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The Hunger Games: Sunrise on the Reaping is extending its victory streak. The latest installment in the six-film Hunger Games franchise, which adapts Suzanne Collins' dystopian young adult book series of the same name, is 2026's Sunrise on the Reapin&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/gta-6-national-library-of-france-archive/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/11/grand-theft-auto-6-jason-and-lucia-kiss.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Rockstar Just Preserved GTA 6's Development In An Unprecedented Way
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">It's undeniable that Grand Theft Auto 6 will be one of the most important games of the decade, so efforts to preserve it are certainly appreciated. According to a new report, Rockstar has ensured that the game and its development process will be pres&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/jj-abrams-magic-castle-movie/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/11/instar56047130-cropped.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            J.J. Abrams Teams With Wednesday Creators for Sony's New Magic Castle Movie
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">J.J. Abrams and Bad Robot are officially taking the lead in developing Sony's Magic Castle feature film. Better yet, some of Hollywood's biggest names are also attached to the unexpected project. Per Deadline, the upcoming film will be based on the i&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2333297/do-google-nest-devices-require-professional-installation/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/do-google-nest-devices-require-professional-installation/l-intro-1796214119.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Do Google Nest Devices Require Professional Installation?
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Do Google Nest Devices Require Professional Installation? CC Photo Labs/Shutterstock We may receive a commission on purchases made from links. If you want to make your home smarter, then filling it with smart devices is a good place to start.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/world-war-2-behind-enemy-lines-josh-brolin-netflix/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/09/netflix-logo.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Netflix's WWII Catalog Features 'Nuremberg' and Other Recent Hits
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Netflix’s New World War II Series Officially Takes Viewers Behind Enemy Lines</div>
+      
+      
+      <div class="summary">It has been a tremendous year for fans of historical storytelling, particularly focusing on World War II. Now, a new show on Netflix is building on the momentum of earlier hits such as Pressure, starring Brendan Fraser and Andrew Scott, and the epic &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/james-bond-26-robert-pattinson-hollywood-franchises-change/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/james-bond-26-s-history-making-64-year-rule-break-confirms-a-major-hollywood-change.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            James Bond 26's History-Making 64-Year Rule Break Confirms A Major Hollywood Change
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Robert Pattinson is the next James Bond, and that single casting decision shows how much Hollywood is changing. Daniel Craig has had a staggering run as 007, playing Bond from 2006's Casino Royale through to 2021's No Time To Die.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/gta-6-pay-refuse-dumpster-lawyer/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/grand-theft-auto-vi_20261205101044_.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            GTA 6: Should You Pay The Dumpster Lawyer Or Refuse?
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Grand Theft Auto 6 has no shortage of random encounters with strangers throughout Leonida, many of which can lead to unique rewards that are easy to miss.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/disney-hexed-billie-father-identity-revealed/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/12/hexed_exclusive_1024.jpg?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Disney’s ‘Hexed’ Creators Officially Debunk a Wild Fan Theory
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">One of the greatest joys of Disney introducing an entirely original fantasy universe is watching how quickly audiences start developing their own theories about its characters.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/sonic-the-hedgehog-new-crossover-collection-december-18/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/09/sonic-the-hedgehog-3-and-knuckles.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Sonic the Hedgehog Returns With New Crossover Collection December 18
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Sonic & Friends is about to make some major waves ahead of the Christmas holiday, and they're bringing some seriously kawaii merchandise along for the ride.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/king-of-the-hill-best-episodes/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/tcdkiof_fe053-1.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            King Of The Hill's 30 Best Episodes
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The best King of the Hill episodes are hilarious, heartfelt, and at the same time a biting satire of some of the stranger values of American culture.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/the-man-with-the-bag-nielsen-ratings/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/11/the-man-with-the-bag.jpg?q=49&fit=contain&w=1920&h=1080&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The Man with the Bag Receives Mixed Audience Score on Rotten Tomatoes
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Audiences Officially Deliver Their Verdict on Alan Ritchson's New 114-Minute Action Movie</div>
+      
+      
+      <div class="summary">Arnold Schwarzenegger's long-awaited return to Christmas movies hasn't exactly been the holiday treat many were hoping for.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/afterlife-with-archied-december-2026-casting/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/chorus/uploads/chorus_asset/file/21954329/RVD305b_0121b.jpg?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Afterlife With Archie Casts Cheryl Blossom, Reggie Mantle, and More Recurring Characters
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Zombie Apocalypse Archie Show Casts More Iconic Characters</div>
+      
+      
+      <div class="summary">Afterlife With Archie, a new show based on the Archie Comics series in which the residents of Riverdale must survive a zombie apocalypse, continues to beef up its cast. That includes casting the show's versions of iconic characters like Cheryl Blosso&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2336293/george-lucas-directed-sci-fi-movies-ranked/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/every-sci-fi-movie-directed-by-george-lucas-ranked/l-intro-1796406347.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Every Sci-Fi Movie Directed By George Lucas, Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Every Sci-Fi Movie Directed By George Lucas, Ranked Kevin Mazur/Getty Images George Lucas' career might well have included the action-adventure of a famous archaeologist, or even a splash of teenage angst in "American Graffiti," but the genre the wri&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/anatomy-of-a-scandal-courtroom-thriller-psychological-suspense/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2022/08/anatomy-of-a-scandal-sienna-miller-social-featured.jpg?q=70&fit=crop&w=825&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Netflix's 'Anatomy of a Scandal' Is a 6-Episode Masterclass in Psychological Suspense
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Netflix’s 6-Episode Courtroom Thriller Is a Masterclass in Psychological Suspense</div>
+      
+      
+      <div class="summary">Netflix features a lot of psychological thrillers, but now and then, a show or movie makes an outstanding case for emptying your schedule and spending all your time watching; Anatomy of a Scandal is an example of those rare occurrences.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/emma-darcy-zendaya-alex-garland-sci-fi-movie-update/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/12/emma-darcy-exclusive.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Emma D’Arcy Officially Breaks Silence on Joining Zendaya’s New A24 Sci-Fi Movie
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Zendaya is one of several actors who have had an incredible 2026. Alongside her real-life husband, Tom Holland, Zendaya has starred in the two biggest films of the year so far.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/strongest-japan-exclusive-transformers-of-all-time-ranked/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/02/transformers-victory-star-saber.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            7 Strongest Japan-Exclusive Transformers of All-Time, Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Takara treated the Japanese Transformers anime as a platform for increasing intensity, and the results are bigger than anything The Transformers showed Western audiences. Writers invented new energy sources, combined warriors into single weapons and &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/the-lord-of-the-rings-the-hunt-for-gollum-plot-details-elijah-wood/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/sharedimages/2026/12/the-lord-of-the-rings_-the-hunt-for-gollum-poster.jpg?q=49&fit=contain&w=480&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Elijah Wood Reveals Plot Details for 'The Lord of the Rings: The Hunt for Gollum'
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Elijah Wood Officially Reveals First Plot Details for New Lord of the Rings Movie</div>
+      
+      
+      <div class="summary">It's genuinely difficult to think of a fantasy character more iconic than Andy Serkis' Gollum (or Smeagol to those who know him on a more personal level) in Peter Jackson's The Lord of the Rings trilogy.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2330497/accessories-should-be-every-camera-bag/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/10-accessories-that-should-be-in-every-camera-bag/l-intro-1795822194.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            10 Accessories That Should Be In Every Camera Bag
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">10 Accessories That Should Be In Every Camera Bag fatimahramlan91/Shutterstock We may receive a commission on purchases made from links. Whether you're a beginner or expert photographer, your camera isn't the only thing that you'll need for your hobb&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/jack-ryan-ghost-war-prime-video-streaming-hit-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/07/john-krasinski-in-tom-clancy-s-jack-ryan-ghost-war.jpg?q=49&fit=contain&w=1920&h=1080&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Tom Clancy's Jack Ryan: Ghost War Becomes One of Prime Video's Biggest Streaming Hits of 2026
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Prime Video's 107-Minute Action Thriller Officially Crowned One of the Year's Biggest Streaming Hits</div>
+      
+      
+      <div class="summary">As the annual streaming rankings come to a close, Prime Video has another major hit on its hands. Inspired by the series of the same name, which is based on Tom Clancy's books, this 106-minute action thriller brings its familiar characters back for a&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+</main>
+
+
+<div class="pagination">
+  
+    
+      <a href="https://clickbust.cybr.fi/page/6.html">&laquo; Newer</a>
+    
+  
+
+  
+    
+      <a href="https://clickbust.cybr.fi/">1</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/2.html">2</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/3.html">3</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/4.html">4</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/5.html">5</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/6.html">6</a>
+    
+  
+    
+      <span class="current">7</span>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/8.html">8</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/9.html">9</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/10.html">10</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/11.html">11</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/12.html">12</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/13.html">13</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/14.html">14</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/15.html">15</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/16.html">16</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/17.html">17</a>
+    
+  
+
+  
+    <a href="https://clickbust.cybr.fi/page/8.html">Older &raquo;</a>
+  
+</div>
+
+
+</div>
+
+<footer>
+  <p>Powered by <a href="https://github.com/paulkoan/clickbust">Clickbust</a> · All articles link to original sources</p>
+</footer>
+</body>
+</html>

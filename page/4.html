@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clickbust — Rewritten Headlines</title>
+<meta name="description" content="Clickbait-free headlines from your favourite sites">
+<meta name="robots" content="index, follow">
+<meta name="google-site-verification" content="HrPazGiSD1g-kaGJxhzL6YpOUAYGMlK4_nvy_uz4QAo" />
+<link rel="icon" type="image/png" href="https://www.google.com/s2/favicons?domain=cybr.fi&sz=32">
+
+<!-- Google Discover / News meta -->
+<meta property="og:title" content="Clickbust — Rewritten Headlines">
+<meta property="og:description" content="Clickbait-free headlines from your favourite sites">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://clickbust.cybr.fi">
+<meta property="og:image" content="https://clickbust.cybr.fi/assets/og-default.svg">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="Clickbust — Rewritten Headlines" href="https://clickbust.cybr.fi/feed.xml">
+
+<!-- JSON-LD Site schema for Google Discover -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Clickbust \u2014 Rewritten Headlines",
+  "url": "https://clickbust.cybr.fi",
+  "description": "Clickbait-free headlines from your favourite sites",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Paul Murphy",
+    "url": "https://clickbust.cybr.fi",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://clickbust.cybr.fi/assets/og-default.svg"
+    }
+  },
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": "https://clickbust.cybr.fi?q={search_term_string}"
+    },
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #0f0f0f;
+    color: #e0e0e0;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  header {
+    text-align: center;
+    padding: 40px 0 30px;
+    border-bottom: 1px solid #1e1e2e;
+    margin-bottom: 30px;
+  }
+  header h1 { font-size: 1.8rem; color: #fff; margin-bottom: 8px; }
+  header p { color: #888; font-size: 0.9rem; }
+  .nav-links { margin-top: 12px; }
+  .nav-links a {
+    color: #7c5cfc;
+    text-decoration: none;
+    font-size: 0.85rem;
+    margin: 0 8px;
+  }
+  .nav-links a:hover { text-decoration: underline; }
+  .preferred-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    color: #7c5cfc;
+    border: 1px solid #3a3a5c;
+    padding: 10px 22px;
+    border-radius: 24px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .preferred-source:hover {
+    border-color: #7c5cfc;
+    background: rgba(124, 92, 252, 0.08);
+  }
+  .preferred-source .icon { font-size: 1rem; }
+  .preferred-source .hint {
+    display: block;
+    color: #666;
+    font-size: 0.7rem;
+    font-weight: 400;
+    margin-top: 1px;
+  }
+  .article-card {
+    display: block;
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+    border: 1px solid #2a2a4a;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    color: inherit;
+  }
+  .article-card:hover { border-color: #7c5cfc; }
+  .article-card .card-inner {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  .article-card .card-thumb {
+    flex-shrink: 0;
+    width: 160px;
+    height: 100px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #2a2a4a;
+  }
+  @media (max-width: 600px) {
+    .article-card .card-inner { flex-direction: column; }
+    .article-card .card-thumb { width: 100%; height: auto; aspect-ratio: 16/9; }
+  }
+  .article-card .card-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .article-card .card-body { flex: 1; min-width: 0; }
+  .article-card h2 { font-size: 1.15rem; margin-bottom: 8px; line-height: 1.4; }
+  .article-card h2 .clickable-title { color: #e0e0e0; }
+  .article-card p.meta {
+    color: #666;
+    font-size: 0.8rem;
+    margin-bottom: 8px;
+  }
+  .article-card p.meta .site-tag {
+    display: inline-block;
+    background: #2a2a4a;
+    padding: 2px 8px;
+    border-radius: 10px;
+    color: #aaa;
+    font-size: 0.75rem;
+  }
+  .article-card .summary {
+    color: #999;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .article-card .clickbait-badge {
+    display: inline-block;
+    background: #3a1a1a;
+    color: #ff6b6b;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-left: 6px;
+  }
+  .original-title {
+    color: #666;
+    font-size: 0.8rem;
+    text-decoration: line-through;
+    margin-top: 6px;
+  }
+  footer {
+    text-align: center;
+    padding: 30px 0;
+    color: #555;
+    font-size: 0.8rem;
+  }
+  footer a { color: #7c5cfc; text-decoration: none; }
+  .stats {
+    text-align: center;
+    color: #666;
+    font-size: 0.85rem;
+    margin-bottom: 20px;
+  }
+  .site-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+  .site-card {
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    border: 1px solid #2a2a4a;
+    text-align: center;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    display: block;
+    color: inherit;
+  }
+  .site-card:hover { border-color: #7c5cfc; }
+  .site-card img {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+  .site-card h2 { font-size: 1.2rem; color: #fff; margin-bottom: 4px; }
+  .site-card p { color: #888; font-size: 0.85rem; }
+  .recent-section h3 {
+    font-size: 1rem;
+    color: #888;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: 24px 0;
+    font-size: 0.85rem;
+  }
+  .pagination a, .pagination span {
+    padding: 6px 12px;
+    border-radius: 6px;
+    color: #7c5cfc;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .pagination a:hover { background: rgba(124, 92, 252, 0.1); }
+  .pagination .current {
+    background: #7c5cfc;
+    color: #fff;
+    font-weight: 600;
+  }
+  .pagination .disabled { color: #444; pointer-events: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Clickbust — Rewritten Headlines</h1>
+  <p>Clickbait-free headlines from your favourite sites</p>
+  <div class="nav-links">
+    <a href="https://clickbust.cybr.fi/notes/">Notes</a>
+    <a href="https://clickbust.cybr.fi/about.html">About</a>
+  </div>
+  <div style="margin-top: 16px;">
+    <a href="https://google.com/preferences/source?q=clickbust.cybr.fi" class="preferred-source" target="_blank" rel="noopener">
+      <span class="icon">+</span>
+      <span>
+        Add Clickbust as preferred source
+        <span class="hint">Follow clickbust.cybr.fi in Google Discover to get clickbait-free headlines</span>
+      </span>
+    </a>
+  </div>
+</header>
+
+<div class="stats">
+  30 articles shown · 500 total · 9 sites · Generated 2026-12-06 00:03 UTC
+</div>
+
+<div class="site-grid">
+
+  <a href="/bgr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.bgr.com&sz=64" alt="" width="48" height="48">
+    <h2>BGR</h2>
+    <p>34 articles</p>
+  </a>
+
+  <a href="/cbr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.cbr.com&sz=64" alt="" width="48" height="48">
+    <h2>CBR</h2>
+    <p>108 articles</p>
+  </a>
+
+  <a href="/collider.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=collider.com&sz=64" alt="" width="48" height="48">
+    <h2>Collider</h2>
+    <p>108 articles</p>
+  </a>
+
+  <a href="/giant-freakin-robot.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.giantfreakinrobot.com&sz=64" alt="" width="48" height="48">
+    <h2>Giant Freakin Robot</h2>
+    <p>7 articles</p>
+  </a>
+
+  <a href="/looper.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.looper.com&sz=64" alt="" width="48" height="48">
+    <h2>Looper</h2>
+    <p>7 articles</p>
+  </a>
+
+  <a href="/movieweb.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.movieweb.com&sz=64" alt="" width="48" height="48">
+    <h2>Movieweb</h2>
+    <p>62 articles</p>
+  </a>
+
+  <a href="/polygon.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.polygon.com&sz=64" alt="" width="48" height="48">
+    <h2>Polygon</h2>
+    <p>42 articles</p>
+  </a>
+
+  <a href="/screenrant.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=screenrant.com&sz=64" alt="" width="48" height="48">
+    <h2>ScreenRant</h2>
+    <p>120 articles</p>
+  </a>
+
+  <a href="/the-direct.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=thedirect.com&sz=64" alt="" width="48" height="48">
+    <h2>The Direct</h2>
+    <p>12 articles</p>
+  </a>
+
+</div>
+
+<div class="recent-section">
+<h3>Recent Articles</h3>
+
+<main>
+
+<a href="https://screenrant.com/gta-6-chapter-3-missable-items-quests-weapons/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/grand-theft-auto-vi_20261130212734_.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            GTA 6: All Missables In Chapter 3
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Chapter 3 of Grand Theft Auto 6, titled "Tits, Ass, Drug Money," sees Jason and Lucia finally make their way to Vice City, opening up a substantial portion of Leonida and introducing several new characters, criminal activities, and Strangers & Freaks&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/taylor-sheridan-1883-western-replacement-the-magnificent-seven-series/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2025/12/the-gunfighters-in-the-magnificent-seven.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Taylor Sheridan's 1883 Gets Replacement With 2027's The Magnificent Seven Series
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Taylor Sheridan's 1883 Is Finally Getting A Worthy Replacement In 2027</div>
+      
+      
+      <div class="summary">Taylor Sheridan's 1883 fans will finally have a worthy replacement series to watch in 2027. 1883 always makes its way to the top of the Sheridan TV show rankings.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/dc-new-justice-league-missing-member/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/11/the-absolute-justice-league-assembles-in-dc-cover-by-dan-mora.jpg?q=49&fit=contain&w=1351&h=2048&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            DC's Absolute Justice League Debuts With Only Six Founding Members
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: DC’s New Justice League Lineup Is Suspiciously Missing One Member</div>
+      
+      
+      <div class="summary">DC has unveiled its new Justice League, but one missing member raises a big question about its lineup. The formation of the Justice League is practically a fixed point in time across the DC multiverse, even in the most unlikely realities.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/video/dexter-resurrection-harrison-could-put-dexter-in-prison/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/clip-6.png?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Dexter: Resurrection – Harrison Could Put Dexter in Prison
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Dexter: Resurrection – Is Harrison Becoming His Father? Season 2 is pushing Harrison Morgan toward a moral crossroads that could redefine his relationship with Dexter forever. After the events of Dexter: New Blood, Harrison appeared determined to dis&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/demon-slayer-infinity-castle-stream-netflix-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2025/09/demon-slayer_-kimetsu-no-yaiba-infinity-castle.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Demon Slayer: Infinity Castle Dominates Netflix as Top Anime Movie
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Netflix Scores Big With New $790 Million Fantasy Action Epic That's Taking Over on Streaming</div>
+      
+      
+      <div class="summary">One of the biggest movies of 2025 just got even bigger, as it has officially been crowned one of the biggest films on Netflix. Earlier this year, Netflix became one of just two streaming platforms to host one of the most anticipated action movies of &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/star-trek-best-patrick-stewart-episodes/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/12/movieweb-featured-image-template-2026-12-04t101855-929.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Patrick Stewart's 10 Greatest Star Trek Episodes, Officially Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The late, great Sir Patrick Stewart was one of Star Trek's biggest ambassadors and remains one of its most beloved stars.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/night-of-the-hunter-streaming-prime-video-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/sharedimages/2024/04/the-night-of-the-hunter-1955.jpg?q=49&fit=contain&w=480&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Quentin Tarantino-Approved Thriller 'The Night of the Hunter' Now on Prime Video
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: The Chilling Classic Quentin Tarantino Compared to ‘The Passion of the Christ’ Officially Hits Prime Video</div>
+      
+      
+      <div class="summary">Quentin Tarantino is back, and it seems like he's here to stay. Seven years after the release of Once Upon a Time in Hollywood, Tarantino is promoting its sequel, The Further Mis-Adventures of Cliff Booth.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/stephen-amell-arrow-apple-tv-success-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/sharedimages/2025/02/038912_poster_w780.jpg?q=70&fit=contain&w=480&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Arrow Surges on Streaming Ahead of Stephen Amell's Baywatch Reboot
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Stephen Amell's 8-Season Superhero Series Surges on Streaming Ahead of Baywatch Reboot</div>
+      
+      
+      <div class="summary">As Stephen Amell prepares for the premiere of the new Baywatch reboot, fans are going back in time. His 8-season superhero series Arrow is surging on streaming. According to FlixPatrol, the CW DC series is No. 2 on the Apple TV Store as of Dec. 4 in &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/best-british-detective-shows-of-all-time/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/olivia-colman-in-season-2-of-broadchurch.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            6 Best British Detective Shows of All Time
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">British TV has a long history of detective mystery series, spanning decades of classic whodunits and modern crime dramas. British television has produced many of the genre's most iconic shows, from the works of Sir Arthur Conan Doyle to those of Agat&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/quentin-tarantino-thriller-the-further-mis-adventures-of-cliff-booth-imax-fumble/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/sharedimages/2026/11/the-further-mis-adventures-of-cliff-booth-poster.jpg?q=49&fit=contain&w=480&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Netflix's The Further Mis-Adventures of Cliff Booth Called a 'Big Fumble' in Streaming History
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Netflix's New Quentin Tarantino Thriller Sequel Is the Biggest Fumble in Streaming History</div>
+      
+      
+      <div class="summary">The following article contains spoilers for The Further Mis-Adventures of Cliff Booth Quentin Tarantino’s 10th and alleged final film continues to be a source of discourse, but that discourse won’t be answered today.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/gta-6-accept-decline-bribe-burned-man-choice/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/burned-man-gta-6.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            GTA 6: Should You Help The Burned Man & Accept His Bribe In The Car Crash?
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Some of Grand Theft Auto 6's most interesting choices come from surprise encounters, and one perfect example is the man whose car gets hit by a delivery driver.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/mr-irrelevant-david-corenswet-dcu-superman-differences/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/09/mr-irrelevant.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            David Corenswet Discusses How His Mr. Irrelevant Role Differs From Superman
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: David Corenswet Teases How His First Post-Superman Role Differs From The DCU's Man Of Steel</div>
+      
+      
+      <div class="summary">David Corenswet traded his red cape for a New York Giants uniform to star in Mr. Irrelevant. The Superman actor will star as John Tuggle, a late football player who was labeled with the moniker "Mr.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/the-body-nielsen-ratings-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/11/c-3.jpg?q=49&fit=contain&w=1920&h=1080&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Netflix Thriller 'The Body' Amasses 948 Million Minutes Watched in a Week
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Netflix's (Very) R-Rated Thriller Officially Sets Streaming on Fire With Nearly 1 Billion Views in a Week</div>
+      
+      
+      <div class="summary">Netflix has delivered another breakout hit, and this time, it's a TV-MA psychological thriller that's giving some of the biggest shows on streaming a run for their money.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/the-100-post-apocalyptic-sci-fi-streaming-charts/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2023/08/john-murphy-in-the-100-2x1.jpg?q=49&fit=contain&w=3000&h=1500&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The 100 Surges on Apple TV Store, Surpassing Silo on Streaming Charts
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Forget ‘Silo,’ This 7-Part Sci-Fi Series Is Now Surging on Streaming</div>
+      
+      
+      <div class="summary">This has been a great year of TV for fans of science fiction, from the hit seasons of returning shows like Paradise and Silo to new series like Star City and Blade Runner 2099, the genre is easily one of our favorites.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/marvel-new-wolverine-incursions/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/wolverine-crosses-his-claws-in-x-men-evolution-comic-cover.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Marvel's New Female Wolverine Debuts In Spider-Man: Incursions #1 In 3 Days
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Marvel’s New Wolverine Officially Arrives In 3 Days</div>
+      
+      
+      <div class="summary">Marvel shares a glimpse at its new Wolverine, a female variant like Laura Kinney, but with three claws on each hand. In Marvel Comics, Logan first adopted the codename Wolverine as an operative for Canada’s Department H, a fitting moniker chosen to m&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/batman-the-animated-series-better-than-invincible/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/07/batman-the-animated-series_s0ew29.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Batman: The Animated Series Remains Superior To Invincible As Best Animated Superhero Show
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Invincible Got Nothing On The Best Animated Superhero Show Of All Time</div>
+      
+      
+      <div class="summary">Invincible's rise has been nothing short of exceptional. The initial comic run was unexpectedly popular, as Robert Kirkman struck gold with this mature superhero story, which eventually became a mainstream juggernaut when it hit Prime Video.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/grand-theft-auto-red-dead-redemption-connected-universe/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2022/10/Rockstar-Shared-Universe-Article.jpg?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Rockstar Gaming Universe: How GTA, Red Dead, & Manhunt Are Connected
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Shared universes are all the rage in modern media, and Rockstar may have been crafting one for years, starting with its juggernaut franchise, Grand Theft Auto. Red Dead Redemption, Manhunt, and even other Rockstar games have been linked in Easter egg&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/taylor-sheridan-marshals-season-2-streaming-success-paramount-plus-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/sharedimages/2026/10/marshals-poster.jpg?q=49&fit=contain&w=480&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Marshals, the Yellowstone Spin-Off, Climbs Streaming Charts Ahead of Season 2 Finale
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Taylor Sheridan’s 2-Part ‘Yellowstone’ Spin-Off Is Officially Taking Over the World</div>
+      
+      
+      <div class="summary">Taylor Sheridan's dominance in television is unmatched and well documented at this point. After roughly twenty years as an actor, Sicario helped launch Sheridan's film-writing career when he decided to transition to screenwriting.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.looper.com/2336986/jojos-bizarre-adventure-steel-ball-run-western-reboot-must-watch-netflix/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.looper.com/img/gallery/a-classic-animes-western-reboot-is-a-must-watch-on-netflix/intro-1796431773.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Looper</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Steel Ball Run: JoJo's Bizarre Adventure Anime on Netflix
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: A Classic Anime's Western Reboot Is A Must-Watch On Netflix</div>
+      
+      
+      <div class="summary">A Classic Anime's Western Reboot Is A Must-Watch On Netflix Netflix "Steel Ball Run: JoJo's Bizarre Adventure" just wrapped up its first full season on Netflix, concluding the third stage of its nine-part race across the United States.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/resident-evil-veronica-game-awards-announcement-confirmed/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/06/resident-evil-veronica.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Resident Evil Veronica Remake Confirmed For The Game Awards 2026 Appearance
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Resident Evil Veronica Gets Official Update Fans Have Been Waiting For</div>
+      
+      
+      <div class="summary">Resident Evil Veronica is the next game up for release in the Resident Evil franchise, but recently, concerns about when it will actually arrive have started to spread.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/spider-man-clone-saga-amazon-prime-video-tv-show/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/spider-man-ben-reilly.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Prime Video's New Spider-Man Series Based on Clone Saga Starring Ben Reilly and Kaine
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Prime Video's Spider-Noir Replacement Will Officially Adapt a Controversial Spider-Man Saga</div>
+      
+      
+      <div class="summary">Despite positive reviews, Amazon MGM canceled the Nic Cage-led Spider-Noir Prime Video series earlier this year.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2333752/macbook-chargers-alternatives-worth-trying/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/5-macbook-charger-alternatives-actually-worth-trying/l-intro-1796233115.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            5 MacBook Charger Alternatives Actually Worth Trying
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">5 MacBook Charger Alternatives Actually Worth Trying José Adorno/BGR We may receive a commission on purchases made from links.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/video/what-makes-walker-scobell-such-a-good-percy-jackson/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/12/collider-bts-percy-jackson-s3-ben-semanoff-2.jpg?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            What Makes Walker Scobell Such a Good Percy Jackson
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Percy Jackson and the Olympians Season 3 director Ben Semanoff takes Collider behind the scenes of the Disney+ fantasy series, breaking down its biggest filmmaking challenges, Walker Scobell's improvisational talent, and the unpredictable weather tha&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/underrated-crunchyroll-supernatural-anime-mastperieces/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/05/sebastian-michaelis-whispering-in-ciel-phantomhive-s-ear-in-black-butler.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            5 Underrated Crunchyroll Supernatural Anime That Are 10/10 Masterpieces
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Crunchyroll has amassed a wide variety of supernatural anime over the years, and while series like Jujutsu Kaisen and Dandadan bask in fame, a few 10/10 masterpieces remain underrated.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/netflix-best-coming-of-age-action-miniseries-wayne/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/12/wayne-1.jpg?q=49&fit=contain&w=2800&h=1575&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Wayne, the 10-Episode Action Series, Now Streaming on Netflix
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Netflix’s 10-Part Action Miniseries Is So Good, You’ll Binge It In One Weekend</div>
+      
+      
+      <div class="summary">For whoever dreamed of watching a high school version of Dirty Harry, Netflix has a treat that viewers may have missed the first time around. In 2019, YouTube Premium unleashed a little-known show, Wayne, that lasted only 10 episodes.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/zelda-ocarina-of-time-grand-theft-auto-6-metacritic-scores/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/06/95c11a98-cd5e-4929-bc32-35a4a5fdffdc.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Zelda Retakes 'Greatest Game of All Time' Throne From GTA6
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The Legend of Zelda: Ocarina of Time has dethroned GTA to once again become the highest-rated video game of all time.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/mcu-top-tier-superhero-spider-man-russo-brothers/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/06/tom-holland-as-peter-parker-in-his-suit-in-spider-man-brand-new-day.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Avengers Director Russo Brothers Confirm Spider-Man Is the Top Tier MCU Superhero
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: MCU's Top Tier Superhero Confirmed by Returning Avengers Director (& It's Not Iron Man)</div>
+      
+      
+      <div class="summary">The Marvel Cinematic Universe largely relied on Robert Downey Jr.'s Tony Stark/ Iron Man. However, even with the character's impact, he isn't the top-tier superhero, according to the Avengers: Doomsday directors.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.giantfreakinrobot.com/ent/the-devils-advocate-keanu-reeves-thriller.html" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.giantfreakinrobot.com/wp-content/uploads/2023/10/keanu-reeves-devils-advocate.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Giant Freakin Robot</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The Devil's Advocate: Keanu Reeves Thriller About Satanic Law Firm
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: The Keanu Reeves Thriller Where The Devil Runs A Law Firm</div>
+      
+      
+      <div class="summary">By Chad Langen | Published 29 seconds ago Numerous films explore the themes of the devil and possession, but surprisingly, few, like Deliver Us from Evil, which follows a New York police officer’s investigation into supernatural crimes, actually plac&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/even-the-worst-episode-of-breaking-bad-was-still-a-masterpiece/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/breaking-bad-fly-3.avif?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Even the Weakest Episode of Breaking Bad, 'Fly,' Is a Masterpiece
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Netflix's 5-Part Crime Thriller Series Is So Good, Even Its Weakest Episode Is a Masterpiece</div>
+      
+      
+      <div class="summary">Even the very best TV shows have their weak episodes and plotlines. I love The Sopranos, but I’ll admit that some stories can drag on a bit more than others (like, for example, anything with Carmela and that insufferable preacher character).</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/task-streaming-recommendation/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2025/10/tom-pelphrey-and-mark-ruffalo-in-task.jpg?q=49&fit=contain&w=1920&h=1080&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            HBO's Crime Miniseries 'Task' (7 Episodes) Still Compelling
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: HBO's Greatest Crime Thriller Has Only 7 Episodes and Is Already Aging Like Fine Wine</div>
+      
+      
+      <div class="summary">A great crime thriller can keep you hooked for weeks, but not every compelling story needs an entire season's worth of television to make its mark. HBO knows this better than most, having delivered sprawling classics like The Sopranos and True Detect&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+</main>
+
+
+<div class="pagination">
+  
+    
+      <a href="https://clickbust.cybr.fi/page/3.html">&laquo; Newer</a>
+    
+  
+
+  
+    
+      <a href="https://clickbust.cybr.fi/">1</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/2.html">2</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/3.html">3</a>
+    
+  
+    
+      <span class="current">4</span>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/5.html">5</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/6.html">6</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/7.html">7</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/8.html">8</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/9.html">9</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/10.html">10</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/11.html">11</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/12.html">12</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/13.html">13</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/14.html">14</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/15.html">15</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/16.html">16</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/17.html">17</a>
+    
+  
+
+  
+    <a href="https://clickbust.cybr.fi/page/5.html">Older &raquo;</a>
+  
+</div>
+
+
+</div>
+
+<footer>
+  <p>Powered by <a href="https://github.com/paulkoan/clickbust">Clickbust</a> · All articles link to original sources</p>
+</footer>
+</body>
+</html>

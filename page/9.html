@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clickbust — Rewritten Headlines</title>
+<meta name="description" content="Clickbait-free headlines from your favourite sites">
+<meta name="robots" content="index, follow">
+<meta name="google-site-verification" content="HrPazGiSD1g-kaGJxhzL6YpOUAYGMlK4_nvy_uz4QAo" />
+<link rel="icon" type="image/png" href="https://www.google.com/s2/favicons?domain=cybr.fi&sz=32">
+
+<!-- Google Discover / News meta -->
+<meta property="og:title" content="Clickbust — Rewritten Headlines">
+<meta property="og:description" content="Clickbait-free headlines from your favourite sites">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://clickbust.cybr.fi">
+<meta property="og:image" content="https://clickbust.cybr.fi/assets/og-default.svg">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="Clickbust — Rewritten Headlines" href="https://clickbust.cybr.fi/feed.xml">
+
+<!-- JSON-LD Site schema for Google Discover -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Clickbust \u2014 Rewritten Headlines",
+  "url": "https://clickbust.cybr.fi",
+  "description": "Clickbait-free headlines from your favourite sites",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Paul Murphy",
+    "url": "https://clickbust.cybr.fi",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://clickbust.cybr.fi/assets/og-default.svg"
+    }
+  },
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": "https://clickbust.cybr.fi?q={search_term_string}"
+    },
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #0f0f0f;
+    color: #e0e0e0;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  header {
+    text-align: center;
+    padding: 40px 0 30px;
+    border-bottom: 1px solid #1e1e2e;
+    margin-bottom: 30px;
+  }
+  header h1 { font-size: 1.8rem; color: #fff; margin-bottom: 8px; }
+  header p { color: #888; font-size: 0.9rem; }
+  .nav-links { margin-top: 12px; }
+  .nav-links a {
+    color: #7c5cfc;
+    text-decoration: none;
+    font-size: 0.85rem;
+    margin: 0 8px;
+  }
+  .nav-links a:hover { text-decoration: underline; }
+  .preferred-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    color: #7c5cfc;
+    border: 1px solid #3a3a5c;
+    padding: 10px 22px;
+    border-radius: 24px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .preferred-source:hover {
+    border-color: #7c5cfc;
+    background: rgba(124, 92, 252, 0.08);
+  }
+  .preferred-source .icon { font-size: 1rem; }
+  .preferred-source .hint {
+    display: block;
+    color: #666;
+    font-size: 0.7rem;
+    font-weight: 400;
+    margin-top: 1px;
+  }
+  .article-card {
+    display: block;
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+    border: 1px solid #2a2a4a;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    color: inherit;
+  }
+  .article-card:hover { border-color: #7c5cfc; }
+  .article-card .card-inner {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  .article-card .card-thumb {
+    flex-shrink: 0;
+    width: 160px;
+    height: 100px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #2a2a4a;
+  }
+  @media (max-width: 600px) {
+    .article-card .card-inner { flex-direction: column; }
+    .article-card .card-thumb { width: 100%; height: auto; aspect-ratio: 16/9; }
+  }
+  .article-card .card-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .article-card .card-body { flex: 1; min-width: 0; }
+  .article-card h2 { font-size: 1.15rem; margin-bottom: 8px; line-height: 1.4; }
+  .article-card h2 .clickable-title { color: #e0e0e0; }
+  .article-card p.meta {
+    color: #666;
+    font-size: 0.8rem;
+    margin-bottom: 8px;
+  }
+  .article-card p.meta .site-tag {
+    display: inline-block;
+    background: #2a2a4a;
+    padding: 2px 8px;
+    border-radius: 10px;
+    color: #aaa;
+    font-size: 0.75rem;
+  }
+  .article-card .summary {
+    color: #999;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .article-card .clickbait-badge {
+    display: inline-block;
+    background: #3a1a1a;
+    color: #ff6b6b;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-left: 6px;
+  }
+  .original-title {
+    color: #666;
+    font-size: 0.8rem;
+    text-decoration: line-through;
+    margin-top: 6px;
+  }
+  footer {
+    text-align: center;
+    padding: 30px 0;
+    color: #555;
+    font-size: 0.8rem;
+  }
+  footer a { color: #7c5cfc; text-decoration: none; }
+  .stats {
+    text-align: center;
+    color: #666;
+    font-size: 0.85rem;
+    margin-bottom: 20px;
+  }
+  .site-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+  .site-card {
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    border: 1px solid #2a2a4a;
+    text-align: center;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    display: block;
+    color: inherit;
+  }
+  .site-card:hover { border-color: #7c5cfc; }
+  .site-card img {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+  .site-card h2 { font-size: 1.2rem; color: #fff; margin-bottom: 4px; }
+  .site-card p { color: #888; font-size: 0.85rem; }
+  .recent-section h3 {
+    font-size: 1rem;
+    color: #888;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: 24px 0;
+    font-size: 0.85rem;
+  }
+  .pagination a, .pagination span {
+    padding: 6px 12px;
+    border-radius: 6px;
+    color: #7c5cfc;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .pagination a:hover { background: rgba(124, 92, 252, 0.1); }
+  .pagination .current {
+    background: #7c5cfc;
+    color: #fff;
+    font-weight: 600;
+  }
+  .pagination .disabled { color: #444; pointer-events: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Clickbust — Rewritten Headlines</h1>
+  <p>Clickbait-free headlines from your favourite sites</p>
+  <div class="nav-links">
+    <a href="https://clickbust.cybr.fi/notes/">Notes</a>
+    <a href="https://clickbust.cybr.fi/about.html">About</a>
+  </div>
+  <div style="margin-top: 16px;">
+    <a href="https://google.com/preferences/source?q=clickbust.cybr.fi" class="preferred-source" target="_blank" rel="noopener">
+      <span class="icon">+</span>
+      <span>
+        Add Clickbust as preferred source
+        <span class="hint">Follow clickbust.cybr.fi in Google Discover to get clickbait-free headlines</span>
+      </span>
+    </a>
+  </div>
+</header>
+
+<div class="stats">
+  30 articles shown · 500 total · 9 sites · Generated 2026-12-06 00:03 UTC
+</div>
+
+<div class="site-grid">
+
+  <a href="/bgr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.bgr.com&sz=64" alt="" width="48" height="48">
+    <h2>BGR</h2>
+    <p>34 articles</p>
+  </a>
+
+  <a href="/cbr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.cbr.com&sz=64" alt="" width="48" height="48">
+    <h2>CBR</h2>
+    <p>108 articles</p>
+  </a>
+
+  <a href="/collider.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=collider.com&sz=64" alt="" width="48" height="48">
+    <h2>Collider</h2>
+    <p>108 articles</p>
+  </a>
+
+  <a href="/giant-freakin-robot.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.giantfreakinrobot.com&sz=64" alt="" width="48" height="48">
+    <h2>Giant Freakin Robot</h2>
+    <p>7 articles</p>
+  </a>
+
+  <a href="/looper.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.looper.com&sz=64" alt="" width="48" height="48">
+    <h2>Looper</h2>
+    <p>7 articles</p>
+  </a>
+
+  <a href="/movieweb.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.movieweb.com&sz=64" alt="" width="48" height="48">
+    <h2>Movieweb</h2>
+    <p>62 articles</p>
+  </a>
+
+  <a href="/polygon.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.polygon.com&sz=64" alt="" width="48" height="48">
+    <h2>Polygon</h2>
+    <p>42 articles</p>
+  </a>
+
+  <a href="/screenrant.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=screenrant.com&sz=64" alt="" width="48" height="48">
+    <h2>ScreenRant</h2>
+    <p>120 articles</p>
+  </a>
+
+  <a href="/the-direct.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=thedirect.com&sz=64" alt="" width="48" height="48">
+    <h2>The Direct</h2>
+    <p>12 articles</p>
+  </a>
+
+</div>
+
+<div class="recent-section">
+<h3>Recent Articles</h3>
+
+<main>
+
+<a href="https://collider.com/cbs-tracker-season-4-jensen-ackles-return-date-january-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/12/tracker-season-4-jensen-ackles.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Collider Quiz: Find Your Perfect Action Hero Partner
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: CBS Officially Sets 2027 Return Date for Jensen Ackles’ ‘Tracker’</div>
+      
+      
+      <div class="summary">00:10Live Five channelsOne partner Collider · Action Heroes Which Action Hero Would BeYour Perfect Partner? Ten questions · five legends · one partner Five legends.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/georgie-and-mandys-first-marriage-season-3-episode-8-mcallister-auto-dr-tire-fatal-flaw/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/montana-jordan-as-georgie-and-emily-osment-as-mandy-in-georgie-mandy-s-first-marriage-season-1-episode-16.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            CBS Introduces Georgie & Mandy’s First Marriage’s Fatal Flaw
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Warning! SPOILERS ahead for Georgie & Mandy’s First Marriage season 3, episode 8.The main conflict at the heart of Georgie & Mandy’s First Marriage season 3, episode 8 will get resolved, but it planted the seed of the fatal flaw of the titular charac&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/star-trek-ferengi-rules-of-acquisition/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2023/09/star-trek-tng-the-last-outpost-ferengi-armin-shimerman.jpg?q=49&fit=contain&w=1400&h=700&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Star Trek: Zero Point Comic Redeems The Next Generation's Ferengi
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Star Trek’s New Series Finally Redeems Next Generation’s Most Controversial Alien Race</div>
+      
+      
+      <div class="summary">Warning: contains spoilers for Star Trek: Zero Point #2! Star Trek’s new series redeems one of The Next Generation’s most controversial villains.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/hogwarts-legacy-severus-snape-mod/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2018/10/Severus-Snape.jpg?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Severus Snape Comes To Hogwarts Legacy Thanks To Dedicated Fan
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Hogwarts Legacy released more than three years ago and yet the game is still going strong. It became an instant smash hit for fans of the Harry Potter franchise and gave players a chance to explore the truly magical school and surrounding Highlands.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/hulu-paradise-outshines-the-last-of-us/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/sterling-k-brown-and-shailene-woodley-sits-next-to-a-fire-in-paradise-season-2.jpg?q=70&fit=crop&w=825&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Hulu's Paradise Season 2 Outshines The Last of Us in Just One Episode
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: It Only Took 1 Episode of Hulu's 90% RT Sci-Fi Thriller to Outshine The Last of Us</div>
+      
+      
+      <div class="summary">While HBO's The Last of Us Season 1 was a masterclass in storytelling and acting, Season 2 cooled off with the show’s core audience. The series’ overall quality remained excellent, but the character building and development outside the main duo becam&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/best-modern-nintendo-games-ranked/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/sharedimages/2024/09/mario-as-a-frog-in-super-mario-odyssey.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The 10 Best Modern Nintendo Games, Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">For decades, Nintendo has been among the best of the best when it comes to AAA gaming. Holding some of the most profitable gaming franchises, like Super Mario Bros.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/far-side-best-horror-comics/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/11/far-side-comics-1.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            7 'The Far Side' Comics That Are Basically One-Panel Horror Movies
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Gary Larson's The Far Side was one of the best comics of the 1980s and 1990s. Rather than being a multi-panel strip, Larson famously had only one panel to tell his story. This meant he was limited to the smallest amount of space possible to tell his &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.looper.com/2330784/best-movies-like-you-can-see-everything/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.looper.com/img/gallery/5-best-movies-like-you-can-see-everything/l-intro-1796313327.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Looper</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            5 Best Movies Like You Can See Everything
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">5 Best Movies Like You Can See Everything Static Media We haven't been able to stop thinking about the documentary "You Can See Everything," and we're likely going to be talking about it for some time to come.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/a-murder-at-the-end-of-the-world-miniseries-thriller/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2023/12/a-murder-at-the-end-of-the-world-dinner-scene-brit-marling-clive-owen.jpg?q=49&fit=contain&w=750&h=422&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            FX's 'A Murder at the End of the World' Is a Psychological Thriller Masterpiece
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Hulu’s Chilling 7-Part Miniseries Is a Psychological Thriller Masterpiece</div>
+      
+      
+      <div class="summary">In the expansive library of shows and miniseries about sinister rich people, murders, and criminal investigations, it's easy for even the most accomplished crime thrillers to get lost in the weeds.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/gta-6-best-missions-ranked/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/11/grand-theft-auto-6-jason-with-gun.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The 5 Best GTA 6 Story Missions, Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Weeks after rolling credits on it, I’m still thinking about Grand Theft Auto 6’s wild story. Jason and Lucia go through hell over the course of 100 missions, getting mixed up in increasingly dangerous situations as they try to save enough money to ge&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/outlaw-king-game-of-thrones-replacement/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/12/mw-new-1920_1080-3-1.jpg?q=49&fit=contain&w=1920&h=1080&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            8 Years Later, Netflix's Outlaw King Is Considered a Cult Classic
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: 8 Years Later, Netflix's 'Game of Thrones' Replacement Is Already Considered a Cult Classic</div>
+      
+      
+      <div class="summary">After HBO's fantasy juggernaut brought dragons and palace intrigue into mainstream entertainment, every network and streaming platform wanted to find its own version of Game of Thrones, complete with ambitious rulers, ruthless enemies, bloody family &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/night-hunter-cavill-streaming-hit-paramount-plus-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/07/love-the-curls-of-walter-marshall-night-hunter-v0-pzmw7za1pq2a1.jpg?q=49&fit=contain&w=1920&h=1080&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Henry Cavill's Night Hunter Is One of the Biggest Streaming Hits of the Year
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Henry Cavill's 98-Minute Action Thriller Is Officially One of the Biggest Streaming Hits of the Year</div>
+      
+      
+      <div class="summary">Henry Cavill, the actor known for playing the Man of Steel in the now-defunct DCEU, has had one box-office bomb after another.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/marshals-season-2-fall-finale-3-returning-characters/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/10/marshals-season-2-luke-grimes-02.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Meet Collider's Senior News Writer Chris McPherson
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Taylor Sheridan’s CBS Spin-Off Officially Reunites 3 Familiar Faces in ‘Marshals’ Finale</div>
+      
+      
+      <div class="summary">Chris McPherson is a Senior News Writer at Collider, where he has covered the entertainment industry since 2022.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/ncis-origins-replaced-ncis-sydney-cbs-winter-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/02/ncis-origins-feature-1.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            CBS Officially Replaces ‘NCIS: Origins’ in Early 2027
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">With the first half of the 2026-2027 TV season almost in the rearview mirror, networks are looking ahead, and many have set the midseason premiere dates. For CBS, that means debuting new seasons and shows and airing the remaining episodes for those s&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/tombstone-wyatt-earp-best-quote-western-movie-history/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2025/03/tombstone-val-kilmer-kurt-russell.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Tombstone Gave Wyatt Earp the Greatest Quote in Western Movie History
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">There are plenty of reasons why Tombstone is considered one of the greatest Western movies ever made and is widely regarded as having some of the greatest quotes in movie history.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/star-wars-marvel-hope-assembles-lightsaber-vibranium-debate/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/08/star-wars-marvel-hope-assembles-connecting-covers-header.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Star Wars/Marvel Crossover Comic to Settle Lightsaber vs. Adamantium
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: 50 Years Later, Star Wars Officially Answers Fans' Biggest Question of All Time</div>
+      
+      
+      <div class="summary">Never has there been a franchise as widely beloved as it is hotly debated as Star Wars. Fans have been up in arms and at each other's throats over countless topics and pressing questions regarding George Lucas' seminal creation, from whether or not H&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/the-verve-rolling-stones-bitter-sweet-symphony/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/03/the-rolling-stones.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            How The Rolling Stones Hijacked a 90s Hit
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The Verve is not a household name. However, it’s nearly impossible to stroll radio stations without hearing the infectious strings of “Bitter Sweet Symphony,” or picture Richard Ashcroft, the band's singer and primary songwriter, walking down a busy &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/burn-notice-action-masterpiece-gta-6-meets-person-of-interest/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2022/12/burn-notice-cast-1.jpg?q=49&fit=contain&w=750&h=422&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            13 Years Later, 'Burn Notice' Is Still a Masterpiece
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: 13 Years Later, This ‘GTA 6’ Meets ‘Person of Interest’ Action Series Is Still a Masterpiece</div>
+      
+      
+      <div class="summary">The USA Network's Characters Welcome era was a true golden age on television, consisting of multi-genre series that were equal parts character-driven and uproariously funny. Despite their comedic elements, these shows still packed a dramatic punch wi&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/sydney-sweeney-gundam-movie-perfect-for-transformers-fans/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/07/gundam-seed-s-strike-freedom-mecha.jpg?q=70&fit=crop&w=825&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Gundam Movie With Sydny Sweeney Targets Transformers Fans
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Sydney Sweeney's Gundam Movie Is Mandatory Viewing For Transformers Fans</div>
+      
+      
+      <div class="summary">Fans of giant robot sci-fi are about to be eating good. With the future of franchises like Transformers up in the air (at least when if comes to the big screen), Netflix and Sydney Sweeney are ready to swoop in and fill that void with the upcoming li&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/best-tv-shows-if-you-like-from/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/03/boyd-stevens-is-at-the-police-department-looking-at-evidence-in-from-season-3.jpg?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            10 Best TV Shows to Watch if You Like From
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Horror fans are always looking for a unique narrative that delivers rich lore and creates visceral tension. A recent example of such a series that has kept viewers engrossed in an eerie atmosphere is MGM's sci-fi horror From.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://thedirect.com/article/james-gunn-skydance-dc-studios-lanterns-season-2-booster-gold-upcoming-shows" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://images.thedirect.com/media/article_full/skydance-gunn.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">The Direct</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Report: Skydance Doesn't Want All Of James Gunn's Upcoming DC Studios Shows To Get Completely Abandoned As Lanterns Season 2 & Booster Gold's Fates Remain Uncertain
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Skydance and DC Studios reportedly aren't looking to scrap all of James Gunn's DC TV plans following his exit, offering a glimmer of hope for Lanterns Season 2 and even more for Booster Gold.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2336324/every-season-iconic-80s-sci-fi-series-max-headroom-streaming-free/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/every-season-of-iconic-80s-sci-fi-series-max-headroom-is-streaming-for-free/l-intro-1796407315.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Every Season Of Iconic '80s Sci-Fi Series Max Headroom Is Streaming For Free
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Every Season Of Iconic '80s Sci-Fi Series Max Headroom Is Streaming For Free ABC Many sci-fi shows from the '80s still hold up today, but few are as iconic as "Max Headroom." The series is perfect for viewers who like some satire with their science f&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/violent-night-2-joey-pants-interview/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/2606_fp_1141709u_00186811r.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Joey Pants Reveals Why He Originally Turned Down 'Violent Night 2'
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Violent Night 2 is out in theaters now, featuring the return of David Harbour as the most ruthless Santa in cinema history. For the sequel, Harbour is joined by a trio of stellar supporting players. Most notable is Kristen Bell as Mrs.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/far-side-funniest-nerds-comics/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/12/feature-nerds-fill.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            12 Funniest Far Side Comic Strips Starring Larson's Nerds
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Gary Larson was a fan of the kid with the thick glasses and the jar of something. Nerds were all over The Far Side, and some of the greatest Far Side comics of the '80s featured them. They weren't heroes in any way, and the line between nerd and dolt&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/man-on-fire-denzel-washington-streaming-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/09/denzel-washington-in-man-on-fire.jpg?q=49&fit=contain&w=1920&h=1080&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Denzel Washington's Man on Fire Blasts Onto Free Streaming
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Denzel Washington's 146-Minute "John Wick Meets Taken" Action Thriller Blasts Onto Free Streaming</div>
+      
+      
+      <div class="summary">Denzel Washington stars in the perfect blend of John Wick and Taken that came out years before Liam Neeson and Keanu Reeves became beloved action heroes. Now, it's officially taking over free streaming to remind viewers just how good it really is.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/zoe-kravitz-void-wife-republic-pictures-details/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2025/09/robert-pattinson-and-zoe-kravitz-as-batman-and-catwoman-from-the-batman.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Zoë Kravitz to Direct 'The Void Wife' Apocalypse Comedy for Republic Pictures
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: The Batman Star to Direct New Apocalypse Movie for Paramount</div>
+      
+      
+      <div class="summary">Zoë Kravitz might be leaving the role of Catwoman in The Batman behind to step into the director's seat. She is set to direct her second feature film, The Void Wife, for Skydance's Republic Pictures.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/british-tv-christmas-specials-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/ella-bruccoleri-as-mary-bennet-in-the-other-bennet-sister-christmas-special.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            7 Most Exciting British TV Christmas Specials Of 2026
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The 2026 holiday season brings with it a wave of exciting new scripted British TV Christmas specials, from festive murder mysteries to heartwarming period dramas.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/peacemaker-season-3-update-freddie-stroma-vigilante/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/03/peacemaker-john-cena.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            It’s Officially the End of an Era for ‘Peacemaker’ After James Gunn Leaves DC
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">2026 has been a rocky year for DC fans, especially following the recent news that co-CEOs James Gunn and Peter Safran are no longer operating as heads of the studio.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.looper.com/2333539/the-hunger-game-movie-arenas-ranked/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.looper.com/img/gallery/every-arena-in-the-hunger-games-movies-ranked-including-sunrise-on-the-reaping/l-intro-1796227176.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Looper</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Every Arena In The Hunger Games Movies, Ranked (Including Sunrise On The Reaping)
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Every Arena In The Hunger Games Movies, Ranked (Including Sunrise On The Reaping) Static Media In the dystopian future of Suzanne Collins' "The Hunger Games" books, the citizens of Panem are subject to a deadly tradition on behalf of the Capitol's de&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2333286/smart-alternatives-to-replace-google-home-devices/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/5-smart-alternatives-to-replace-google-home-devices/l-intro-1796209808.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            5 Smart Alternatives To Replace Google Home Devices
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">5 Smart Alternatives To Replace Google Home Devices Kenneth Cheung/Getty Images We may receive a commission on purchases made from links. Whether you're fed up with Gemini or just looking for something new, there are plenty of smart device alternativ&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+</main>
+
+
+<div class="pagination">
+  
+    
+      <a href="https://clickbust.cybr.fi/page/8.html">&laquo; Newer</a>
+    
+  
+
+  
+    
+      <a href="https://clickbust.cybr.fi/">1</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/2.html">2</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/3.html">3</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/4.html">4</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/5.html">5</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/6.html">6</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/7.html">7</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/8.html">8</a>
+    
+  
+    
+      <span class="current">9</span>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/10.html">10</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/11.html">11</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/12.html">12</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/13.html">13</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/14.html">14</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/15.html">15</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/16.html">16</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/17.html">17</a>
+    
+  
+
+  
+    <a href="https://clickbust.cybr.fi/page/10.html">Older &raquo;</a>
+  
+</div>
+
+
+</div>
+
+<footer>
+  <p>Powered by <a href="https://github.com/paulkoan/clickbust">Clickbust</a> · All articles link to original sources</p>
+</footer>
+</body>
+</html>

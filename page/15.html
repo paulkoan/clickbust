@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clickbust — Rewritten Headlines</title>
+<meta name="description" content="Clickbait-free headlines from your favourite sites">
+<meta name="robots" content="index, follow">
+<meta name="google-site-verification" content="HrPazGiSD1g-kaGJxhzL6YpOUAYGMlK4_nvy_uz4QAo" />
+<link rel="icon" type="image/png" href="https://www.google.com/s2/favicons?domain=cybr.fi&sz=32">
+
+<!-- Google Discover / News meta -->
+<meta property="og:title" content="Clickbust — Rewritten Headlines">
+<meta property="og:description" content="Clickbait-free headlines from your favourite sites">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://clickbust.cybr.fi">
+<meta property="og:image" content="https://clickbust.cybr.fi/assets/og-default.svg">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="Clickbust — Rewritten Headlines" href="https://clickbust.cybr.fi/feed.xml">
+
+<!-- JSON-LD Site schema for Google Discover -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Clickbust \u2014 Rewritten Headlines",
+  "url": "https://clickbust.cybr.fi",
+  "description": "Clickbait-free headlines from your favourite sites",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Paul Murphy",
+    "url": "https://clickbust.cybr.fi",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://clickbust.cybr.fi/assets/og-default.svg"
+    }
+  },
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": "https://clickbust.cybr.fi?q={search_term_string}"
+    },
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #0f0f0f;
+    color: #e0e0e0;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  header {
+    text-align: center;
+    padding: 40px 0 30px;
+    border-bottom: 1px solid #1e1e2e;
+    margin-bottom: 30px;
+  }
+  header h1 { font-size: 1.8rem; color: #fff; margin-bottom: 8px; }
+  header p { color: #888; font-size: 0.9rem; }
+  .nav-links { margin-top: 12px; }
+  .nav-links a {
+    color: #7c5cfc;
+    text-decoration: none;
+    font-size: 0.85rem;
+    margin: 0 8px;
+  }
+  .nav-links a:hover { text-decoration: underline; }
+  .preferred-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    color: #7c5cfc;
+    border: 1px solid #3a3a5c;
+    padding: 10px 22px;
+    border-radius: 24px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .preferred-source:hover {
+    border-color: #7c5cfc;
+    background: rgba(124, 92, 252, 0.08);
+  }
+  .preferred-source .icon { font-size: 1rem; }
+  .preferred-source .hint {
+    display: block;
+    color: #666;
+    font-size: 0.7rem;
+    font-weight: 400;
+    margin-top: 1px;
+  }
+  .article-card {
+    display: block;
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+    border: 1px solid #2a2a4a;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    color: inherit;
+  }
+  .article-card:hover { border-color: #7c5cfc; }
+  .article-card .card-inner {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  .article-card .card-thumb {
+    flex-shrink: 0;
+    width: 160px;
+    height: 100px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #2a2a4a;
+  }
+  @media (max-width: 600px) {
+    .article-card .card-inner { flex-direction: column; }
+    .article-card .card-thumb { width: 100%; height: auto; aspect-ratio: 16/9; }
+  }
+  .article-card .card-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .article-card .card-body { flex: 1; min-width: 0; }
+  .article-card h2 { font-size: 1.15rem; margin-bottom: 8px; line-height: 1.4; }
+  .article-card h2 .clickable-title { color: #e0e0e0; }
+  .article-card p.meta {
+    color: #666;
+    font-size: 0.8rem;
+    margin-bottom: 8px;
+  }
+  .article-card p.meta .site-tag {
+    display: inline-block;
+    background: #2a2a4a;
+    padding: 2px 8px;
+    border-radius: 10px;
+    color: #aaa;
+    font-size: 0.75rem;
+  }
+  .article-card .summary {
+    color: #999;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .article-card .clickbait-badge {
+    display: inline-block;
+    background: #3a1a1a;
+    color: #ff6b6b;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-left: 6px;
+  }
+  .original-title {
+    color: #666;
+    font-size: 0.8rem;
+    text-decoration: line-through;
+    margin-top: 6px;
+  }
+  footer {
+    text-align: center;
+    padding: 30px 0;
+    color: #555;
+    font-size: 0.8rem;
+  }
+  footer a { color: #7c5cfc; text-decoration: none; }
+  .stats {
+    text-align: center;
+    color: #666;
+    font-size: 0.85rem;
+    margin-bottom: 20px;
+  }
+  .site-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+  .site-card {
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    border: 1px solid #2a2a4a;
+    text-align: center;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    display: block;
+    color: inherit;
+  }
+  .site-card:hover { border-color: #7c5cfc; }
+  .site-card img {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+  .site-card h2 { font-size: 1.2rem; color: #fff; margin-bottom: 4px; }
+  .site-card p { color: #888; font-size: 0.85rem; }
+  .recent-section h3 {
+    font-size: 1rem;
+    color: #888;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: 24px 0;
+    font-size: 0.85rem;
+  }
+  .pagination a, .pagination span {
+    padding: 6px 12px;
+    border-radius: 6px;
+    color: #7c5cfc;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .pagination a:hover { background: rgba(124, 92, 252, 0.1); }
+  .pagination .current {
+    background: #7c5cfc;
+    color: #fff;
+    font-weight: 600;
+  }
+  .pagination .disabled { color: #444; pointer-events: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Clickbust — Rewritten Headlines</h1>
+  <p>Clickbait-free headlines from your favourite sites</p>
+  <div class="nav-links">
+    <a href="https://clickbust.cybr.fi/notes/">Notes</a>
+    <a href="https://clickbust.cybr.fi/about.html">About</a>
+  </div>
+  <div style="margin-top: 16px;">
+    <a href="https://google.com/preferences/source?q=clickbust.cybr.fi" class="preferred-source" target="_blank" rel="noopener">
+      <span class="icon">+</span>
+      <span>
+        Add Clickbust as preferred source
+        <span class="hint">Follow clickbust.cybr.fi in Google Discover to get clickbait-free headlines</span>
+      </span>
+    </a>
+  </div>
+</header>
+
+<div class="stats">
+  30 articles shown · 500 total · 9 sites · Generated 2026-12-06 00:03 UTC
+</div>
+
+<div class="site-grid">
+
+  <a href="/bgr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.bgr.com&sz=64" alt="" width="48" height="48">
+    <h2>BGR</h2>
+    <p>34 articles</p>
+  </a>
+
+  <a href="/cbr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.cbr.com&sz=64" alt="" width="48" height="48">
+    <h2>CBR</h2>
+    <p>108 articles</p>
+  </a>
+
+  <a href="/collider.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=collider.com&sz=64" alt="" width="48" height="48">
+    <h2>Collider</h2>
+    <p>108 articles</p>
+  </a>
+
+  <a href="/giant-freakin-robot.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.giantfreakinrobot.com&sz=64" alt="" width="48" height="48">
+    <h2>Giant Freakin Robot</h2>
+    <p>7 articles</p>
+  </a>
+
+  <a href="/looper.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.looper.com&sz=64" alt="" width="48" height="48">
+    <h2>Looper</h2>
+    <p>7 articles</p>
+  </a>
+
+  <a href="/movieweb.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.movieweb.com&sz=64" alt="" width="48" height="48">
+    <h2>Movieweb</h2>
+    <p>62 articles</p>
+  </a>
+
+  <a href="/polygon.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.polygon.com&sz=64" alt="" width="48" height="48">
+    <h2>Polygon</h2>
+    <p>42 articles</p>
+  </a>
+
+  <a href="/screenrant.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=screenrant.com&sz=64" alt="" width="48" height="48">
+    <h2>ScreenRant</h2>
+    <p>120 articles</p>
+  </a>
+
+  <a href="/the-direct.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=thedirect.com&sz=64" alt="" width="48" height="48">
+    <h2>The Direct</h2>
+    <p>12 articles</p>
+  </a>
+
+</div>
+
+<div class="recent-section">
+<h3>Recent Articles</h3>
+
+<main>
+
+<a href="https://screenrant.com/best-netflix-movies-watch-weekend-december-5/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/09/benedict-cumberbatch-staring-in-wife-and-dog.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 04 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            3 Best Movies To Watch On Netflix This Weekend (December 5-6)
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Netflix subscribers that are into animation will have one of their best weekends in 2026 on the streaming service in the following days, as there are quite a few noteworthy hits on the streamer.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/tobey-maguire-spider-man-sam-raimi-lego-2027-avengers-doomsday/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2025/10/tobey-maguire-in-spider-man-2002-1.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 04 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Collider Writer Chris McPherson: Background and Career Highlights
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Tobey Maguire’s Spider-Man Officially Sets Return Ahead of ‘Avengers: Doomsday’</div>
+      
+      
+      <div class="summary">Chris McPherson is a Senior News Writer at Collider, where he has covered the entertainment industry since 2022.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/titus-welliver-dc-get-jiro-rotten-tomatoes-audience-score/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/titus-welliver-in-bosch-season-3.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 04 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Titus Welliver's DC Animated Series 'Get Jiro!' Debuts With 85% Rotten Tomatoes Audience Score
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Titus Welliver’s R-Rated DC Return Debuts To Stellar Rotten Tomatoes Audience Score</div>
+      
+      
+      <div class="summary">The return of Titus Welliver to the comic book genre lands another success for the actor. While many in the world have come to know him as Harry Bosch, Welliver's various roles have seen him appear in both DC and Marvel properties through live-action&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/spider-man-brand-new-brand-new-day-review/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/11/spider-man-brand-new-day-rosario-dawson.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 04 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Spider-Man: Brand New Day Extended Cut Review: Best Marvel Movie Since The Winter Soldier
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Forget 'Endgame', This Is Now The Best Marvel Movie Since 'The Winter Soldier' | Review</div>
+      
+      
+      <div class="summary">This year, two Marvel Cinematic Universe movies have been re-released in theaters with new footage, but between Avengers Endgame: Encore and Spider-Man: (Brand New) Brand New Day, the latter uses the opportunity much more wisely.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/star-wars-maul-shadow-lord-2027-return-beat-starfighter/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/10/maul-holding-his-lightsaber-in-maul-shadow-lord.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 04 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            'Maul - Shadow Lord' Season 2 Returning In 2027 With Perfect 10/10 Score
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Move Over Ryan Gosling, Star Wars' 10/10 TV Series Returns In 2027</div>
+      
+      
+      <div class="summary">Though Ryan Gosling's upcoming role in Star Wars: Starfighter has been making headlines, there's another Star Wars story that's more exciting, and it's returning for its second season in 2027.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/spider-man-beyond-the-spider-verse-teaser-poster/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/04/miles-and-jefferson-in-spider-man-beyond-the-spider-verse.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 04 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            'Spider-Man: Beyond the Spider-Verse' Teaser Trailer Officially Reveals Long-Awaited Superhero Conclusion
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Sony Animation is fast approaching the release of Spider-Man: Beyond the Spider-Verse, which will swing into theaters on Jun. 18, 2027.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/subnautica-2-resource-crusher-blueprint-how-to-get/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/subnautica-2-crusher-blueprint.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 04 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            How to get the resource crusher in Subnautica 2
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">You'll need Subnautica 2's resource crusher as you make your way through the "Tar Trek" update, as it's the only way to process certain large materials like lye clusters.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/netflix-kennedy-series-release-date/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/kennedy-cast.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 04 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Netflix's Kennedy Drama Series Premieres March 25, 2026
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Netflix's New 8-Part Drama Following America's Most Iconic Dynasty Confirms Release Date</div>
+      
+      
+      <div class="summary">America’s most iconic dynasty will finally have its story told very soon. Netflix has officially set a release date for its new drama series, Kennedy. Tudum has revealed that all eight episodes of Kennedy will premiere on Mar. 25.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/light-no-fire-more-ambitious-no-mans-sky/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/light-no-fire-players-world.jpeg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 04 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            No Man’s Sky Boss Says Light No Fire Is “The Most Ambitious Thing We’ve Ever Done”
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Hello Games' Light No Fire is coming up on the third anniversary of its announcement, and though it has yet to re-emerge in any meaningful capacity, studio head Sean Murray calls it their most ambitious project to date.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/the-gallerists-ending-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/the-gallerist-2026-3.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 04 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The Gallerist's Ending Is More Than Just A Critique Of The Art World
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The following contains for The GalleristThe Gallerist nominally presents itself as an art-scene parody, but there's a lot more going on beneath the surface.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/dorothea-puente-courteney-cox-netflix/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/05/mw-new-19201080-2-1.jpg?q=49&fit=contain&w=1920&h=1080&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 04 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Courteney Cox to Star as Serial Killer Dorothea Puente in Netflix's 'Dorothea'
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: 'Scream' Icon Breaks Bad as Notorious Serial Killer in New Netflix Thriller</div>
+      
+      
+      <div class="summary">Hollywood has always had a fascination with real-life killers or crimes, with countless films and television series adapting the true stories of killers or using them as very close inspiration for fictional stories.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.looper.com/2335708/why-computers-banned-dune-mentats-explained/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.looper.com/img/gallery/mentats-explained-why-computers-are-banned-in-dune/l-intro-1796345617.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Looper</span>
+        
+        &middot; 04 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Mentats Explained: Why Computers Are Banned In Dune
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Mentats Explained: Why Computers Are Banned In Dune Static Media Frank Herbert's "Dune" universe is full of the odd, the quirky, and the fantastic.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2336838/is-youtube-tv-still-worth-it-after-price-hike/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/is-youtube-tv-still-worth-subscribing-to-after-the-latest-price-hike/l-intro-1796418054.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 04 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Is YouTube TV Still Worth Subscribing To After The Latest Price Hike?
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Is YouTube TV Still Worth Subscribing To After The Latest Price Hike? jackpress/Shutterstock Longtime YouTube TV subscribers would know better than anyone that the service has gotten much more expensive since its launch.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://thedirect.com/article/spider-man-beyond-the-spider-verse-tom-holland-mcu-superhero-miles-morales-sony-animated" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://images.thedirect.com/media/photos/bey1.png" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">The Direct</span>
+        
+        &middot; 04 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            'Spider-Man: Beyond the Spider-Verse' Teaser Connects to MCU's Brand New Day
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: 'Spider-Man: Beyond the Spider-Verse' Teaser Trailer Gives Tom Holland's MCU Superhero A Direct Connection To Miles Morales' Animated Sony Universe</div>
+      
+      
+      <div class="summary">Spider-Man: Beyond the Spider-Verse released an official teaser that connects to the MCU, Tom Holland's Spider-Man, and Spider-Man: Brand New Day. Marvel Studios and Sony Pictures broke the box office this year with Brand New Day, grossing a staggeri&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/cozy-driving-games-over-the-hill/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/10/over-the-hill-01.png?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 04 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The Rise of Cozy Driving
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">When you think about driving games, you think about racing. Whether arcade or simulation, the genre has had an almost exclusive focus on competition, performance, and speed since the dawn of the video game medium.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/yellowstone-marshals-season-3-chances-filming-update-spencer-hudnut/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/arielle-kebbell-s-belle-looking-toward-luke-grimes-kayce-looking-off-into-the-distance-in-marshals-season-2.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 04 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Marshals Season 3 Chances Get New Update From Yellowstone Boss As New Episodes Wrap Filming
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">EXCLUSIVE: Spencer Hudnut is feeling confident about Marshals season 3. The latest chapter of the Yellowstone spinoff series is seeing the stakes escalate for its characters, with Luke Grimes' Kayce Dutton finding his family falling apart as he strug&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2336876/homepod-mini-2-review/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/homepod-mini-2-review-a-great-smart-speaker-held-back-by-a-software-update/l-intro-1796421653.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 04 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            HomePod Mini 2 Review: A Great Smart Speaker Held Back By A Software Update
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">HomePod Mini 2 Review: A Great Smart Speaker Held Back By A Software Update Connor Jewiss/BGR We may receive a commission on purchases made from links. Apple first launched the HomePod mini smart speaker in 2020. In 2023, it got a minor update in new&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/madden-nielsen-ratings-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/09/xzh7hzlxxpk-hd.jpg?q=49&fit=contain&w=1280&h=720&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 04 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Madden, Christian Bale's Lowest-Rated Movie, Dominates Streaming with 313M Minutes Watched in 5 Days
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Christian Bale's Lowest-Rated Movie Ever Officially Dominates Streaming With 300M+ Views in 1 Week</div>
+      
+      
+      <div class="summary">Nicolas Cage and Christian Bale aren't exactly two names you'd expect to see attached to one of the worst-reviewed movies of the year, but even Hollywood's finest aren't immune to the occasional misfire. The Oscar-winning duo teamed up with Silver Li&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/new-movies-streaming-this-weekend-netflix-december-4-6/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/mcdiiwa_gi015.jpeg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 04 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            10 New Movies to Watch This Weekend on Netflix, Prime Video, and Hulu (December 4-6)
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Happy weekend! There are movies for everyone this weekend, from The Hunger Games: Sunrise on the Reaping, which is doing great at the box office, to a holiday treat for genre lovers with Violent Night 2. There's also Tony Gilroy’s Behemoth, which mig&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/the-shawshank-redemption-stream-free-tubi-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2025/10/tim-robbins-stars-in-the-shawshank-redemption.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 04 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The Shawshank Redemption Now Streaming Free on Tubi for 30 Days
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: The "Best Movie Ever Made" Officially Locks Down New Free Release After 32 Years</div>
+      
+      
+      <div class="summary">32 years after it was released in theaters, the greatest movie of all time is officially getting a new release on free streaming. The 1990s were a golden age for cinema, with some of the best movies being released during that decade.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/influential-martial-arts-movies/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/04/the-36th-chamber-of-shaolin-rain-scene.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 04 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            10 Most Influential Martial Arts Movies of All Time
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The martial arts genre blends storytelling with physical discipline. Even stars who rely on expert choreography rather than years of training know the importance of selling skilled movement to show how the body can become a powerful weapon.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/best-fantasy-epics-for-lord-of-the-rings-fans-list/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/08/the-lord-of-the-rings-the-return-of-the-king.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 04 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            6 Perfect Fantasy Epics for Lord of the Rings Fans
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Peter Jackson’s Lord of the Rings trilogy is undoubtedly one of the best, if not the best, fantasy series ever produced. From its immersive worldbuilding in visualizing J.R.R.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/fortnite-new-treasure-hours-boosted-pirate-shop-token-dec-4/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/10/fortnite-treasure-hunters-map.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 04 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Fortnite Officially Announces New Boosted Treasure Hours Ahead of Season Finale
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Fortnite players who've been on the Treasure Hunters grind for the last month have just one more day to snag a Pirate Shop Access token, granting them unfettered free access to the battle royale game's in-game shop.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/ryan-gosling-improvised-kade-auberon-crotch-grab-star-wars-starfighter/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/star-wars-starfighter-ryan-gosling-kade-auberon-laughing.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 04 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Star Wars: Starfighter Director Confirms Ryan Gosling Improvised a Rule-Breaking Trailer Moment
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">A specific moment in the first Star Wars: Starfighter trailer has become a flashpoint for discussion, and it wasn't the obvious ones, like the red-tinted lightsaber or the spaceship combat.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/spider-man-brand-new-day-extended-new-scenes/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/12/tom-holland-spider-man-brand-new-day.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 04 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            All 15 New 'Spider-Man: Brand New Day' Scenes In the Extended Cut
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Spider-Man: Brand New Day is not only the biggest movie of 2026 but also the highest-grossing film of all time at the domestic box office, unadjusted for inflation. Since it grossed $959 million domestically and $2.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/path-of-exile-2-1-update-preview/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/path-of-exile-2-1-0-2.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 04 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Path Of Exile 2's Full Release Is Mana From Heaven For Diablo Fans Looking For A New Challenge
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Path of Exile 2 has thrived for two years now, with early access giving players a chance to venture into the grim realms of Wraeclast. Building on the legacy of the first game, players have found many creative riffs on the action-RPG archetype.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/hbo-2027-fantasy-release-harry-potter-a-knight-of-the-seven-kingdoms-return/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/10/peter-claffey-and-dexter-sol-ansell-in-a-knight-of-the-seven-kingdoms.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 04 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            A Knight of the Seven Kingdoms Season 2 Confirmed for February 2027 on HBO
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: HBO's 2027 Fantasy Lineup Gets A Massive Boost With Confirmed Series Return</div>
+      
+      
+      <div class="summary">HBO has one of the most exciting lineups for 2027, and it has gotten a massive boost with the confirmed return of one of its best shows. Over the years, HBO has become synonymous with high-quality TV shows, producing some of the best shows of all tim&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/amazon-mgm-treasure-island-streaming-success-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/12/treasure-island-jack-huston.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 04 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Take Collider's Quiz to Find Which Iconic Universe You Belong In
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Amazon’s ‘Treasure Island’ Officially Sets the Stage for Ridley Scott’s 2027 Reboot</div>
+      
+      
+      <div class="summary">Collider QuizWhich Iconic UniverseDo You Belong In?8 Questions · 5 WorldsFive legendary universes. Five completely different visions of what the world could be, or already was. One of them is the world your instincts, your values, and your particular&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/house-of-the-dragon-season-4-more-expensive-ryan-condal/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/08/rhaenyra-targaryen-emma-d-arcy-speaking-to-smallfolk-in-king-s-landing-in-house-of-the-dragon-season-3-episode-8.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 04 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            House Of The Dragon Season 4's New Budget Change Confirmed By Ryan Condal
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">HBO's House of the Dragon season 4 is upping the ante for its final outing. While it began with a relatively more modest budget, Game of Thrones' eight seasons continued to grow in scale each year, ultimately becoming one of HBO's most expensive TV s&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/playstation-free-download-jak-daxter-avatars/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/07/playstation-1998-classic-remaster-modern-platform.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 04 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            PlayStation Offers 4 Free Jak and Daxter Avatars for 25th Anniversary, No PS Plus Required
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: PlayStation Drops 4 Free Downloads, No PS Plus Required</div>
+      
+      
+      <div class="summary">It's been an incredible year to be a PlayStation gamer, with some of the most highly anticipated releases in recent memory finally making their way to the PS5.</div>
+      
+    </div>
+  </div>
+</a>
+
+</main>
+
+
+<div class="pagination">
+  
+    
+      <a href="https://clickbust.cybr.fi/page/14.html">&laquo; Newer</a>
+    
+  
+
+  
+    
+      <a href="https://clickbust.cybr.fi/">1</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/2.html">2</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/3.html">3</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/4.html">4</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/5.html">5</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/6.html">6</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/7.html">7</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/8.html">8</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/9.html">9</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/10.html">10</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/11.html">11</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/12.html">12</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/13.html">13</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/14.html">14</a>
+    
+  
+    
+      <span class="current">15</span>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/16.html">16</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/17.html">17</a>
+    
+  
+
+  
+    <a href="https://clickbust.cybr.fi/page/16.html">Older &raquo;</a>
+  
+</div>
+
+
+</div>
+
+<footer>
+  <p>Powered by <a href="https://github.com/paulkoan/clickbust">Clickbust</a> · All articles link to original sources</p>
+</footer>
+</body>
+</html>

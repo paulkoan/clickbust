@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clickbust — Rewritten Headlines</title>
+<meta name="description" content="Clickbait-free headlines from your favourite sites">
+<meta name="robots" content="index, follow">
+<meta name="google-site-verification" content="HrPazGiSD1g-kaGJxhzL6YpOUAYGMlK4_nvy_uz4QAo" />
+<link rel="icon" type="image/png" href="https://www.google.com/s2/favicons?domain=cybr.fi&sz=32">
+
+<!-- Google Discover / News meta -->
+<meta property="og:title" content="Clickbust — Rewritten Headlines">
+<meta property="og:description" content="Clickbait-free headlines from your favourite sites">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://clickbust.cybr.fi">
+<meta property="og:image" content="https://clickbust.cybr.fi/assets/og-default.svg">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="Clickbust — Rewritten Headlines" href="https://clickbust.cybr.fi/feed.xml">
+
+<!-- JSON-LD Site schema for Google Discover -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Clickbust \u2014 Rewritten Headlines",
+  "url": "https://clickbust.cybr.fi",
+  "description": "Clickbait-free headlines from your favourite sites",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Paul Murphy",
+    "url": "https://clickbust.cybr.fi",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://clickbust.cybr.fi/assets/og-default.svg"
+    }
+  },
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": "https://clickbust.cybr.fi?q={search_term_string}"
+    },
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #0f0f0f;
+    color: #e0e0e0;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  header {
+    text-align: center;
+    padding: 40px 0 30px;
+    border-bottom: 1px solid #1e1e2e;
+    margin-bottom: 30px;
+  }
+  header h1 { font-size: 1.8rem; color: #fff; margin-bottom: 8px; }
+  header p { color: #888; font-size: 0.9rem; }
+  .nav-links { margin-top: 12px; }
+  .nav-links a {
+    color: #7c5cfc;
+    text-decoration: none;
+    font-size: 0.85rem;
+    margin: 0 8px;
+  }
+  .nav-links a:hover { text-decoration: underline; }
+  .preferred-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    color: #7c5cfc;
+    border: 1px solid #3a3a5c;
+    padding: 10px 22px;
+    border-radius: 24px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .preferred-source:hover {
+    border-color: #7c5cfc;
+    background: rgba(124, 92, 252, 0.08);
+  }
+  .preferred-source .icon { font-size: 1rem; }
+  .preferred-source .hint {
+    display: block;
+    color: #666;
+    font-size: 0.7rem;
+    font-weight: 400;
+    margin-top: 1px;
+  }
+  .article-card {
+    display: block;
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+    border: 1px solid #2a2a4a;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    color: inherit;
+  }
+  .article-card:hover { border-color: #7c5cfc; }
+  .article-card .card-inner {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  .article-card .card-thumb {
+    flex-shrink: 0;
+    width: 160px;
+    height: 100px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #2a2a4a;
+  }
+  @media (max-width: 600px) {
+    .article-card .card-inner { flex-direction: column; }
+    .article-card .card-thumb { width: 100%; height: auto; aspect-ratio: 16/9; }
+  }
+  .article-card .card-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .article-card .card-body { flex: 1; min-width: 0; }
+  .article-card h2 { font-size: 1.15rem; margin-bottom: 8px; line-height: 1.4; }
+  .article-card h2 .clickable-title { color: #e0e0e0; }
+  .article-card p.meta {
+    color: #666;
+    font-size: 0.8rem;
+    margin-bottom: 8px;
+  }
+  .article-card p.meta .site-tag {
+    display: inline-block;
+    background: #2a2a4a;
+    padding: 2px 8px;
+    border-radius: 10px;
+    color: #aaa;
+    font-size: 0.75rem;
+  }
+  .article-card .summary {
+    color: #999;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .article-card .clickbait-badge {
+    display: inline-block;
+    background: #3a1a1a;
+    color: #ff6b6b;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-left: 6px;
+  }
+  .original-title {
+    color: #666;
+    font-size: 0.8rem;
+    text-decoration: line-through;
+    margin-top: 6px;
+  }
+  footer {
+    text-align: center;
+    padding: 30px 0;
+    color: #555;
+    font-size: 0.8rem;
+  }
+  footer a { color: #7c5cfc; text-decoration: none; }
+  .stats {
+    text-align: center;
+    color: #666;
+    font-size: 0.85rem;
+    margin-bottom: 20px;
+  }
+  .site-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+  .site-card {
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    border: 1px solid #2a2a4a;
+    text-align: center;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    display: block;
+    color: inherit;
+  }
+  .site-card:hover { border-color: #7c5cfc; }
+  .site-card img {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+  .site-card h2 { font-size: 1.2rem; color: #fff; margin-bottom: 4px; }
+  .site-card p { color: #888; font-size: 0.85rem; }
+  .recent-section h3 {
+    font-size: 1rem;
+    color: #888;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: 24px 0;
+    font-size: 0.85rem;
+  }
+  .pagination a, .pagination span {
+    padding: 6px 12px;
+    border-radius: 6px;
+    color: #7c5cfc;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .pagination a:hover { background: rgba(124, 92, 252, 0.1); }
+  .pagination .current {
+    background: #7c5cfc;
+    color: #fff;
+    font-weight: 600;
+  }
+  .pagination .disabled { color: #444; pointer-events: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Clickbust — Rewritten Headlines</h1>
+  <p>Clickbait-free headlines from your favourite sites</p>
+  <div class="nav-links">
+    <a href="https://clickbust.cybr.fi/notes/">Notes</a>
+    <a href="https://clickbust.cybr.fi/about.html">About</a>
+  </div>
+  <div style="margin-top: 16px;">
+    <a href="https://google.com/preferences/source?q=clickbust.cybr.fi" class="preferred-source" target="_blank" rel="noopener">
+      <span class="icon">+</span>
+      <span>
+        Add Clickbust as preferred source
+        <span class="hint">Follow clickbust.cybr.fi in Google Discover to get clickbait-free headlines</span>
+      </span>
+    </a>
+  </div>
+</header>
+
+<div class="stats">
+  30 articles shown · 500 total · 9 sites · Generated 2026-12-06 00:03 UTC
+</div>
+
+<div class="site-grid">
+
+  <a href="/bgr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.bgr.com&sz=64" alt="" width="48" height="48">
+    <h2>BGR</h2>
+    <p>34 articles</p>
+  </a>
+
+  <a href="/cbr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.cbr.com&sz=64" alt="" width="48" height="48">
+    <h2>CBR</h2>
+    <p>108 articles</p>
+  </a>
+
+  <a href="/collider.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=collider.com&sz=64" alt="" width="48" height="48">
+    <h2>Collider</h2>
+    <p>108 articles</p>
+  </a>
+
+  <a href="/giant-freakin-robot.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.giantfreakinrobot.com&sz=64" alt="" width="48" height="48">
+    <h2>Giant Freakin Robot</h2>
+    <p>7 articles</p>
+  </a>
+
+  <a href="/looper.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.looper.com&sz=64" alt="" width="48" height="48">
+    <h2>Looper</h2>
+    <p>7 articles</p>
+  </a>
+
+  <a href="/movieweb.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.movieweb.com&sz=64" alt="" width="48" height="48">
+    <h2>Movieweb</h2>
+    <p>62 articles</p>
+  </a>
+
+  <a href="/polygon.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.polygon.com&sz=64" alt="" width="48" height="48">
+    <h2>Polygon</h2>
+    <p>42 articles</p>
+  </a>
+
+  <a href="/screenrant.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=screenrant.com&sz=64" alt="" width="48" height="48">
+    <h2>ScreenRant</h2>
+    <p>120 articles</p>
+  </a>
+
+  <a href="/the-direct.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=thedirect.com&sz=64" alt="" width="48" height="48">
+    <h2>The Direct</h2>
+    <p>12 articles</p>
+  </a>
+
+</div>
+
+<div class="recent-section">
+<h3>Recent Articles</h3>
+
+<main>
+
+<a href="https://screenrant.com/shogun-episode-10-ending-explained/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/shogun_ybbtsm.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Shogun Season 1 Ending Explained: What's Next For Toranaga
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Shōgun season 1 episode 10 masterfully concluded the first installment and wrapped up the stories of all main characters while raising the question of what comes next for Yoshii Toranaga following his victory against Ishido.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/solo-leveling-crowns-omniscient-readers-viewpoint-biggest-rival/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/solo-leveling-ragnarok-and-omniscient-reader.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Solo Leveling: Ragnarok Pays Homage To Omniscient Reader In New Chapter
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Solo Leveling Has Officially Crowned Its Biggest Rival With One Clever Reference</div>
+      
+      
+      <div class="summary">Ever since Solo Leveling's anime came around and turned the franchise into a worldwide sensation, the hunt for a successor has been on like never before.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/voyage-to-the-bottom-of-the-sea-daisy-ridley-reboot/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/12/voyage-to-the-bottom.jpeg?q=49&fit=contain&w=1920&h=1080&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            'Voyage to the Bottom of the Sea' Reboot with Daisy Ridley in the Works at Paramount+
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: One of the Greatest Sci-Fi Shows of All Time Officially Returns to TV With Star Wars Lead</div>
+      
+      
+      <div class="summary">Although the 21st century has produced a wealth of scintillating sci-fi TV shows, the 1960s remain arguably the most influential era.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/war-of-the-worlds-tom-cruise-stream-hbo-max-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/10/war-of-the-worlds.jpg?q=49&fit=contain&w=1920&h=1080&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Tom Cruise's 'War of the Worlds' (2005) Becomes Global Streaming Hit on HBO Max
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Tom Cruise's 116-Minute Remake of 128-Year-Old Sci-Fi Thriller Classic Becomes Global Streaming Hit</div>
+      
+      
+      <div class="summary">Tom Cruise's 2005 adaptation of the sci-fi thriller classic that introduced readers to a terrifying alien invasion has become one of the biggest movies on streaming worldwide. The genre has been shaped by legendary authors like Isaac Asimov (Foundati&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/hbo-the-gilded-age-season-5-davita-scarlett-showrunner/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/11/christine-baranski-cynthia-nixon-louisa-jacobson-gilded-age-season-4.jpg?q=49&fit=contain&w=1400&h=700&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The Gilded Age Season 4 Episode 5 Scores Perfect 100% on Rotten Tomatoes
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: It’s Officially the End of an Era for HBO’s 10/10 Historical Series</div>
+      
+      
+      <div class="summary">In less than a month, HBO will be overrun by long robes, magical hats, and flying brooms as the doors to Hogwarts open once more. HBO's new Harry Potter adaptation will debut on December 25 with not one but two episodes, before airing weekly through &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/lotr-the-rings-of-power-sauron-galadriel-celeborn-love-triangle/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/the-rings-of-power-galadriel-sauron.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The Rings of Power's Love Triangle Diverges from Tolkien's Lore
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: The Rings of Power Broke Tolkien’s Rules to Make Sauron & Galadriel Better Than the Movies</div>
+      
+      
+      <div class="summary">One of the most unexpected outcomes of The Lord of the Rings: The Rings of Power has been a storyline that drastically abandons J. R. R. Tolkien's original material, yet draws a certain demographic in the most.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/apple-tv-amazing-stories-steven-spielberg-reboot-failure/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/12/amazing-stories-4.jpg?q=49&fit=contain&w=2800&h=1575&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Amazing Stories: Spielberg's Apple TV Reboot Wastes a Great Premise
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Apple TV’s 5-Episode Spielberg Reboot Is a Masterclass in Wasting a Great Premise</div>
+      
+      
+      <div class="summary">Steven Spielberg is often regarded as one of the greatest directors on the planet, but his work has inspired just as many debates as accolades. Hook, now considered a masterpiece by a certain segment of millennials, received harsh reviews upon its re&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/marlyne-barrett-dead/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2024/11/chicago-med-season-10-marlyne-barrett-as-maggie-lockwood-1.jpg?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            One Chicago Star Marlyne Barrett Dies at 48
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Chicago Med original cast member Marlyne Barrett has passed away. She was 48. People reports Barrett's family confirmed that she passed away after a brief illness, not related to the star's previous battle with cancer.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2333579/discontinued-gadgets-wish-would-come-back/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/4-discontinued-gadgets-i-wish-would-make-a-comeback/l-intro-1796228361.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            4 Discontinued Gadgets I Wish Would Make A Comeback
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">4 Discontinued Gadgets I Wish Would Make A Comeback Savanevich Viktar/Shutterstock As a kid, I was obsessed with technology.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/anime-like-fullmetal-alchemist-with-better-magic-systems/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/05/hei-in-a-mask-holding-a-flower-from-darker-than-black.jpg?q=49&fit=contain&w=1920&h=1080&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            From Darker Than Black to Madoka Magica: 7 Anime with Superior Magic Systems to Fullmetal Alchemist
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: 7 Masterpiece Anime Like Fullmetal Alchemist With Better Magic Systems</div>
+      
+      
+      <div class="summary">Fullmetal Alchemist makes magic interesting by giving it rules nobody can escape. Edward learns that lesson when human transmutation costs him an arm and a leg. Few shows make magic feel this risky, but some fantasy worlds take the idea even further.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/chicago-med-marlyne-barrett-dead-at-48/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2022/11/asjha-cooper-marlyne-barrett-chicago-med.jpg?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            ‘Chicago Med’ Star Marlyne Barrett Dead at 48
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The One Chicago universe has officially lost one of its biggest stars. Marlyne Barrett, best known as the character Maggie Lockwood in the long-running series Chicago Med, has died at the age of 48.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.giantfreakinrobot.com/ent/fans-pick-best-star-trek-captain.html" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.giantfreakinrobot.com/wp-content/uploads/2021/10/william-shatner-bezos-e1633363741999-900x506.jpeg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Giant Freakin Robot</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Fan Poll Names Captain James T. Kirk as Best Star Trek Captain
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Fans Have Chosen The Best Star Trek Captain</div>
+      
+      
+      <div class="summary">An exhaustive fan poll has determined the audience pick for the best Star Trek captain of them all, but is it who you think it is? By Britta DeVore | Published 5 seconds ago For a franchise that has been around since 1966, with countless offshoots in&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/thriller-books-perfect-cover-to-cover/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/10/the-silence-of-the-lambs-1.avif?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            8 Thriller Books That Are Perfect From Cover to Cover
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">I have a complaint about certain thriller readers. They'll discover a character is a murderer, announce that they suspected him all along, and congratulate themselves for being clever. Congratulations, Sherlock.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/hunger-games-sunrise-on-reaping-streaming-release-vod/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2025/11/solstice_unit_250903_00331rc.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Hunger Games: Sunrise on The Reaping Release Date: Streaming, VOD and Blu-ray Predictions
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The Hunger Games: Sunrise on the Reaping hit theaters the weekend before Thanksgiving. While many expected a decent box office performance, it surpassed expectations. As of this writing, the film has dominated the late fall box office, sitting just o&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/black-mirror-better-sci-fi-thrillers/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/12/black-mirror-clara-rugaard.jpg?q=49&fit=contain&w=1920&h=1080&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Black Mirror's Worst Episodes Still Outshine Other Sci-Fi Shows, Says Review
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Netflix’s 7-Part Sci-Fi Thriller Is So Good, Even Its Weakest Episodes Beat Every Show in the Genre</div>
+      
+      
+      <div class="summary">Technology plays a major role in our everyday lives, and it's hard to remember when that wasn't the case. It's easy to be nostalgic for a simpler time when children played outside for hours, and no one felt the pressure of checking their e-mail and b&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/prime-video-cross-season-3-release-window-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/11/cross-wes-chatham.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Collider Quiz: Which Action Hero Would Be Your Perfect Partner?
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Prime Video’s Official ‘Reacher’ Rival Won’t Return in 2026</div>
+      
+      
+      <div class="summary">00:10Live Five channelsOne partner Collider · Action Heroes Which Action Hero Would BeYour Perfect Partner? Ten questions · five legends · one partner Five legends.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/webtoon-manga-piracy-138-sites-crackdown/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/05/recollection-star-trek-webtoon-poster2.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            WEBTOON Officially Targets 138 Manga Piracy Sites in Major New Crackdown
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">WEBTOON Entertainment is officially set to unmask dozens of piracy sites in its latest effort to root out its biggest problems.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/power-rangers-unlimited-always-a-ranger-release-date-confirmed/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/power-rangers-unlimited-vol-1-tpb-cover-full.jpg?q=70&fit=crop&w=702&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Power Rangers Unlimited Trade Paperback Collects Rangers from Every Era
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Power Rangers Is Officially Bringing Back Every Ranger Ever For Ambitious New Story</div>
+      
+      
+      <div class="summary">The very first collected edition of Power Rangers Unlimited is just months away, and fans won't want to miss it.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/2026-movies-already-masterpiece-list/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/11/project-hail-mary-ryan-gosling.jpg?q=49&fit=crop&w=292&h=384&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            5 Acclaimed 2026 Films: Project Hail Mary, The Odyssey, and More
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: 5 2026 Movies That Are Already 10/10 Masterpieces</div>
+      
+      
+      <div class="summary">2026 has been an incredible year for movies, with Hollywood delivering everything from ambitious science-fiction adventures like Project Hail Mary to breathtaking fantasy epics like The Odyssey.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2333520/iphone-notification-center-moves-ios-27/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/if-your-iphones-notification-swipe-stopped-working-heres-why/l-intro-1796226443.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            If Your iPhone's Notification Swipe Stopped Working, Here's Why
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">If Your iPhone's Notification Swipe Stopped Working, Here's Why DenPhotos/Shutterstock Among the various new features in iOS 27, there's a big change to how the Notification Center is accessed, breaking a gesture that's been ingrained in the iOS expe&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://thedirect.com/article/spider-man-beyond-the-spider-verse-gwen-stacy-miguel-ohara-the-spot-trailer-extended" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://images.thedirect.com/media/article_full/1000014827.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">The Direct</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Spider-Man: Beyond the Spider-Verse's Extended 2-Minute Trailer Teases Gwen Stacy Heartbreak, Miguel O'Hara Havoc, The Spot's Revenge, and More
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Spider-Man: Beyond the Spider-Verse's extended new trailer has arrived following a recent 30-second teaser, featuring Spider-Man 2099, Gwen Stacy, and The Spot. At long last, the first full 2-minute trailer for Beyond the Spider-Verse has been releas&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/heartland-yellowstone-replacement-streaming-drop-netflix-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/09/heartland-netflix-1.jpg?q=49&fit=contain&w=3000&h=1500&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Netflix's Heartland Viewership Drops to 25 Million After Strong Start
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Netflix’s ‘Yellowstone’ Replacement Officially Plummets After Clocking 25 Million Views</div>
+      
+      
+      <div class="summary">Netflix's terrific streak of mid-budget genre movies hit a speed bump recently, with a neo-Western mystery that hasn't matched the success of its predecessors.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/james-bond-jason-momoa-007-villain/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/06/jason-momoa-wrecking-crew-screening.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Jason Momoa Is Officially Ready to Face Robert Pattinson's James Bond in Amazon's 007 Reboot
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Jason Momoa has never shied away from antagonist roles, having previously brought chaos to the big screen as Fast X's Dante Reyes, hunted down Sylvester Stallone in Bullet to the Head as cold-blooded hitman Keegan, and fulfilled his dream role as the&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/game-of-thrones-aegons-conquest-movie-release-date-2029/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/chorus/uploads/chorus_asset/file/16131305/Game_of_Thrones_S08E01_dragon.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Game of Thrones Officially Returns in 2029 With Aegon's Conquest
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Ten years after the fantasy series' finale, HBO's Game of Thrones is officially coming to movie theaters. Warner Bros. has confirmed that the first feature film in the George R.R. Martin-created franchise, Game of Thrones: Aegon's Conquest, will hit &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/most-epic-movies-since-gladiator/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/11/gladiator-russell-crowe-djimon-hounsou.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The 8 Most Epic Movies Since ‘Gladiator’
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Epic movies have been a part of filmmaking since the silent era. Every decade since has brought new kinds of epics, and advancements in technology have opened the door to many more.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2330080/bluetooth-speakers-equivalent-to-anker-soundcore-mini/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/which-bluetooth-speakers-are-equivalent-to-the-anker-soundcore-mini/l-intro-1795894874.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Which Bluetooth Speakers Are Equivalent To The Anker Soundcore Mini?
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Which Bluetooth Speakers Are Equivalent To The Anker Soundcore Mini? We may receive a commission on purchases made from links. Anker knows a thing or two about making great Bluetooth speakers.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/dragon-ball-characters-akira-toriyama-phased-out/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/03/dragon-ball-z-launch-asks-for-a-refill-at-bar-1.jpg?q=49&fit=contain&w=1920&h=1080&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            7 Dragon Ball Characters Who Faded from the Manga, Including Launch
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: 7 Dragon Ball Characters Akira Toriyama Gradually Phased Out of the Manga</div>
+      
+      
+      <div class="summary">Akira Toriyama's Dragon Ball is still finding new fans and influencing the anime industry four decades after its creation. That being said, manga and anime are not static texts.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/tolkien-first-age-middle-earth-tales-ranked/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/11/the-children-of-h-rin-book.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Every First-Age Tale of Middle-earth, Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Arguably the most important keystone of modern fantasy came from J. R. R. Tolkien's Legendarium, which most people will recognize as The Hobbit and The Lord of the Rings. However, these books are set in the Third Age and serve as the tip of a vast ic&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/elsinore-audience-hit/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/11/ian-charleson-andrew-scott-sitting-against-wall-book-hand-elsinore.jpg?q=49&fit=contain&w=4500&h=2531&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Audiences Hail 'Elsinore' as Near-Perfect Masterpiece After 20-Year Journey
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: 20 Years in the Making, Audiences Officially Hail New Near-Perfect R-Rated Movie as a "Masterpiece"</div>
+      
+      
+      <div class="summary">The Andrew Scott led movie Elsinore, which tells the true story of Scottish actor Ian Charleson's final days as he prepares to perform Hamlet at London's National Theatre while suffering from AIDS, has been decades in the making.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/reacher-die-trying-book/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/11/reacher-3.jpg?q=49&fit=contain&w=1920&h=1080&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Alan Ritchson Vows to Adapt 'Die Trying' for Reacher Season 6
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Alan Ritchson Vows to Adapt Fan-Favorite 'Reacher' Book "Before I Die"</div>
+      
+      
+      <div class="summary">Alan Ritchson has had an incredibly successful career over the past few years, and that is in no small part thanks to his work in the Prime Video original series Reacher.</div>
+      
+    </div>
+  </div>
+</a>
+
+</main>
+
+
+<div class="pagination">
+  
+    
+      <a href="https://clickbust.cybr.fi/page/2.html">&laquo; Newer</a>
+    
+  
+
+  
+    
+      <a href="https://clickbust.cybr.fi/">1</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/2.html">2</a>
+    
+  
+    
+      <span class="current">3</span>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/4.html">4</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/5.html">5</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/6.html">6</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/7.html">7</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/8.html">8</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/9.html">9</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/10.html">10</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/11.html">11</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/12.html">12</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/13.html">13</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/14.html">14</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/15.html">15</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/16.html">16</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/17.html">17</a>
+    
+  
+
+  
+    <a href="https://clickbust.cybr.fi/page/4.html">Older &raquo;</a>
+  
+</div>
+
+
+</div>
+
+<footer>
+  <p>Powered by <a href="https://github.com/paulkoan/clickbust">Clickbust</a> · All articles link to original sources</p>
+</footer>
+</body>
+</html>

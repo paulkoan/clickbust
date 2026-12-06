@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clickbust — Rewritten Headlines</title>
+<meta name="description" content="Clickbait-free headlines from your favourite sites">
+<meta name="robots" content="index, follow">
+<meta name="google-site-verification" content="HrPazGiSD1g-kaGJxhzL6YpOUAYGMlK4_nvy_uz4QAo" />
+<link rel="icon" type="image/png" href="https://www.google.com/s2/favicons?domain=cybr.fi&sz=32">
+
+<!-- Google Discover / News meta -->
+<meta property="og:title" content="Clickbust — Rewritten Headlines">
+<meta property="og:description" content="Clickbait-free headlines from your favourite sites">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://clickbust.cybr.fi">
+<meta property="og:image" content="https://clickbust.cybr.fi/assets/og-default.svg">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="Clickbust — Rewritten Headlines" href="https://clickbust.cybr.fi/feed.xml">
+
+<!-- JSON-LD Site schema for Google Discover -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Clickbust \u2014 Rewritten Headlines",
+  "url": "https://clickbust.cybr.fi",
+  "description": "Clickbait-free headlines from your favourite sites",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Paul Murphy",
+    "url": "https://clickbust.cybr.fi",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://clickbust.cybr.fi/assets/og-default.svg"
+    }
+  },
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": "https://clickbust.cybr.fi?q={search_term_string}"
+    },
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #0f0f0f;
+    color: #e0e0e0;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  header {
+    text-align: center;
+    padding: 40px 0 30px;
+    border-bottom: 1px solid #1e1e2e;
+    margin-bottom: 30px;
+  }
+  header h1 { font-size: 1.8rem; color: #fff; margin-bottom: 8px; }
+  header p { color: #888; font-size: 0.9rem; }
+  .nav-links { margin-top: 12px; }
+  .nav-links a {
+    color: #7c5cfc;
+    text-decoration: none;
+    font-size: 0.85rem;
+    margin: 0 8px;
+  }
+  .nav-links a:hover { text-decoration: underline; }
+  .preferred-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    color: #7c5cfc;
+    border: 1px solid #3a3a5c;
+    padding: 10px 22px;
+    border-radius: 24px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .preferred-source:hover {
+    border-color: #7c5cfc;
+    background: rgba(124, 92, 252, 0.08);
+  }
+  .preferred-source .icon { font-size: 1rem; }
+  .preferred-source .hint {
+    display: block;
+    color: #666;
+    font-size: 0.7rem;
+    font-weight: 400;
+    margin-top: 1px;
+  }
+  .article-card {
+    display: block;
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+    border: 1px solid #2a2a4a;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    color: inherit;
+  }
+  .article-card:hover { border-color: #7c5cfc; }
+  .article-card .card-inner {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  .article-card .card-thumb {
+    flex-shrink: 0;
+    width: 160px;
+    height: 100px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #2a2a4a;
+  }
+  @media (max-width: 600px) {
+    .article-card .card-inner { flex-direction: column; }
+    .article-card .card-thumb { width: 100%; height: auto; aspect-ratio: 16/9; }
+  }
+  .article-card .card-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .article-card .card-body { flex: 1; min-width: 0; }
+  .article-card h2 { font-size: 1.15rem; margin-bottom: 8px; line-height: 1.4; }
+  .article-card h2 .clickable-title { color: #e0e0e0; }
+  .article-card p.meta {
+    color: #666;
+    font-size: 0.8rem;
+    margin-bottom: 8px;
+  }
+  .article-card p.meta .site-tag {
+    display: inline-block;
+    background: #2a2a4a;
+    padding: 2px 8px;
+    border-radius: 10px;
+    color: #aaa;
+    font-size: 0.75rem;
+  }
+  .article-card .summary {
+    color: #999;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .article-card .clickbait-badge {
+    display: inline-block;
+    background: #3a1a1a;
+    color: #ff6b6b;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-left: 6px;
+  }
+  .original-title {
+    color: #666;
+    font-size: 0.8rem;
+    text-decoration: line-through;
+    margin-top: 6px;
+  }
+  footer {
+    text-align: center;
+    padding: 30px 0;
+    color: #555;
+    font-size: 0.8rem;
+  }
+  footer a { color: #7c5cfc; text-decoration: none; }
+  .stats {
+    text-align: center;
+    color: #666;
+    font-size: 0.85rem;
+    margin-bottom: 20px;
+  }
+  .site-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+  .site-card {
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    border: 1px solid #2a2a4a;
+    text-align: center;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    display: block;
+    color: inherit;
+  }
+  .site-card:hover { border-color: #7c5cfc; }
+  .site-card img {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+  .site-card h2 { font-size: 1.2rem; color: #fff; margin-bottom: 4px; }
+  .site-card p { color: #888; font-size: 0.85rem; }
+  .recent-section h3 {
+    font-size: 1rem;
+    color: #888;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: 24px 0;
+    font-size: 0.85rem;
+  }
+  .pagination a, .pagination span {
+    padding: 6px 12px;
+    border-radius: 6px;
+    color: #7c5cfc;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .pagination a:hover { background: rgba(124, 92, 252, 0.1); }
+  .pagination .current {
+    background: #7c5cfc;
+    color: #fff;
+    font-weight: 600;
+  }
+  .pagination .disabled { color: #444; pointer-events: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Clickbust — Rewritten Headlines</h1>
+  <p>Clickbait-free headlines from your favourite sites</p>
+  <div class="nav-links">
+    <a href="https://clickbust.cybr.fi/notes/">Notes</a>
+    <a href="https://clickbust.cybr.fi/about.html">About</a>
+  </div>
+  <div style="margin-top: 16px;">
+    <a href="https://google.com/preferences/source?q=clickbust.cybr.fi" class="preferred-source" target="_blank" rel="noopener">
+      <span class="icon">+</span>
+      <span>
+        Add Clickbust as preferred source
+        <span class="hint">Follow clickbust.cybr.fi in Google Discover to get clickbait-free headlines</span>
+      </span>
+    </a>
+  </div>
+</header>
+
+<div class="stats">
+  30 articles shown · 500 total · 9 sites · Generated 2026-12-06 00:03 UTC
+</div>
+
+<div class="site-grid">
+
+  <a href="/bgr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.bgr.com&sz=64" alt="" width="48" height="48">
+    <h2>BGR</h2>
+    <p>34 articles</p>
+  </a>
+
+  <a href="/cbr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.cbr.com&sz=64" alt="" width="48" height="48">
+    <h2>CBR</h2>
+    <p>108 articles</p>
+  </a>
+
+  <a href="/collider.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=collider.com&sz=64" alt="" width="48" height="48">
+    <h2>Collider</h2>
+    <p>108 articles</p>
+  </a>
+
+  <a href="/giant-freakin-robot.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.giantfreakinrobot.com&sz=64" alt="" width="48" height="48">
+    <h2>Giant Freakin Robot</h2>
+    <p>7 articles</p>
+  </a>
+
+  <a href="/looper.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.looper.com&sz=64" alt="" width="48" height="48">
+    <h2>Looper</h2>
+    <p>7 articles</p>
+  </a>
+
+  <a href="/movieweb.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.movieweb.com&sz=64" alt="" width="48" height="48">
+    <h2>Movieweb</h2>
+    <p>62 articles</p>
+  </a>
+
+  <a href="/polygon.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.polygon.com&sz=64" alt="" width="48" height="48">
+    <h2>Polygon</h2>
+    <p>42 articles</p>
+  </a>
+
+  <a href="/screenrant.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=screenrant.com&sz=64" alt="" width="48" height="48">
+    <h2>ScreenRant</h2>
+    <p>120 articles</p>
+  </a>
+
+  <a href="/the-direct.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=thedirect.com&sz=64" alt="" width="48" height="48">
+    <h2>The Direct</h2>
+    <p>12 articles</p>
+  </a>
+
+</div>
+
+<div class="recent-section">
+<h3>Recent Articles</h3>
+
+<main>
+
+<a href="https://collider.com/american-psycho-streaming-plex-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/08/american-psycho-2000-2.jpg?q=49&fit=contain&w=2000&h=1000&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            American Psycho, Starring Christian Bale, Now Streaming for Free on Plex
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Christian Bale’s Stellar Psychological Thriller Is Officially Streaming for Free</div>
+      
+      
+      <div class="summary">Fans of Luca Guadagnino rejoiced when they learned that the man behind Timothée Chalamet's Call Me By Your Name and Zendaya's Challengers was going to be tackling the remake of a modern horror comedy classic. Scott Z.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/my-hero-academia-all-might-wood-carving-statue/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2024/06/all-might-mha.jpg?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            My Hero Academia's All Might Returns With a Brand-New $2,066 Release
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">All Might is set to take center stage again next year with what could be the most stunning My Hero Academia collectible of all time.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/nickelodeon-monster-high-boomuda-triangle-idw-publishing-tpb/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/monster-high-boomuda-triangle.jpg?q=70&fit=crop&w=600&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Monster High Returns with New Comic Miniseries Boomuda Triangle in December
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Fan-Favorite Canceled Nickelodeon Series Officially Confirms Comic Book Return</div>
+      
+      
+      <div class="summary">Halloween might have already come and gone, but Monster High is coming back right in time for the holiday season. The series will return for Monster High: Boomuda Triangle later this month. IDW Publishing has confirmed that Monster High: Boomuda Tria&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/best-fantasy-books-bangers/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/08/the-name-of-the-wind-1.avif?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            10 Fantasy Books That Are Bangers From Start to Finish
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">I'd be a terrible member of a fantasy kingdom's royal council. Somebody would announce an ancient prophecy, and I'd immediately ask why they've kept it secret for four hundred years.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/best-cozy-sports-games/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/chorus/uploads/chorus_asset/file/9412515/wall4big.png?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            7 Sports Video Games With Perfect Chill Vibes
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Cozy video games offer a variety of experiences, all coupled with gentle vibes that encourage you to relax. For some players, a large part of the appeal is that a proper cozy game is just about as far as you can get from something tense like Grand Th&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2333525/who-owns-strava/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/who-owns-strava-the-fitness-tracking-app/l-intro-1796226753.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Who Owns Strava, The Fitness Tracking App?
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Who Owns Strava, The Fitness Tracking App? Blossom Stock Studio/Shutterstock One of the best fitness apps for runners and cyclists, Strava has begun to seep into more and more people's Instagram stories showing their route and time.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/rings-of-power-nielsen-ratings-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/12/the-lord-of-the-rings-rings-of-power.jpg?q=49&fit=contain&w=750&h=422&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The Lord of the Rings: The Rings of Power Season 3 Accumulates 1.673 Billion Minutes Watched
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Amazon's 3-Part Fantasy Epic With 1.6 Billion Views Is Officially One of the Biggest Shows on Streaming</div>
+      
+      
+      <div class="summary">Prime Video's most ambitious fantasy series is back. With HBO's House of the Dragon between seasons and Netflix's The Witcher approaching its conclusion, Amazon's sprawling fantasy epic has been keeping the genre alive this fall.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/best-must-play-rpgs-ever/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/10/kotor-screenshot.jpg?q=70&fit=crop&w=825&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            15 Essential RPGs to Play: Star Wars: KOTOR, Disco Elysium, and More
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: 15 RPG Masterpieces You Need To Play At Least Once Before You Die</div>
+      
+      
+      <div class="summary">Trying to narrow down the best RPGs of all time is a nearly impossible task. Role-playing games encompass everything from dice-driven fantasy adventures and turn-based Japanese classics to sprawling open worlds, interstellar soap operas, as well as w&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/netflix-pride-and-prejudice-number-1-series-worldwide/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/10/pride-and-prejudice-netflix-darcy.jpg?q=49&fit=contain&w=1400&h=700&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Pride and Prejudice Starring Jack Lowden Hits No. 1 on Netflix and Worldwide
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Forget ‘Slow Horses,’ Netflix’s New 6-Part Jack Lowden Series Is Officially No. 1 in the World</div>
+      
+      
+      <div class="summary">Jack Lowden may have lost the bid to be the next James Bond, but the Slow Horses star has quickly found something to be even more excited about.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/ps1-games-return-new-ps5-nintendo-switch-release-overblood/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/overblood-ps1-box.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Cult PS1 Games OverBlood and OverBlood 2 Coming to PS5 and Nintendo Switch
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: 2 Classic PS1 Games Return After 30 Years With New PS5 & Nintendo Switch Release</div>
+      
+      
+      <div class="summary">A new entry on the ESRB website indicates that cult PS1 sci-fi survival horror games OverBlood and OverBlood 2 are making a comeback. According to the listing, the original PlayStation games are getting new releases from Limited Run Games.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/greatest-final-lines-movie-history/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/05/the-usual-suspects-cast.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The 10 Greatest Final Lines in Movie History, Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The greatest final lines in movie history come from every genre—drama, comedy, sci-fi, or horror—and choosing just 10 means shortchanging some classics. The Wizard of Oz barely missed, though "there's no place like home" tops the greatest final lines&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/harlan-coben-i-will-find-you-streaming-success-netflix-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/07/i-will-find-you-britt-lower.jpeg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Harlan Coben Officially Crowned the King of Netflix in 2026
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Netflix has had another successful year, releasing one smash-hit series after another. Currently making the rounds is The Body, its breakout psychological drama series that has ridden the wave of religious controversy to unprecedented success.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/amc-yaga-anne-rice-meets-true-detective/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/sharedimages/2026/10/yaga-poster.jpg?q=49&fit=contain&w=480&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Yaga: AMC+'s Eight-Part Fantasy Series Blends True Detective and Anne Rice's Gothic Horror
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: AMC+’s New 8-Part Fantasy Blends True Detective With Anne Rice’s Gothic Horror</div>
+      
+      
+      <div class="summary">Everyone is on the hunt for the next folk horror series, and the Canadian production, Yaga, fits the bill. Adapted from Kat Sandler’s play of the same name, the eight-episode season delightfully mixes the world of Anne Rice with the eerie occultism o&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/yellowstone-essential-tv-episodes-ranked/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2025/11/yellowstone-luke-grimes-kevin-costner.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            10 Essential 'Yellowstone' Episodes, Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Spoiler Alert: This list contains spoilers for the entire Yellowstone series.Before Yellowstone premiered on the Paramount Network in 2018, the closest we got to a great neo-Western was the meth-infused manic that was Breaking Bad.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.looper.com/2336981/dune-part-three-new-characters-explained/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.looper.com/img/gallery/every-new-character-in-dune-part-three-explained/l-intro-1796430295.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Looper</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Every New Character In Dune: Part Three Explained
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Every New Character In Dune: Part Three Explained Static Media Contains spoilers for "Dune: Part Three" The "Dune" story is full of a lot of confusing people and places. Great houses and factions are around every corner, and political and economic fo&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2331432/tesla-cybercab-vs-robotaxi-differences-explained/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/whats-the-difference-between-a-tesla-cybercab-and-a-robotaxi/l-intro-1796069214.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            What's The Difference Between A Tesla Cybercab And A Robotaxi?
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">What's The Difference Between A Tesla Cybercab And A Robotaxi? Josiah True/Shutterstock Elon Musk's company has begun to wade into the taxi waters after some preliminary trials and road tests, giving Tesla two kinds of autonomous, self-driving taxis &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/violent-night-2-david-harbour-rotten-tomatoes-audience-score/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/12/kristen-bell-as-mrs-claus-and-david-harbour-as-santa-stand-in-a-parking-lot-in-violent-night-2.jpg?q=49&fit=contain&w=2233&h=1256&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Audiences Give 'Violent Night 2' 73% Fresh Score on Rotten Tomatoes
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Audiences Officially Deliver Their Verdict on David Harbour's New 110-Minute R-Rated Sequel</div>
+      
+      
+      <div class="summary">David Harbour's latest R-rated action-thriller builds on an unexpected 2022 sleeper hit that grossed $76 million worldwide on a $20 million budget.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/jim-caviezel-ghost-soldier-box-office-theater-removal-week-4/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/sharedimages/2026/10/ghost-soldier-poster.jpg?q=49&fit=contain&w=480&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Ghost Soldier Drops From 734 Theaters After Falling Out of Box Office Top 10
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Jim Caviezel Action Movie Removed From 734 Theaters After Plummeting From Box Office Top 10</div>
+      
+      
+      <div class="summary">Ghost Soldier is disappearing from theaters. 2026's Ghost Soldier, which was directed by William Eubank, stars Jim Caviezel as a former Green Beret defending his Wyoming neighborhood from a corporation with sinister intentions. The action movie debut&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/fallout-5-settlement-building-feature-fan-debate/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/11/fallout-4-characters-with-guns.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Fallout 5 Settlement Building Mechanic Unites Fans
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Despite it being well over a decade since the last mainline Fallout entry, Fallout 4, was released, it was only back in July of this year that Fallout 5 was officially announced by Bethesda.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/lotr-lord-of-the-rings-the-rings-of-power-season-3-finale-gandalf-resurrection/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/lotr_s3_fg_00181011_still219_r1_3000.JPG?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Rings of Power Season 3 Finale's Easter Egg Sparks Controversy
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Prime Video's Lord of the Rings Series Just Crossed an Unforgivable Line</div>
+      
+      
+      <div class="summary">As long as I’m having a good time watching a remake or prequel, I’m pretty forgiving about Easter eggs and fan service. Sometimes it’s a familiar line of dialogue or a shot framed a little too similarly to be an accident.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/landman-streaming-paramount-hit-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/11/billy-bob-thornton-s-tommy-looking-in-thought-while-at-a-bar-in-landman-season-2.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Landman: Billy Bob Thornton's Western Series Becomes One of 2026's Biggest Streaming Hits on Paramount+
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Billy Bob Thornton's 2-Part Modern Western Officially Crowned One of 2026's Biggest Streaming Hits</div>
+      
+      
+      <div class="summary">Billy Bob Thornton's modern western sensation only released a handful of episodes this year, but the show has still been so popular that it has been crowned one of 2026's biggest streaming hits.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/stephen-king-tv-shows-aged-poorly/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/12/the-mist-tv-show.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            6 Classic Stephen King TV Shows That Have Aged Like Milk
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">According to Parrot Analytics, Stephen King's literary adaptations have earned streaming services an estimated $1.07 billion since 2020 (via The Wrap). And as streaming TV productions have increased their budgets and extended their schedules, the qua&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/denzel-washington-the-equalizer-streaming-netflix-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/11/denzel-washington-1.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Collider Quiz: Which Action Hero Is Your Perfect Partner?
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: ‘Reacher’ Meets ‘John Wick’ in Denzel Washington’s 132-Minute Action Hit on Netflix</div>
+      
+      
+      <div class="summary">00:10Live Five channelsOne partner Collider · Action Heroes Which Action Hero Would BeYour Perfect Partner? Ten questions · five legends · one partner Five legends.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/wicker-fantasy-new-cult-classic-movie/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/10/mcdwick_ec012-cropped.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Wicker is Already a Fantasy Cult Classic Movie
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">After years as the venerable Tyrion Lannister in HBO's Game of Thrones, Peter Dinklage is back playing in the fantasy genre as part of the new R-rated film, Wicker.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/scott-summers-emma-frost-x-men-cheating-controversy/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2020/10/Cyclops-Emma-Frost-Jean-Grey-featured.jpg?q=70&fit=crop&w=825&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Why Cyclops Cheating on Jean Grey with Emma Frost Remains a Divisive X-Men Moment
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: One Of The X-Men's Most Controversial Decisions Is Divisive For An Important Reason</div>
+      
+      
+      <div class="summary">It goes without saying that the X-Men comics, ever since their peak with writer Chris Claremont, have always had their fair share of melodrama — especially when it comes to romance.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/james-bond-26-reboot-cynthia-erivo-song-pitch/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/11/robert-pattinson-has-been-revealed-as-the-new-james-bond-in-a-social-media-post-from-amazon.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Cynthia Erivo Pitches to Sing Title Track for Robert Pattinson's James Bond Film
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Cynthia Erivo Makes Her Pitch To Join Robert Pattinson's James Bond Reboot</div>
+      
+      
+      <div class="summary">Cynthia Erivo is tossing her hat in the ring to join Robert Pattinson's upcoming 007 film. Pattinson will become the seventh actor to fill the role of James Bond. His predecessors include: Sean Connery, George Lazenby, Roger Moore, Timothy Dalton, Pi&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/best-thriller-movie-endings-masterpieces/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/05/the-cast-of-the-usual-suspects-in-the-suspects-line.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The Usual Suspects and 6 Other Thriller Endings That Make Their Movies Masterpieces
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: 7 Thriller Endings So Good, They Turn Their Movies Into Masterpieces</div>
+      
+      
+      <div class="summary">Thrillers depend on their ability to keep audiences guessing, but there's a considerable difference between a movie that maintains suspense for two hours and one that delivers an ending that fundamentally changes how its entire story is understood.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/the-batman-part-2-sebastian-stan-hardest-job-response/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/sebastian-stan.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The Batman 2 Is “The Hardest Job” Of Sebastian Stan’s Career
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The Batman Part II's challenging production gets a response from Sebastian Stan. Stan is one of a number of newcomers confirmed to appear in the upcoming DC sequel, which sees Robert Pattinson reprising his role as the Caped Crusader.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2333497/how-long-do-home-installed-ethernet-cables-last/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/how-long-do-ethernet-cables-actually-last/l-intro-1796225940.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            How Long Do Ethernet Cables Actually Last?
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">How Long Do Ethernet Cables Actually Last? Stepan Popov/Getty Images Are you considering installing Ethernet cables in your home? Maybe you're dealing with thick walls, multiple floors, or areas that don't get a strong Wi-Fi signal.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/robert-pattinson-good-time-movie-stream-tubi-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/untitled-november-05-2026-at-18-27-28.jpeg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 05 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Good Time: Robert Pattinson's Crime Thriller Now Streaming Free on Tubi
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Robert Pattinson's Near-Perfect 101-Minute Crime Thriller Has Arrived On Free Streaming</div>
+      
+      
+      <div class="summary">Robert Pattinson pivoted from playing teenage heartthrobs after Twilight. From starring in distinct independent movies to blockbusters like The Batman and The Odyssey, the actor has built a diverse career. He played several versions of the same chara&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+</main>
+
+
+<div class="pagination">
+  
+    
+      <a href="https://clickbust.cybr.fi/page/4.html">&laquo; Newer</a>
+    
+  
+
+  
+    
+      <a href="https://clickbust.cybr.fi/">1</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/2.html">2</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/3.html">3</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/4.html">4</a>
+    
+  
+    
+      <span class="current">5</span>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/6.html">6</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/7.html">7</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/8.html">8</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/9.html">9</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/10.html">10</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/11.html">11</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/12.html">12</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/13.html">13</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/14.html">14</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/15.html">15</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/16.html">16</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/17.html">17</a>
+    
+  
+
+  
+    <a href="https://clickbust.cybr.fi/page/6.html">Older &raquo;</a>
+  
+</div>
+
+
+</div>
+
+<footer>
+  <p>Powered by <a href="https://github.com/paulkoan/clickbust">Clickbust</a> · All articles link to original sources</p>
+</footer>
+</body>
+</html>
