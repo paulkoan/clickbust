@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clickbust — Rewritten Headlines</title>
+<meta name="description" content="Clickbait-free headlines from your favourite sites">
+<meta name="robots" content="index, follow">
+<meta name="google-site-verification" content="HrPazGiSD1g-kaGJxhzL6YpOUAYGMlK4_nvy_uz4QAo" />
+<link rel="icon" type="image/png" href="https://www.google.com/s2/favicons?domain=cybr.fi&sz=32">
+
+<!-- Google Discover / News meta -->
+<meta property="og:title" content="Clickbust — Rewritten Headlines">
+<meta property="og:description" content="Clickbait-free headlines from your favourite sites">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://clickbust.cybr.fi">
+<meta property="og:image" content="https://clickbust.cybr.fi/assets/og-default.svg">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="Clickbust — Rewritten Headlines" href="https://clickbust.cybr.fi/feed.xml">
+
+<!-- JSON-LD Site schema for Google Discover -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Clickbust \u2014 Rewritten Headlines",
+  "url": "https://clickbust.cybr.fi",
+  "description": "Clickbait-free headlines from your favourite sites",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Paul Murphy",
+    "url": "https://clickbust.cybr.fi",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://clickbust.cybr.fi/assets/og-default.svg"
+    }
+  },
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": "https://clickbust.cybr.fi?q={search_term_string}"
+    },
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #0f0f0f;
+    color: #e0e0e0;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  header {
+    text-align: center;
+    padding: 40px 0 30px;
+    border-bottom: 1px solid #1e1e2e;
+    margin-bottom: 30px;
+  }
+  header h1 { font-size: 1.8rem; color: #fff; margin-bottom: 8px; }
+  header p { color: #888; font-size: 0.9rem; }
+  .nav-links { margin-top: 12px; }
+  .nav-links a {
+    color: #7c5cfc;
+    text-decoration: none;
+    font-size: 0.85rem;
+    margin: 0 8px;
+  }
+  .nav-links a:hover { text-decoration: underline; }
+  .preferred-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    color: #7c5cfc;
+    border: 1px solid #3a3a5c;
+    padding: 10px 22px;
+    border-radius: 24px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .preferred-source:hover {
+    border-color: #7c5cfc;
+    background: rgba(124, 92, 252, 0.08);
+  }
+  .preferred-source .icon { font-size: 1rem; }
+  .preferred-source .hint {
+    display: block;
+    color: #666;
+    font-size: 0.7rem;
+    font-weight: 400;
+    margin-top: 1px;
+  }
+  .article-card {
+    display: block;
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+    border: 1px solid #2a2a4a;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    color: inherit;
+  }
+  .article-card:hover { border-color: #7c5cfc; }
+  .article-card .card-inner {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  .article-card .card-thumb {
+    flex-shrink: 0;
+    width: 160px;
+    height: 100px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #2a2a4a;
+  }
+  @media (max-width: 600px) {
+    .article-card .card-inner { flex-direction: column; }
+    .article-card .card-thumb { width: 100%; height: auto; aspect-ratio: 16/9; }
+  }
+  .article-card .card-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .article-card .card-body { flex: 1; min-width: 0; }
+  .article-card h2 { font-size: 1.15rem; margin-bottom: 8px; line-height: 1.4; }
+  .article-card h2 .clickable-title { color: #e0e0e0; }
+  .article-card p.meta {
+    color: #666;
+    font-size: 0.8rem;
+    margin-bottom: 8px;
+  }
+  .article-card p.meta .site-tag {
+    display: inline-block;
+    background: #2a2a4a;
+    padding: 2px 8px;
+    border-radius: 10px;
+    color: #aaa;
+    font-size: 0.75rem;
+  }
+  .article-card .summary {
+    color: #999;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .article-card .clickbait-badge {
+    display: inline-block;
+    background: #3a1a1a;
+    color: #ff6b6b;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-left: 6px;
+  }
+  .original-title {
+    color: #666;
+    font-size: 0.8rem;
+    text-decoration: line-through;
+    margin-top: 6px;
+  }
+  footer {
+    text-align: center;
+    padding: 30px 0;
+    color: #555;
+    font-size: 0.8rem;
+  }
+  footer a { color: #7c5cfc; text-decoration: none; }
+  .stats {
+    text-align: center;
+    color: #666;
+    font-size: 0.85rem;
+    margin-bottom: 20px;
+  }
+  .site-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+  .site-card {
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    border: 1px solid #2a2a4a;
+    text-align: center;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    display: block;
+    color: inherit;
+  }
+  .site-card:hover { border-color: #7c5cfc; }
+  .site-card img {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+  .site-card h2 { font-size: 1.2rem; color: #fff; margin-bottom: 4px; }
+  .site-card p { color: #888; font-size: 0.85rem; }
+  .recent-section h3 {
+    font-size: 1rem;
+    color: #888;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: 24px 0;
+    font-size: 0.85rem;
+  }
+  .pagination a, .pagination span {
+    padding: 6px 12px;
+    border-radius: 6px;
+    color: #7c5cfc;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .pagination a:hover { background: rgba(124, 92, 252, 0.1); }
+  .pagination .current {
+    background: #7c5cfc;
+    color: #fff;
+    font-weight: 600;
+  }
+  .pagination .disabled { color: #444; pointer-events: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Clickbust — Rewritten Headlines</h1>
+  <p>Clickbait-free headlines from your favourite sites</p>
+  <div class="nav-links">
+    <a href="https://clickbust.cybr.fi/notes/">Notes</a>
+    <a href="https://clickbust.cybr.fi/about.html">About</a>
+  </div>
+  <div style="margin-top: 16px;">
+    <a href="https://google.com/preferences/source?q=clickbust.cybr.fi" class="preferred-source" target="_blank" rel="noopener">
+      <span class="icon">+</span>
+      <span>
+        Add Clickbust as preferred source
+        <span class="hint">Follow clickbust.cybr.fi in Google Discover to get clickbait-free headlines</span>
+      </span>
+    </a>
+  </div>
+</header>
+
+<div class="stats">
+  30 articles shown · 500 total · 9 sites · Generated 2026-12-12 18:03 UTC
+</div>
+
+<div class="site-grid">
+
+  <a href="/bgr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.bgr.com&sz=64" alt="" width="48" height="48">
+    <h2>BGR</h2>
+    <p>35 articles</p>
+  </a>
+
+  <a href="/cbr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.cbr.com&sz=64" alt="" width="48" height="48">
+    <h2>CBR</h2>
+    <p>106 articles</p>
+  </a>
+
+  <a href="/collider.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=collider.com&sz=64" alt="" width="48" height="48">
+    <h2>Collider</h2>
+    <p>98 articles</p>
+  </a>
+
+  <a href="/giant-freakin-robot.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.giantfreakinrobot.com&sz=64" alt="" width="48" height="48">
+    <h2>Giant Freakin Robot</h2>
+    <p>7 articles</p>
+  </a>
+
+  <a href="/looper.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.looper.com&sz=64" alt="" width="48" height="48">
+    <h2>Looper</h2>
+    <p>10 articles</p>
+  </a>
+
+  <a href="/movieweb.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.movieweb.com&sz=64" alt="" width="48" height="48">
+    <h2>Movieweb</h2>
+    <p>44 articles</p>
+  </a>
+
+  <a href="/polygon.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.polygon.com&sz=64" alt="" width="48" height="48">
+    <h2>Polygon</h2>
+    <p>53 articles</p>
+  </a>
+
+  <a href="/screenrant.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=screenrant.com&sz=64" alt="" width="48" height="48">
+    <h2>ScreenRant</h2>
+    <p>126 articles</p>
+  </a>
+
+  <a href="/the-direct.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=thedirect.com&sz=64" alt="" width="48" height="48">
+    <h2>The Direct</h2>
+    <p>21 articles</p>
+  </a>
+
+</div>
+
+<div class="recent-section">
+<h3>Recent Articles</h3>
+
+<main>
+
+<a href="https://screenrant.com/alien-lost-worlds-prometheus-mystery/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/building-better-worlds-alien-cover.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Alien: The Lost Worlds Explores A Mystery Dating Back To Prometheus
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">While Ridley Scott's original Alien film established one of the most iconic beasts in the history of science fiction, it also introduced a number of mysteries that would go largely unexplored for decades.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/pedro-pascal-unbearable-weight-of-massive-talent-best-movie-streaming-youtube-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/06/pedro-pascal.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Pedro Pascal’s Action Masterclass 'The Unbearable Weight of Massive Talent' Is Still His Greatest Movie 4 Years Later
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Pedro Pascal has gotten some buzz recently after being nominated for a Golden Globe for his performance in Behemoth! (weird insistence on the exclamation point in the title, but punctuation marks sure are eye-catching), and that was just weeks before&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/percy-jackson-season-4-renewal-cast-story-updates/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/percy-jackson-wears-an-orange-camp-half-blood-shirt-in-percy-jackson-season-3-episode-2.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Percy Jackson Season 4: Renewal Status, Cast, Story & Everything We Know
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Disney+ Percy Jackson & the Olympians season 4 is in limbo, but we know plenty about what to expect from the story and characters if the series continues.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/paramount-plus-hbo-max-streaming-service-skydance-warner-bros/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/lioness.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Say Goodbye to a Major Streaming Service: Paramount Plus Is Officially Being Phased Out
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">HBO Max and Paramount Plus are two of the leading players in streaming, but the two will soon officially become one thanks to the recently completed merger of Paramount and Warner Bros. Discovery. As part of the $110 billion deal, parent company Skyd&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/marvel-dc-avengers-batman-national-film-registry-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/sharedimages/2026/11/avengers_-doomsday-poster.jpg?q=49&fit=contain&w=480&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Marvel and DC Both Receive Hollywood Walk of Fame Stars Ahead of 'Avengers: Doomsday'
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Marvel and DC Officially Receive the Same Historic Honor Just Days Before ‘Avengers: Doomsday’</div>
+      
+      
+      <div class="summary">Chris McPherson is a Senior News Writer at Collider, where he has covered the entertainment industry since 2022.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/best-james-bond-movies-aged-poorly-list/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/11/james-bond-lights-his-cigarette-in-dr-no.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            5 Classic James Bond Movies That Have Aged Like Milk
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The James Bond franchise has produced some of the most iconic spy movies in cinematic history. From unforgettable villains and elaborate action sequences to legendary performances by Sean Connery and Roger Moore, the 007 movies helped define the spy &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/robert-de-niro-heat-2-replacement-stephen-graham-discusses-role/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2024/07/instar53271105.jpg?q=49&fit=crop&w=50&h=65&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Stephen Graham Opens Up About Replacing Robert De Niro in Heat 2
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Robert De Niro's Replacement In Upcoming Crime Thriller Sequel Opens Up About Iconic Role</div>
+      
+      
+      <div class="summary">Stephen Graham has opened up about how it feels to take over for Robert De Niro in Heat 2. More than three decades after Michael Mann's critically acclaimed crime thriller arrived in theaters, the director is revisiting the world of his 1995 classic &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/most-valuable-2026-pikachu-pokemon-cards-ranked/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2025/07/a-pokemon-presents-teaser-hints-at-possibility-of-classic-game-s-return.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            5 Most Valuable Pikachu Pokémon Cards Released in 2026, Ranked by Price
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The Pokémon Trading Card Game (TCG) had a busy year in 2026. Six Mega Evolution expansions were released from January to November, including the highly anticipated 30th Celebration Special set.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://thedirect.com/article/daredevil-born-again-season-3-changes" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://images.thedirect.com/media/article_full/daredevil-changes.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">The Direct</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            4 Huge Changes We'd Love To See In Daredevil: Born Again Season 3
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Daredevil: Born Again Season 3 is on the way in 2027, and it has a chance to make some big changes for the hit MCU hero. Over the last two years, Marvel has added a few new chapters to Charlie Cox's legacy as Daredevil, making his Netflix adventures &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2339726/how-often-does-google-maps-update/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/how-often-does-google-maps-update/l-intro-1796753436.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            How Often Does Google Maps Update?
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">How Often Does Google Maps Update? PJ McDonnell/Shutterstock It'd be an understatement to say that Google Maps is a go-to way to get from Point A to Point B.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/ahsoka-season-2-god-of-mortis-strongest-star-wars-characters/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/06/star-wars-mortis-god-the-father-2.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Ahsoka Season 2 Will Bring Back Star Wars' Mortis Gods
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Forget Palpatine, Star Wars Officially Brings Back The Galaxy's Most Powerful Characters</div>
+      
+      
+      <div class="summary">Palpatine may be a major Star Wars antagonist, but the franchise has officially brought back its most powerful characters.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/apple-tv-slow-horses-replacement-safe-houses-filming-wrap-release-date-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/09/slow-horses-gary-oldman.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Apple TV's Spy Thriller 'Safe Houses' Sets 2027 Release Date
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Apple TV’s ‘Slow Horses’ Replacement Officially Sets 2027 Release</div>
+      
+      
+      <div class="summary">In an era when even the most successful TV shows struggle to last beyond two to four seasons, Apple TV's Slow Horses has distinguished itself by reaching six seasons, with at least four more guaranteed. Slow Horses is officially on track to become th&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/masters-of-the-air-apple-tv-miniseries-perfect/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/05/the-100th-flying-over-europe-masters-of-the-air.jpg?q=49&fit=contain&w=2000&h=1000&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Apple TV's WWII Miniseries 'Masters of the Air' Is Perfect from Start to Finish
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: All 9 Episodes of Apple TV’s WWII Masterpiece Are Perfect From Start to Finish</div>
+      
+      
+      <div class="summary">To reach a status of perfection, a miniseries, especially one based on real-life events, has to meet and exceed a set of expectations. The cast has to be at their best: anyone dialing it in drags the whole series down.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/the-mighty-nein-critical-role-live-action-actors-casting/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/mnei_s1_fg_106_00193802_still237.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Casting Critical Role's The Mighty Nein In Live-Action: All 8 Main Roles
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Movies and TV shows based on Dungeons & Dragons have had an extremely good track record, often getting perfect Rotten Tomatoes scores and a dedicated fanbase that enjoys the references and moments of fan service that the franchise welcomes.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/pokemon-go-december-community-weekend-2026-event-shiny-best/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/jlee_261210_1001_pogo_deccd.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Pokémon Go December Community Weekend 2026 event guide
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Pokémon Go's big yearly December Community Day (or Community Weekend) event for 2026 is kicking off soon, and will take place on Dec. 12 and 13 from 2-5 p.m. in your local time zone on both days.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/jim-caviezel-ghost-soldier-box-office-theater-loss-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/11/ghost-soldier-jim-caviezel.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Jim Caviezel's Action Thriller 'Sound of Freedom' Removed From Over 2,000 Theaters
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Jim Caviezel’s New Action Thriller Officially Removed From More Than 2,000 Theaters</div>
+      
+      
+      <div class="summary">Chris McPherson is a Senior News Writer at Collider, where he has covered the entertainment industry since 2022.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/fountain-of-youth-adventure-success-apple-tv-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/03/eiza-gonz-lez-as-esma-john-krasinski-as-luke-natalie-portman-as-charlotte-standing-by-the-khufu-pyramid-in-giza-in-fountain-of-youth.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Guy Ritchie's Fountain of Youth Starring John Krasinski Becomes Global Streaming Hit on Apple TV+
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Guy Ritchie & John Krasinski's Indiana Jones Replacement Is a Global Streaming Hit 1 Year Later</div>
+      
+      
+      <div class="summary">Guy Ritchie's 2025 adventure movie is a global streaming hit one year after its release. Fountain of Youth, starring John Krasinski, has risen into the top 10 on Apple TV worldwide. According to FlixPatrol, Fountain of Youth is No. 7 on the worldwide&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2342942/melissa-mccarthy-dc-comics-movie-the-kitchen-streaming-netflix/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/melissa-mccarthys-forgotten-dc-comics-movie-is-one-of-netflixs-biggest-streaming-hits/intro-1796945111.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Melissa McCarthy's DC Movie 'The Kitchen' Becomes One of Netflix's Biggest Streaming Hits
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Melissa McCarthy's Forgotten DC Comics Movie Is One Of Netflix's Biggest Streaming Hits</div>
+      
+      
+      <div class="summary">Melissa McCarthy's Forgotten DC Comics Movie Is One Of Netflix's Biggest Streaming Hits Warner Bros. Pictures DC Comics has had its share of hit movie adaptations, even if its filmography as a whole has been as spotty as Polka-Dot Man's suit.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://thedirect.com/article/thor-love-and-thunder-mcu-theory" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://images.thedirect.com/media/photos/korg1_720.png" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">The Direct</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Korg as Unreliable Narrator: How a Fan Theory Could Have Fixed Thor: Love and Thunder
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: The MCU's Best Fan Theory Was So Good, It Would Have Saved Thor: Love and Thunder</div>
+      
+      
+      <div class="summary">A fan theory about Thor: Love and Thunder is so good and believable that it would have greatly improved one of the MCU's most criticized movies. Thor: Love and Thunder was one of the most anticipated movies of all time leading up to its release.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/doctor-who-christopher-eccleston-billie-piper-big-finish-audio-drama/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/07/doctor-who-rose-tyler-ninth-doctor-billie-piper-christopher-eccleston.jpg?q=49&fit=contain&w=2288&h=1144&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Doctor Who: Christopher Eccleston and Billie Piper Reunite for Big Finish Audio Drama 'The Rag Man'
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: ‘Doctor Who’ Officially Reunites Elite Duo For Brand New Release</div>
+      
+      
+      <div class="summary">How Doctor Who fans yearn to go back to 2005. The BBC had finally brought back its beloved sci-fi series, with the fresh creative mind of Russell T. Davies taking the helm.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/forgotten-cyberpunk-anime-still-ahead-of-their-time/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/cyber-city-oedo-808-cast-in-front-of-a-sprawling-futuristic-city.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            7 Forgotten Cyberpunk Anime That Still Look Ahead of Their Time
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Cyberpunk is one of anime's most popular and prevalent subgenres. While it's hardly a storytelling style that's specific to anime, these high-tech low-life experiments often feel tailor-made for anime's limitless worlds.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/raised-by-wolves-ridley-scott-ellen-ripley-replacement-mother/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2025/06/kiesling-raisedbywolves.jpg?q=70&fit=crop&w=825&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Raised by Wolves: Ridley Scott's Sci-Fi Series Offers an Ellen Ripley-Like Heroine
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Ridley Scott’s 2-Part Sci-Fi Series Offers the Perfect Ellen Ripley Replacement</div>
+      
+      
+      <div class="summary">Fewer protagonists in science fiction are as iconic as Alien's Ellen Ripley (Sigourney Weaver). She has survived multiple encounters with the Xenomorph and revealed facets beyond simply being a badass; in fact, she is also one of the fiercest materna&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/avengers-doomsday-simu-liu-fan-complaint/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/11/doctor-doom-key-art.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Avengers: Doomsday Star Responds to MCU Film's Biggest Fan Complaint Ahead of Release
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Ahead of the anticipated release of Avengers: Doomsday, a portion of the MCU fan base has been critical with their first impressions after the teasers and trailers.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/pokemon-koffing-tcg-card-million-dollar-auction/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/pokemon-koffing.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Pokémon’s Koffing TCG Card Lands Half a Million Dollars at Auction
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">A surprising Pokémon is now counted among the most expensive trading cards of all time, as a Koffing card sold at auction for over half a million dollars, enough to make Team Rocket rich beyond their wildest dreams.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/marvel-rivals-season-11-5-all-buffs-nerfs-characters/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/marvel-rivals-mr-fantastic-esu-professor-mvp-animation-screen.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Marvel Rivals: Season 11.5 Buffs & Nerfs Explained
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">When it comes to the balance changes in Marvel Rivals for Season 11.5, the buffs and nerfs have a very direct purpose. Instead of deliberately reducing character strengths or making certain heroes stronger, the changes are meant to reduce confusion w&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/bullet-train-aaron-taylor-johnson-tangerine-book-movie-differences/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/untitled-november-05-2026-at-18-27-28-2-1.jpeg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Bullet Train: How Aaron Taylor-Johnson's Tangerine Differs From The Book
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The character played by Aaron Taylor-Johnson in Bullet Train went through numerous changes when he was translated from the page to the big screen.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/life-on-mars-series-cross-genres/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/untitled-design-2026-12-09t002603-096.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            BBC's Life on Mars Blends Genres in 16-Episode Time Travel Masterclass
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: The BBC's 16-Episode Time Travel Series Gives A Masterclass In Crossing Genres</div>
+      
+      
+      <div class="summary">From Doctor Who to Quantum Leap, the best time travel TV shows usually fit neatly within the sci-fi genre.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/predator-prey-dan-trachtenberg-sleeping-beauty-disney/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/chorus/uploads/chorus_asset/file/24565022/sleepingbeauty.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Dan Trachtenberg to Develop New Sleeping Beauty Film for Disney
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Predator Director Is Officially Rebooting Another Cinematic Classic</div>
+      
+      
+      <div class="summary">Dan Trachtenberg has spent the past few years proving he can put a fresh spin on some of Hollywood’s most recognizable franchises.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/chicago-med-colin-donnell-connor-rhodes-season-12-return/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/03/upton-tracy-spiridakos-with-severide-taylor-kenney-chief-pascal-dermot-mulroney-fbi-agents-one-chicago-reckoning.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            NBC's 'Chicago Med' Brings Back a Former Cast Member After 7-Year Absence
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: NBC’s Hit Medical Series Brings Back a Familiar Face After 7 Years Away</div>
+      
+      
+      <div class="summary">Chris McPherson is a Senior News Writer at Collider, where he has covered the entertainment industry since 2022.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/krampus-christmas-netflix-global-success-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/11/adam-scott-as-tom-engel-at-christmas-in-krampus.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Christmas Monster Movie Krampus Is a Global Netflix Hit 11 Years Later
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">When audiences think of classic Christmas films, they might think of family-friendly fare such as Home Alone, Rudolph the Red-Nosed Reindeer, or Elf.</div>
+      
+    </div>
+  </div>
+</a>
+
+</main>
+
+
+<div class="pagination">
+  
+    
+      <a href="https://clickbust.cybr.fi/page/7.html">&laquo; Newer</a>
+    
+  
+
+  
+    
+      <a href="https://clickbust.cybr.fi/">1</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/2.html">2</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/3.html">3</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/4.html">4</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/5.html">5</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/6.html">6</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/7.html">7</a>
+    
+  
+    
+      <span class="current">8</span>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/9.html">9</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/10.html">10</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/11.html">11</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/12.html">12</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/13.html">13</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/14.html">14</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/15.html">15</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/16.html">16</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/17.html">17</a>
+    
+  
+
+  
+    <a href="https://clickbust.cybr.fi/page/9.html">Older &raquo;</a>
+  
+</div>
+
+
+</div>
+
+<footer>
+  <p>Powered by <a href="https://github.com/paulkoan/clickbust">Clickbust</a> · All articles link to original sources</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clickbust — Rewritten Headlines</title>
+<meta name="description" content="Clickbait-free headlines from your favourite sites">
+<meta name="robots" content="index, follow">
+<meta name="google-site-verification" content="HrPazGiSD1g-kaGJxhzL6YpOUAYGMlK4_nvy_uz4QAo" />
+<link rel="icon" type="image/png" href="https://www.google.com/s2/favicons?domain=cybr.fi&sz=32">
+
+<!-- Google Discover / News meta -->
+<meta property="og:title" content="Clickbust — Rewritten Headlines">
+<meta property="og:description" content="Clickbait-free headlines from your favourite sites">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://clickbust.cybr.fi">
+<meta property="og:image" content="https://clickbust.cybr.fi/assets/og-default.svg">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="Clickbust — Rewritten Headlines" href="https://clickbust.cybr.fi/feed.xml">
+
+<!-- JSON-LD Site schema for Google Discover -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Clickbust \u2014 Rewritten Headlines",
+  "url": "https://clickbust.cybr.fi",
+  "description": "Clickbait-free headlines from your favourite sites",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Paul Murphy",
+    "url": "https://clickbust.cybr.fi",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://clickbust.cybr.fi/assets/og-default.svg"
+    }
+  },
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": "https://clickbust.cybr.fi?q={search_term_string}"
+    },
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #0f0f0f;
+    color: #e0e0e0;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  header {
+    text-align: center;
+    padding: 40px 0 30px;
+    border-bottom: 1px solid #1e1e2e;
+    margin-bottom: 30px;
+  }
+  header h1 { font-size: 1.8rem; color: #fff; margin-bottom: 8px; }
+  header p { color: #888; font-size: 0.9rem; }
+  .nav-links { margin-top: 12px; }
+  .nav-links a {
+    color: #7c5cfc;
+    text-decoration: none;
+    font-size: 0.85rem;
+    margin: 0 8px;
+  }
+  .nav-links a:hover { text-decoration: underline; }
+  .preferred-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    color: #7c5cfc;
+    border: 1px solid #3a3a5c;
+    padding: 10px 22px;
+    border-radius: 24px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .preferred-source:hover {
+    border-color: #7c5cfc;
+    background: rgba(124, 92, 252, 0.08);
+  }
+  .preferred-source .icon { font-size: 1rem; }
+  .preferred-source .hint {
+    display: block;
+    color: #666;
+    font-size: 0.7rem;
+    font-weight: 400;
+    margin-top: 1px;
+  }
+  .article-card {
+    display: block;
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+    border: 1px solid #2a2a4a;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    color: inherit;
+  }
+  .article-card:hover { border-color: #7c5cfc; }
+  .article-card .card-inner {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  .article-card .card-thumb {
+    flex-shrink: 0;
+    width: 160px;
+    height: 100px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #2a2a4a;
+  }
+  @media (max-width: 600px) {
+    .article-card .card-inner { flex-direction: column; }
+    .article-card .card-thumb { width: 100%; height: auto; aspect-ratio: 16/9; }
+  }
+  .article-card .card-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .article-card .card-body { flex: 1; min-width: 0; }
+  .article-card h2 { font-size: 1.15rem; margin-bottom: 8px; line-height: 1.4; }
+  .article-card h2 .clickable-title { color: #e0e0e0; }
+  .article-card p.meta {
+    color: #666;
+    font-size: 0.8rem;
+    margin-bottom: 8px;
+  }
+  .article-card p.meta .site-tag {
+    display: inline-block;
+    background: #2a2a4a;
+    padding: 2px 8px;
+    border-radius: 10px;
+    color: #aaa;
+    font-size: 0.75rem;
+  }
+  .article-card .summary {
+    color: #999;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .article-card .clickbait-badge {
+    display: inline-block;
+    background: #3a1a1a;
+    color: #ff6b6b;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-left: 6px;
+  }
+  .original-title {
+    color: #666;
+    font-size: 0.8rem;
+    text-decoration: line-through;
+    margin-top: 6px;
+  }
+  footer {
+    text-align: center;
+    padding: 30px 0;
+    color: #555;
+    font-size: 0.8rem;
+  }
+  footer a { color: #7c5cfc; text-decoration: none; }
+  .stats {
+    text-align: center;
+    color: #666;
+    font-size: 0.85rem;
+    margin-bottom: 20px;
+  }
+  .site-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+  .site-card {
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    border: 1px solid #2a2a4a;
+    text-align: center;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    display: block;
+    color: inherit;
+  }
+  .site-card:hover { border-color: #7c5cfc; }
+  .site-card img {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+  .site-card h2 { font-size: 1.2rem; color: #fff; margin-bottom: 4px; }
+  .site-card p { color: #888; font-size: 0.85rem; }
+  .recent-section h3 {
+    font-size: 1rem;
+    color: #888;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: 24px 0;
+    font-size: 0.85rem;
+  }
+  .pagination a, .pagination span {
+    padding: 6px 12px;
+    border-radius: 6px;
+    color: #7c5cfc;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .pagination a:hover { background: rgba(124, 92, 252, 0.1); }
+  .pagination .current {
+    background: #7c5cfc;
+    color: #fff;
+    font-weight: 600;
+  }
+  .pagination .disabled { color: #444; pointer-events: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Clickbust — Rewritten Headlines</h1>
+  <p>Clickbait-free headlines from your favourite sites</p>
+  <div class="nav-links">
+    <a href="https://clickbust.cybr.fi/notes/">Notes</a>
+    <a href="https://clickbust.cybr.fi/about.html">About</a>
+  </div>
+  <div style="margin-top: 16px;">
+    <a href="https://google.com/preferences/source?q=clickbust.cybr.fi" class="preferred-source" target="_blank" rel="noopener">
+      <span class="icon">+</span>
+      <span>
+        Add Clickbust as preferred source
+        <span class="hint">Follow clickbust.cybr.fi in Google Discover to get clickbait-free headlines</span>
+      </span>
+    </a>
+  </div>
+</header>
+
+<div class="stats">
+  30 articles shown · 500 total · 9 sites · Generated 2026-12-12 18:03 UTC
+</div>
+
+<div class="site-grid">
+
+  <a href="/bgr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.bgr.com&sz=64" alt="" width="48" height="48">
+    <h2>BGR</h2>
+    <p>35 articles</p>
+  </a>
+
+  <a href="/cbr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.cbr.com&sz=64" alt="" width="48" height="48">
+    <h2>CBR</h2>
+    <p>106 articles</p>
+  </a>
+
+  <a href="/collider.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=collider.com&sz=64" alt="" width="48" height="48">
+    <h2>Collider</h2>
+    <p>98 articles</p>
+  </a>
+
+  <a href="/giant-freakin-robot.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.giantfreakinrobot.com&sz=64" alt="" width="48" height="48">
+    <h2>Giant Freakin Robot</h2>
+    <p>7 articles</p>
+  </a>
+
+  <a href="/looper.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.looper.com&sz=64" alt="" width="48" height="48">
+    <h2>Looper</h2>
+    <p>10 articles</p>
+  </a>
+
+  <a href="/movieweb.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.movieweb.com&sz=64" alt="" width="48" height="48">
+    <h2>Movieweb</h2>
+    <p>44 articles</p>
+  </a>
+
+  <a href="/polygon.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.polygon.com&sz=64" alt="" width="48" height="48">
+    <h2>Polygon</h2>
+    <p>53 articles</p>
+  </a>
+
+  <a href="/screenrant.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=screenrant.com&sz=64" alt="" width="48" height="48">
+    <h2>ScreenRant</h2>
+    <p>126 articles</p>
+  </a>
+
+  <a href="/the-direct.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=thedirect.com&sz=64" alt="" width="48" height="48">
+    <h2>The Direct</h2>
+    <p>21 articles</p>
+  </a>
+
+</div>
+
+<div class="recent-section">
+<h3>Recent Articles</h3>
+
+<main>
+
+<a href="https://www.polygon.com/denshattack-sequel-talks-future-plans/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/03/denshattack.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Denshattack! Director Shuts Down Sequel Talk, Teases Something New for 2027
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Denshattack! proved itself to be one of 2026’s most pleasant surprises. For those who haven’t heard of it, it’s more or less a rail-based skateboarding game where you play as a train.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/heat-robert-de-niro-free-stream-tubi-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/01/robert-de-niro-in-heat.jpg?q=49&fit=contain&w=1920&h=1080&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Robert De Niro's Action Thriller 'Heat' Streaming Free Ahead of New Sequel
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Robert de Niro's Near-Perfect 170-Minute Action Thriller Is Streaming Free Ahead of New Sequel</div>
+      
+      
+      <div class="summary">As Hollywood prepares for the return of its morally corrupt but unforgettable characters, the Robert De Niro action thriller that redefined the rules of the heist genre has arrived on streaming.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/steven-spielberg-halo-streaming-success-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/12/halo-steven-spielberg.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Steven Spielberg's 'Halo' Series Returns to Streaming on Paramount Plus
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Steven Spielberg’s Military Sci-Fi Series Is Making a Streaming Comeback</div>
+      
+      
+      <div class="summary">2026 was an exciting year for Steven Spielberg fans, as the multi-time Academy Award winner returned to the sci-fi genre with the release of Disclosure Day.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/fringe-leonard-nimoy-final-tv-show-role-william-bell/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/10/fringe-ii.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Leonard Nimoy's Final TV Role as William Bell in 'Fringe' Is the Perfect Anti-Spock
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: 14 Years Later, Leonard Nimoy’s Final TV Role Is Still the Perfect Anti-Spock</div>
+      
+      
+      <div class="summary">Leonard Nimoy's legacy cannot be denied. His role as Mr. Spock in the original Star Trek series defined sci-fi in a way few other actors can boast. However, Star Trek wasn’t Nimoy's only iconic contribution to science fiction.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://thedirect.com/article/x-men-97-season-3-superheroes-deadpool-she-hulk-squirrel-girl-marvel-mutants" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://images.thedirect.com/media/article_full/x-men-97-season-3-superheroes.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">The Direct</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            X-Men '97 Season 3 Now Includes 20 Superheroes - With Deadpool, She-Hulk & Squirrel Girl Joining Marvel's Mutant Mainstays
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Marvel Studios delved deep into mutant stories with X-Men '97 in 2024 and followed the well-received first season with a second earlier this year.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/harry-potter-season-1-episodes-runtime-hbo-max/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/06/team-gryffindor-in-the-harry-potter-tv-show.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Harry Potter Season 1 Premiere Runtimes Officially Unveiled
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Get ScreenRant stories in your feed and support independent journalism. Add to Favorites Published Dec 12, 2026, 8:19 AM EST Rianna is the Movie News Editor for ScreenRant.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/best-stephen-king-books-under-400-pages-goodreads-ranked/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/12/misery.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            5 Highest-Rated Stephen King Books Under 400 Pages, According to Goodreads
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Stephen King's reputation as the master of horror comes from decades of work, much of it driven by epic sagas that can exceed 1,000 pages. IT, The Stand, and his highly rated Dark Tower series are all expansive stories, but some of his classic books &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/ncis-season-24-ziva-david-not-appearing-force-backtrack/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/ncis_tz_105_mp_1005_0142_rt.JPG?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            NCIS Has No Choice But To Backtrack Its Original Ziva Decision
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">After learning that Michael Weatherly would be returning to NCIS as Tony DiNozzo during the most recent season, many were hopeful that Cote de Pablo's return as Ziva David was imminent, and after the franchise's most recent announcement, their origin&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/the-last-ship-michael-bay-reacher-replacement-streaming-hours/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/11/the-last-ship-bridget-regan-raphael-yaga-bren-foster.jpg?q=49&fit=contain&w=2000&h=1000&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Michael Bay's 'The Last Ship' Racks Up 32M Hours on Netflix
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Michael Bay's Thrilling 'Reacher' Replacement Just Logged 32M Netflix Hours</div>
+      
+      
+      <div class="summary">Without a doubt, Reacher is one of the biggest action thrillers on streaming right now. But if you've watched every episode and need another high-octane action series, look no further than The Last Ship.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/your-friendly-neighborhood-spider-man-season-2-synopsis-venom-gwen-stacy/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/10/the-poster-for-your-friendly-neighborhood-spider-man-season-2.jpg?q=49&fit=contain&w=2140&h=1070&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Your Friendly Neighborhood Spider-Man Season 2 Introduces Venom and Gwen Stacy In January 2027
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Marvel Studios’ Spider-Man Series Officially Unveils MCU’s Venom & Gwen Stacy 2027 Debut Details</div>
+      
+      
+      <div class="summary">A new journey is about to come to life for Spider-Man in the Marvel Cinematic Universe. 2026 marked a big year for the web-crawler, with Tom Holland returning as the beloved superhero in the MCU timeline through Spider-Man: Brand New Day, which emerg&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/dungeons-and-dragons-dark-sun-new-adaptation-comic/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/dungeons-dragons-dark-sun-a-killing-in-tyr-comic-book-announcement.jpg?q=70&fit=crop&w=825&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Dungeons & Dragons' Dark Sun Setting Returns In 2027 With New Graphic Novel And Tabletop Releases
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: 35 Years Later, D&D's Darkest Campaign Setting Returns For Brutal New Adaptation</div>
+      
+      
+      <div class="summary">Thirty-five years after its debut, Dungeons & Dragons’ unforgiving Dark Sun setting is preparing for a major comeback.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/magneto-teams-up-winter-soldier-marvel/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/a-playing-card-featuring-bucky-and-erik-is-covered-in-blood-in-magneto-end-of-days-cover.jpg?q=49&fit=contain&w=675&h=1024&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Magneto: End Of Days Sees Magneto Team Up With Winter Soldier
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Magneto Is Teaming Up With A Surprising Avenger For Next Major Series</div>
+      
+      
+      <div class="summary">A major Avengers hero is set to co-star in Magneto's next appearance, which explores a hidden part of the hero's backstory. Magneto’s relationship with the Avengers has swung dramatically ever since he first unveiled his powers to the world.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/war-of-the-worlds-2005-free-on-youtube/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/mcdwaof_ec030.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Tom Cruise's 'War of the Worlds' Is Free to Watch on YouTube
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Tom Cruise’s Most Terrifying Sci-Fi Movie Is Free to Watch on YouTube</div>
+      
+      
+      <div class="summary">On Oct. 30, 1938, listeners to the CBS Radio Network heard something unlike anything before — an experience that could never be repeated. It sounded like a news broadcast reporting an alien invasion in New York City.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/stephen-king-small-town-horror-books/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/09/stephen-king.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            10 Small-Town Horror Novels for Stephen King Fans
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Nobody does small-town settings in horror novels quite like Stephen King. From 'Salem's Lot to Needful Things, a majority of Stephen King's literary masterpieces are iconic titles in the horror genre, and a lot of them make their small-town settings &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/russell-crowe-the-mummy-leaving-netflix-january-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2023/05/tom-cruise-and-russell-crowe-in-the-mummy-2017-copy.jpg?q=49&fit=contain&w=1400&h=700&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Russell Crowe's 'The Mummy' (2017) Leaves Netflix After Failed Franchise Launch
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Netflix Pulls the Russell Crowe Movie That Ended a Franchise Before It Began</div>
+      
+      
+      <div class="summary">It wasn't long ago that Tom Cruise was hailed as the savior of movie theaters after he vetoed Paramount's plan to sell Top Gun: Maverick to a streamer. The film was eventually released in theaters, where it emerged as a mega-hit. It grossed $1.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/supernatural-2027-new-comic-book-releases/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/05/large-7030028-1.jpg?q=70&fit=crop&w=825&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Supernatural to Continue in 2027 with New Comic Releases
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Supernatural Officially Returns In 2027 With New Releases (But There's A Catch)</div>
+      
+      
+      <div class="summary">These days, no one needs to feel sad that their favorite TV show is ending. Depending on how popular it is, there is a good chance that it will continue in the form of a comic book series.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/dune-part-three-end-of-sci-fi-franchise-era/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/06/chani-in-dune-part-three.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Anya Taylor-Joy's 'Dune: Part Three' Marks the End of Villeneuve's Sci-Fi Franchise
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Anya Taylor-Joy's New Space Opera Is the End of An Era For the Decade's Best Sci-Fi Franchise</div>
+      
+      
+      <div class="summary">It seems that one era or another has been coming to an end lately, and that includes the Anya Taylor-Joy space opera, Dune: Part Three. Finally, fans will see the actor bring St. Alia of the Knife to life in earnest.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/best-final-lines-fantasy-book-history-list/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/11/percy-jackson-riding-blackjack.jpeg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            10 Greatest Final Lines in Fantasy Book History, Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Some of the best fantasy books stay with their readers after they've shut the book and put it back on the shelf. The final lines of a book can often shape the lasting emotional impression that a reader carries away with them.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/liam-neeson-the-marksman-streaming-free-roku-channel-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2025/11/liam-neeson-the-marksman-social-1.jpg?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Take Collider's Quiz to Find Your Perfect Action Hero Partner
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: ‘Sicario’ Meets ‘American Sniper’ in Liam Neeson’s Free-to-Stream Thriller</div>
+      
+      
+      <div class="summary">00:10Live Five channelsOne partner Collider · Action Heroes Which Action Hero Would BeYour Perfect Partner? Ten questions · five legends · one partner Five legends.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/vought-rising-the-boys-spin-off-prime-video-release-date-march-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/sharedimages/2026/12/vought-rising-poster.jpg?q=49&fit=contain&w=480&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Jensen Ackles' 'Vought Rising' Spin-Off Premieres in 2027
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Jensen Ackles’ Very R-Rated ‘The Boys’ Spin-Off Officially Gets a 2027 Release Date</div>
+      
+      
+      <div class="summary">Earlier this year, one of Prime Video's best shows concluded after seven years. The Boys finally brought justice to Homelander (Antony Starr) and his cronies for all the crimes they had committed over the years.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/9-1-1-that-sinking-feeling-most-unhinged-emergency/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/anirudh-pisharody-and-kenneth-choi-in-that-sinking-feeling-from-9-1-1-season-10.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            9-1-1 Season 10 Premiere's Volcano Emergency Is the Show's Most Unhinged Yet
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: 9-1-1’s Most Unhinged Emergency Will Never Be Topped</div>
+      
+      
+      <div class="summary">9-1-1 was supposed to be a show about the people who answer the call. Created by Ryan Murphy, Brad Falchuk, and Tim Minear, it premiered on Fox in 2018 as a procedural about Los Angeles police officers, paramedics, firefighters, and dispatchers, with&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2342930/john-goodman-sci-fi-movie-streaming-free-10-cloverfield-lane/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/john-goodmans-must-watch-104-minute-sci-fi-movie-is-streaming-for-free/what-critics-said-about-10-cloverfield-lane-1796943441.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            John Goodman's '10 Cloverfield Lane' Is Streaming for Free on Pluto TV
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: John Goodman's Must-Watch 104-Minute Sci-Fi Movie Is Streaming For Free</div>
+      
+      
+      <div class="summary">John Goodman's Must-Watch 104-Minute Sci-Fi Movie Is Streaming For Free Paramount Pictures "Cloverfield" is one of the most terrifying kaiju movies out there, but the sequel isn't interested in treading familiar ground.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/la-bola-negra-guitarricadelafuente-miguel-bernardeau-netflix/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/12/la-bola-negra-guitarricadelafuente-miguel-bernardeau-interview.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            ‘La Bola Negra’s Guitarricadelafuente Reveals the Heartbreaking Real-Life Story Behind Netflix’s LGBTQ+ Epic
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Summary Collider's Steve Weintraub talks with Álvaro Lafuente Calvo (Guitarricadelafuente) and Miguel Bernardeau for La Bola Negra. Calvo discusses his debut as an actor and delivering intense, intimate scenes with Bernardeau.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/the-game-awards-changes/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2024/12/gettyimages-1358177637.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            7 Major Changes The Game Awards Needs to Make to Be Taken Seriously
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">As an awards show, The Game Awards has never been perfect, but it's what we have. By now, there's no doubt that it far eclipses other ceremonies, like the DICE or GDC awards, in both glitz and stature. This year, it was streamed on Disney Plus. It is&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/bosch-start-of-watch-upcoming-tease/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/04/bosch-legacy_9zlr9f.jpg?q=49&fit=contain&w=1920&h=1080&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Bosch: 68-Episode Crime Thriller Gets Franchise Revival Next Month
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Prime Video's 68-Episode Crime Thriller Masterpiece Gets Franchise Revival Next Month</div>
+      
+      
+      <div class="summary">With the release of Criminal in January 2027, Prime Video continues to embrace gritty crime thrillers. The streaming service has led the way with recent hit police procedurals and detective shows such as Reacher, Neagley, Cross, Scarpetta, and Young &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/colombiana-zoe-saldana-streaming-free-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/08/colombiana-zoe-saldana.jpg?q=49&fit=contain&w=1920&h=1080&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Zoe Saldaña's 2011 Revenge Thriller 'Colombiana' Now Streaming Free
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Goodbye 'Lioness,' Zoe Saldaña's 108-Minute Action Thriller Officially Scores New Free Streaming Home</div>
+      
+      
+      <div class="summary">It's safe to say that Taylor Sheridan's Lioness has become an undeniable hit on streaming thanks in no small part to the compelling performance of Zoe Saldaña.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/best-hbo-shows-under-30-episodes/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/06/the-leftovers-carrie-coon.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            5 Greatest HBO Shows With Fewer Than 30 Episodes
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Although HBO launched in 1972, it wasn't until the 1990s that it began building the reputation that would make it a benchmark for high-quality television.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://thedirect.com/article/marvel-paul-bettany-white-vision-name-change" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://images.thedirect.com/media/article_full/white-vision-paul-bettany.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">The Direct</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Marvel Just Changed the Name of Paul Bettany's "White Vision," and Now It Sounds Better
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Vision officially has a brand new superhero name for his latest form after VisionQuest. 11 years after his MCU debut in Avengers: Age of Ultron, Paul Bettany's Vision enjoyed his first chance in the spotlight with Disney+'s VisionQuest.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/hogwarts-legacy-2-major-change-officially-confirmed/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/09/hogwarts-legacy-flight.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Hogwarts Legacy 2 Officially Confirmed by Warner Bros. in Shareholder Letter
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Hogwarts Legacy 2 Officially Confirmed Alongside Major Change</div>
+      
+      
+      <div class="summary">Hogwarts Legacy was destined to be a success. As the first modern-day Harry Potter-inspired open-world RPG, it came as no surprise when it was revealed that it was the best-selling video game release of 2023, and now, three years on, and fans are eag&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/red-rising-pierce-brown-new-york-times-bestseller-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/12/9780345539809_p0.webp?q=70&fit=crop&w=750&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Pierce Brown's 'Red Rising' Returns to Top 5 on NYT Bestseller List
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: The 12-Year-Old Sci-Fi Saga That Rivals ‘The Hunger Games’ Is Back in the Top 5</div>
+      
+      
+      <div class="summary">Darrow spends his days mining beneath the surface of Mars, doing work he’s been told will make the planet habitable. He takes pride in it. Then he finds out people have been living up there for generations.</div>
+      
+    </div>
+  </div>
+</a>
+
+</main>
+
+
+<div class="pagination">
+  
+    
+      <a href="https://clickbust.cybr.fi/page/3.html">&laquo; Newer</a>
+    
+  
+
+  
+    
+      <a href="https://clickbust.cybr.fi/">1</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/2.html">2</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/3.html">3</a>
+    
+  
+    
+      <span class="current">4</span>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/5.html">5</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/6.html">6</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/7.html">7</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/8.html">8</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/9.html">9</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/10.html">10</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/11.html">11</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/12.html">12</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/13.html">13</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/14.html">14</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/15.html">15</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/16.html">16</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/17.html">17</a>
+    
+  
+
+  
+    <a href="https://clickbust.cybr.fi/page/5.html">Older &raquo;</a>
+  
+</div>
+
+
+</div>
+
+<footer>
+  <p>Powered by <a href="https://github.com/paulkoan/clickbust">Clickbust</a> · All articles link to original sources</p>
+</footer>
+</body>
+</html>

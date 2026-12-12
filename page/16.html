@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clickbust — Rewritten Headlines</title>
+<meta name="description" content="Clickbait-free headlines from your favourite sites">
+<meta name="robots" content="index, follow">
+<meta name="google-site-verification" content="HrPazGiSD1g-kaGJxhzL6YpOUAYGMlK4_nvy_uz4QAo" />
+<link rel="icon" type="image/png" href="https://www.google.com/s2/favicons?domain=cybr.fi&sz=32">
+
+<!-- Google Discover / News meta -->
+<meta property="og:title" content="Clickbust — Rewritten Headlines">
+<meta property="og:description" content="Clickbait-free headlines from your favourite sites">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://clickbust.cybr.fi">
+<meta property="og:image" content="https://clickbust.cybr.fi/assets/og-default.svg">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="Clickbust — Rewritten Headlines" href="https://clickbust.cybr.fi/feed.xml">
+
+<!-- JSON-LD Site schema for Google Discover -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Clickbust \u2014 Rewritten Headlines",
+  "url": "https://clickbust.cybr.fi",
+  "description": "Clickbait-free headlines from your favourite sites",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Paul Murphy",
+    "url": "https://clickbust.cybr.fi",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://clickbust.cybr.fi/assets/og-default.svg"
+    }
+  },
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": "https://clickbust.cybr.fi?q={search_term_string}"
+    },
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #0f0f0f;
+    color: #e0e0e0;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  header {
+    text-align: center;
+    padding: 40px 0 30px;
+    border-bottom: 1px solid #1e1e2e;
+    margin-bottom: 30px;
+  }
+  header h1 { font-size: 1.8rem; color: #fff; margin-bottom: 8px; }
+  header p { color: #888; font-size: 0.9rem; }
+  .nav-links { margin-top: 12px; }
+  .nav-links a {
+    color: #7c5cfc;
+    text-decoration: none;
+    font-size: 0.85rem;
+    margin: 0 8px;
+  }
+  .nav-links a:hover { text-decoration: underline; }
+  .preferred-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    color: #7c5cfc;
+    border: 1px solid #3a3a5c;
+    padding: 10px 22px;
+    border-radius: 24px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .preferred-source:hover {
+    border-color: #7c5cfc;
+    background: rgba(124, 92, 252, 0.08);
+  }
+  .preferred-source .icon { font-size: 1rem; }
+  .preferred-source .hint {
+    display: block;
+    color: #666;
+    font-size: 0.7rem;
+    font-weight: 400;
+    margin-top: 1px;
+  }
+  .article-card {
+    display: block;
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+    border: 1px solid #2a2a4a;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    color: inherit;
+  }
+  .article-card:hover { border-color: #7c5cfc; }
+  .article-card .card-inner {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  .article-card .card-thumb {
+    flex-shrink: 0;
+    width: 160px;
+    height: 100px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #2a2a4a;
+  }
+  @media (max-width: 600px) {
+    .article-card .card-inner { flex-direction: column; }
+    .article-card .card-thumb { width: 100%; height: auto; aspect-ratio: 16/9; }
+  }
+  .article-card .card-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .article-card .card-body { flex: 1; min-width: 0; }
+  .article-card h2 { font-size: 1.15rem; margin-bottom: 8px; line-height: 1.4; }
+  .article-card h2 .clickable-title { color: #e0e0e0; }
+  .article-card p.meta {
+    color: #666;
+    font-size: 0.8rem;
+    margin-bottom: 8px;
+  }
+  .article-card p.meta .site-tag {
+    display: inline-block;
+    background: #2a2a4a;
+    padding: 2px 8px;
+    border-radius: 10px;
+    color: #aaa;
+    font-size: 0.75rem;
+  }
+  .article-card .summary {
+    color: #999;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .article-card .clickbait-badge {
+    display: inline-block;
+    background: #3a1a1a;
+    color: #ff6b6b;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-left: 6px;
+  }
+  .original-title {
+    color: #666;
+    font-size: 0.8rem;
+    text-decoration: line-through;
+    margin-top: 6px;
+  }
+  footer {
+    text-align: center;
+    padding: 30px 0;
+    color: #555;
+    font-size: 0.8rem;
+  }
+  footer a { color: #7c5cfc; text-decoration: none; }
+  .stats {
+    text-align: center;
+    color: #666;
+    font-size: 0.85rem;
+    margin-bottom: 20px;
+  }
+  .site-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+  .site-card {
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    border: 1px solid #2a2a4a;
+    text-align: center;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    display: block;
+    color: inherit;
+  }
+  .site-card:hover { border-color: #7c5cfc; }
+  .site-card img {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+  .site-card h2 { font-size: 1.2rem; color: #fff; margin-bottom: 4px; }
+  .site-card p { color: #888; font-size: 0.85rem; }
+  .recent-section h3 {
+    font-size: 1rem;
+    color: #888;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: 24px 0;
+    font-size: 0.85rem;
+  }
+  .pagination a, .pagination span {
+    padding: 6px 12px;
+    border-radius: 6px;
+    color: #7c5cfc;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .pagination a:hover { background: rgba(124, 92, 252, 0.1); }
+  .pagination .current {
+    background: #7c5cfc;
+    color: #fff;
+    font-weight: 600;
+  }
+  .pagination .disabled { color: #444; pointer-events: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Clickbust — Rewritten Headlines</h1>
+  <p>Clickbait-free headlines from your favourite sites</p>
+  <div class="nav-links">
+    <a href="https://clickbust.cybr.fi/notes/">Notes</a>
+    <a href="https://clickbust.cybr.fi/about.html">About</a>
+  </div>
+  <div style="margin-top: 16px;">
+    <a href="https://google.com/preferences/source?q=clickbust.cybr.fi" class="preferred-source" target="_blank" rel="noopener">
+      <span class="icon">+</span>
+      <span>
+        Add Clickbust as preferred source
+        <span class="hint">Follow clickbust.cybr.fi in Google Discover to get clickbait-free headlines</span>
+      </span>
+    </a>
+  </div>
+</header>
+
+<div class="stats">
+  30 articles shown · 500 total · 9 sites · Generated 2026-12-12 18:03 UTC
+</div>
+
+<div class="site-grid">
+
+  <a href="/bgr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.bgr.com&sz=64" alt="" width="48" height="48">
+    <h2>BGR</h2>
+    <p>35 articles</p>
+  </a>
+
+  <a href="/cbr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.cbr.com&sz=64" alt="" width="48" height="48">
+    <h2>CBR</h2>
+    <p>106 articles</p>
+  </a>
+
+  <a href="/collider.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=collider.com&sz=64" alt="" width="48" height="48">
+    <h2>Collider</h2>
+    <p>98 articles</p>
+  </a>
+
+  <a href="/giant-freakin-robot.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.giantfreakinrobot.com&sz=64" alt="" width="48" height="48">
+    <h2>Giant Freakin Robot</h2>
+    <p>7 articles</p>
+  </a>
+
+  <a href="/looper.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.looper.com&sz=64" alt="" width="48" height="48">
+    <h2>Looper</h2>
+    <p>10 articles</p>
+  </a>
+
+  <a href="/movieweb.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.movieweb.com&sz=64" alt="" width="48" height="48">
+    <h2>Movieweb</h2>
+    <p>44 articles</p>
+  </a>
+
+  <a href="/polygon.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.polygon.com&sz=64" alt="" width="48" height="48">
+    <h2>Polygon</h2>
+    <p>53 articles</p>
+  </a>
+
+  <a href="/screenrant.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=screenrant.com&sz=64" alt="" width="48" height="48">
+    <h2>ScreenRant</h2>
+    <p>126 articles</p>
+  </a>
+
+  <a href="/the-direct.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=thedirect.com&sz=64" alt="" width="48" height="48">
+    <h2>The Direct</h2>
+    <p>21 articles</p>
+  </a>
+
+</div>
+
+<div class="recent-section">
+<h3>Recent Articles</h3>
+
+<main>
+
+<a href="https://screenrant.com/fallout-shelter-the-experiment-prime-video-sci-fi-franchise-return/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/sharedimages/2026/12/fallout-shelter-the-experiment-poster.jpg?q=49&fit=contain&w=480&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Fallout Shelter: The Experiment Reality Competition Premieres On Prime Video In 1 Month
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Prime Video's Fallout Franchise Officially Returns In 1 Month & It Keeps Getting Better</div>
+      
+      
+      <div class="summary">Prime Video found a gold mine with Fallout, a hit sci-fi series that not only stands as one of the genre's best shows in recent years, but is also easily one of the best video game adaptations of all time, and the franchise will return to the streami&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://thedirect.com/article/robert-downey-jr-marvel-future-return-wide-open" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://images.thedirect.com/media/photos/doom_2.png" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">The Direct</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Robert Downey Jr. Says He's 'TBD' on How Long He'll Play Doctor Doom in MCU
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Robert Downey Jr. Addresses His Marvel Future, And Leaves His Return Possibility Wide Open</div>
+      
+      
+      <div class="summary">Robert Downey Jr. is returning to the MCU as a new character in Avengers: Doomsday, but it might not be as short-lived a role as once thought. Downey Jr. spent 11 years anchoring the MCU as Iron Man, before his time seemed to be up in Avengers: Endga&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/netflix-cyberpunk-night-city-stories/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/09/keanu-reeves-in-cyberpunk-2077.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Keanu Reeves Returns as Johnny Silverhand in Cyberpunk: Night City Stories on Netflix
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Keanu Reeves Returns to Cyberpunk in Netflix’s New 8-Episode Series</div>
+      
+      
+      <div class="summary">Keanu Reeves is officially returning as Johnny Silverhand — And Night City Stories might just be his most epic misadventure yet.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/yellowstone-6666-spin-off-cancelled-taylor-sheridan-lawsuit/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/12/copy-of-collider-template-2026-12-11t082125-833.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Senior News Writer Chris McPherson's Biography and Experience at Collider
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Taylor Sheridan Faces $20 Million Fraud Claim Over Cancelled ‘Yellowstone’ Spin-Off</div>
+      
+      
+      <div class="summary">Chris McPherson is a Senior News Writer at Collider, where he has covered the entertainment industry since 2022.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/clair-obscur-expedition-33-grand-finale-july-2028/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2025/12/clair-obscur-clea-unleashed-lune.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Clair Obscur: Expedition 33 Grand Finale Officially Announced For July 2028
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Clair Obscur: Expedition 33 is about to reach the end of an era, as the 2025 GOTY-winning RPG from Sandfall Interactive announces its Grand Finale for July 2028.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/star-wars-rogue-one-lego-moc/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/12/lego-rogue-one-1.jpg?q=49&fit=contain&w=1297&h=746&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Custom LEGO Build Recreates Darth Vader's 'Rogue One' Hallway Scene for 10th Anniversary
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: 10 Years Later, One of Darth Vader's Greatest 'Star Wars' Moments Gets the LEGO Treatment It Deserves</div>
+      
+      
+      <div class="summary">Across hundreds of releases, LEGO Star Wars has given builders the pieces to recreate landmark moments throughout the franchise​​​​​​, from trench runs to throne-room duels, bounty-hunter briefings, and even corridor standoffs.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/house-of-the-dragon-season-4-filming-timeline-ryan-condal/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/11/house-of-the-dragon-rhaenerya.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            House Of The Dragon Season 4 Filming Timeline Confirmed By GOT Showrunner
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">House of the Dragon season 4 is soaring into action. House of the Dragon was created by Ryan Condal and George R.R. Martin, based on the 2018 novel Fire & Blood, set roughly 200 years before Game of Thrones.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/harry-potter-changes-hbo-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/albus-dumbledore-john-lithgow-and-other-hogwarts-professors-in-harry-potter-tv-series.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            HBO's Harry Potter Series Premieres On Friday, Breaking Sunday Tradition
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: HBO Officially Changes Forever In 2 Weeks</div>
+      
+      
+      <div class="summary">HBO is making a big change in two weeks, one that could alter the streamer for the foreseeable future. HBO is not a network that has had to change much in the years since its inception. In a way, it was kind of the original streaming service.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/exodus-gods-and-kings-ridley-scott-stream-free-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/04/exodus-gods-and-kings.jpg?q=49&fit=contain&w=1920&h=1080&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Exodus: Gods and Kings, Ridley Scott's Christian Bale Epic, Now Streaming Free on Tubi
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Ridley Scott & Christian Bale's "Banned" 150-Minute Action Epic Is Officially Streaming Free</div>
+      
+      
+      <div class="summary">Gladiator director Ridley Scott brings his eye for swords-and-sandals epics to a fantastical, historical action-adventure that's now streaming free.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/far-side-best-movie-reference/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/06/farside-movies.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            10 Funniest Far Side Comics That Reference Iconic Movies
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Gary Larson's love of film can only be inferred from his work, The Far Side; it is easy to assume he loved Westerns, but he could very well have been into the literary works of Zane Grey and Louis L'Amour.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/godzilla-minus-zero-overtakes-end-of-oak-street-box-office-125-million/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/11/godzilla-minus-zero.jpg?q=49&fit=contain&w=2500&h=1250&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Godzilla Minus Zero Outgrosses Predecessor and Other International Hits at Box Office
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: ‘Godzilla Minus Zero’ Officially Overtakes J.J. Abrams’ New Sci-Fi Thriller at the Box Office</div>
+      
+      
+      <div class="summary">After more than a month in theaters, Godzilla Minus Zero seems to be losing momentum at the box office. The epic sequel defied expectations to gross more than $30 million in its domestic debut, roughly tripling the opening-weekend haul of its predece&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/petit-planet-unlock-terraforming-when/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/petitplanet_2026-12-11_10-11-06.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            How to unlock terraforming in Petit Planet
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">As you play Petit Planet, you'll notice your planet literally expanding. Cliffs will shoot out of the ground, new water sources will appear, and at first it'll all be pretty difficult to navigate and build on.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/star-wars-knights-of-the-old-republic-remake-not-canon-legends-story/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/kotor-remake-bastila-shan.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Knights of the Old Republic Remake Lead Officially Reveals Where the RPG Fits in Star Wars Canon
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">After years of waiting, the Star Wars: Knights of the Old Republic remake finally reemerged last night during The Game Awards 2026 with a pretty spectacular trailer.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/xmen-asa-germann-cast/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2025/09/asa-germann-in-gen-v-looking-up-at-something-off-screen.jpg?q=49&fit=crop&w=875&h=540&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Asa Germann Addresses Rumors of Playing Angel in 2028 X-Men Movie
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Asa Germann Officially Addresses Marvel 'X-Men' Casting Ahead Of 2028 MCU Movie</div>
+      
+      
+      <div class="summary">After rising to international fame in Prime Video's The Boys spin-off Gen V, Asa Germann is on his way to another superhero franchise: the Marvel Cinematic Universe. Trade reports indicated that Marvel Studios cast Germann as Warren Worthington III, &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/bad-day-netflix-reviews/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/sharedimages/2026/11/bad-day-poster.jpg?q=49&fit=contain&w=480&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Bad Day: Cameron Diaz's Netflix Action Comedy Gets Negative Reviews
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Cameron Diaz's New Netflix Action Movie Officially Described as "Painful" in First Reviews</div>
+      
+      
+      <div class="summary">Published Dec 11, 2026, 10:18 AM EST Marcos Melendez is an entertainment journalist who has been active since 2017. His past work can be read on Collider, Escapist, ScreenRant, CBR, and Full Circle Cinema. He is currently a News Editor for MovieWeb.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.looper.com/2342021/hit-western-tv-shows-unwatchable-today/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.looper.com/img/gallery/5-hit-western-tv-shows-that-are-unwatchable-today/l-intro-1796146361.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Looper</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            5 Hit Western TV Shows That Are Unwatchable Today
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">5 Hit Western TV Shows That Are Unwatchable Today Static Media History has shown that some TV shows become terrible with age. In some cases, it's because the production values don't hold up, making the shows look dated as a result.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2342778/cool-new-features-android-18-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/4-cool-new-features-coming-to-android-phones-in-2027/l-intro-1796937069.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            4 Cool New Features Coming To Android Phones In 2027
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">4 Cool New Features Coming To Android Phones In 2027 Karlis Dambrans/Shutterstock Some users may still be waiting for a stable version of Android 17 to arrive on their Android or Samsung phones, but that certainly isn't stopping Google from rolling o&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/jedi-stronger-than-luke-skywalker/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/01/luke-skywalker-in-the-mandalorian-season-2.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            8 Jedi Who Could Take Down Luke Skywalker
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Luke Skywalker is undoubtedly one of the most powerful Jedi in Star Wars. The son of the Chosen One, he inherited all of Anakin Skywalker's potential; The Mandalorian season 2's Luke Skywalker cameo deliberately paralleled Luke to Anakin in the ultim&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/anime-organizations-stronger-than-phantom-troupe/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/the-phantom-troupe-members-in-hunter-x-hunter-1.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            4 Anime Organizations More Powerful Than the Phantom Troupe
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Hunter x Hunter features the iconic Phantom Troupe, a notorious band of thieves with Class-A bounties, founded and led by Chrollo Lucilfer. Also known as the Spider, the group is composed of 13 skilled Nen users, most of whom are outcasts from Meteor&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.looper.com/2343327/how-to-train-your-dragon-2-trailer-reactions/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.looper.com/img/gallery/how-to-train-your-dragon-2s-first-trailer-has-everyone-saying-the-same-thing/some-fans-understand-why-how-to-train-your-dragon-2-is-being-remade-1797001759.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Looper</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            How to Train Your Dragon 2 Live-Action Trailer Sparks 'Remake Fatigue' Criticism
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: How To Train Your Dragon 2's First Trailer Has Everyone Saying The Same Thing</div>
+      
+      
+      <div class="summary">How To Train Your Dragon 2's First Trailer Has Everyone Saying The Same Thing VIDEO The trailer for "How to Train Your Dragon 2" — the live-action version, that is — is finally here.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/apple-tv-12-12-12-free-streaming-anthony-mackie/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/11/anthony-mackie-in-12-12-12-on-apple-tv.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Anthony Mackie's Heist Thriller '12 12 12' Streams Free On Apple TV This Weekend
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Anthony Mackie’s New Thriller Series Officially Releases All Episodes For Free This Weekend</div>
+      
+      
+      <div class="summary">This article covers a developing story. Continue to check back with us as we will be adding more information as it becomes available.Apple TV announced that its new heist thriller series 12 12 12 starring Anthony Mackie and Jamie Dornan will be avail&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/video/denshattack-team-teases-no-denshattack-2/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/screenshot-2026-12-11-at-9-06-29-am.png?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Denshattack! Team Teases Major Update, Not a Sequel
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Denshattack! team teases no Denshattack! 2...</div>
+      
+      
+      <div class="summary">...because they're working on something big for Denshattack! By Read Story Interested in seeing more? Browse Our Content window.websiteUser = null; window.batchSize = 26; window.childBatchSize = 6; window.allowNewComments = true window.sortOrder = 'A&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://thedirect.com/article/disney-princesses" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://images.thedirect.com/media/article_full/1000015014.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">The Direct</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Disney Teases Anastasia as Potential 14th Disney Princess with New Doll
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Disney Officially Teases Its 14th Disney Princess - And She's A Great Pick</div>
+      
+      
+      <div class="summary">Disney just teased its potential 14th Disney princess, and it's a beloved character that fans have known since 1997.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/the-wheel-of-time-season-4-official-update-rosamund-pike/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/12/the-wheel-of-time-rosamund-pike.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            ‘The Wheel of Time’ Season 4 Gets Official Update From Rosamund Pike
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Prime Video is the second-biggest streaming service in the world when it comes to overall subscriber numbers, and you can’t maintain such a large base without providing viewers with a diverse array of content to watch.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/ramayana-part-one-extended-cut-release-date-jiohotstar/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/11/mcdrama_sp016.jpg?q=49&fit=contain&w=3000&h=1654&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Ramayana: Part One Extended Cut Released On JioHotstar December 17
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Sony’s New Fantasy Epic Officially Getting Extended Cut (But There’s A Catch)</div>
+      
+      
+      <div class="summary">There is some big news for Ramayana, but it comes with one critical caveat. Ramayana is a Hindi-language, large-scale action movie set in ancient times. Directed by Nitesh Tiwari, the movie follows a prince and princess who marry, go into exile, and &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/robert-pattinson-sci-fi-mickey-17-sequel-2027-release/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/screenshot-2026-12-11-095551.png?q=70&fit=crop&w=750&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Mickey 17 Novel Sequel 'Mickey Prime' Coming In 2027 From Author Edward Ashton
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Robert Pattinson's Criminally Underrated 2025 Sci-Fi Movie Is Getting A New Sequel In 2027</div>
+      
+      
+      <div class="summary">Robert Pattinson's Mickey 17 was easily one of the most criminally underrated sci-fi movies of 2025. Directed by Academy Award-winning filmmaker Bong Joon Ho (Parasite, Snowpiercer), the delightfully bizarre sci-fi black comedy had all the makings of&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/art-detectives-christmas-special-part-two-clip-acorn-tv/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/07/art-detectives-featured-stephen-moyer-nina-singh.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Art Detectives Christmas Special Returns With New Footage Starring Stephen Moyer
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Stephen Moyer's Hit Mystery Series Officially Returns With New Festive Footage</div>
+      
+      
+      <div class="summary">There's little more festive than cozying up with a festive drink and indulging in a British mystery. Christmas and the murder mystery genre have a long and loving relationship rooted in Victorian ghost stories.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/romeo-and-juliet-baz-luhrmann-imax-4k-release/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/12/romeo-juliet.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Senior News Writer Chris McPherson's Biography and Experience at Collider
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Leonardo DiCaprio’s ‘Romeo + Juliet’ Officially Eyes Potential Big-Screen Return</div>
+      
+      
+      <div class="summary">Chris McPherson is a Senior News Writer at Collider, where he has covered the entertainment industry since 2022.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/scrubs-season-3-everything-we-know/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/11/movieweb-featured-image-template-2026-11-30t155316-685.jpg?q=49&fit=contain&w=1920&h=1080&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            'Scrubs' Season 3 Not Yet Confirmed: What We Know About Potential Return
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: 'Scrubs' Season 3: Confirmation, Cast & Everything We Know</div>
+      
+      
+      <div class="summary">Warning! Spoilers ahead for the Scrubs revival Season 2, Episode 10, "My Wonderful Life."Scrubs made its return to the small screen in Feb. 2026, and since then, ABC has aired two full (albeit short) seasons.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/classic-tv-shows-perfect-rt-scores-list/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/idris-elba-as-stringer-bell-in-the-wire.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Avatar: The Last Airbender and 9 Other Classic Shows with Perfect Rotten Tomatoes Scores
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: 10 Classic Shows With Perfect Rotten Tomatoes Scores</div>
+      
+      
+      <div class="summary">Since TV quality has improved so much in recent years, it's even more impressive that these classic shows have achieved the coveted 100% approval rating on Rotten Tomatoes.</div>
+      
+    </div>
+  </div>
+</a>
+
+</main>
+
+
+<div class="pagination">
+  
+    
+      <a href="https://clickbust.cybr.fi/page/15.html">&laquo; Newer</a>
+    
+  
+
+  
+    
+      <a href="https://clickbust.cybr.fi/">1</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/2.html">2</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/3.html">3</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/4.html">4</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/5.html">5</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/6.html">6</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/7.html">7</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/8.html">8</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/9.html">9</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/10.html">10</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/11.html">11</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/12.html">12</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/13.html">13</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/14.html">14</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/15.html">15</a>
+    
+  
+    
+      <span class="current">16</span>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/17.html">17</a>
+    
+  
+
+  
+    <a href="https://clickbust.cybr.fi/page/17.html">Older &raquo;</a>
+  
+</div>
+
+
+</div>
+
+<footer>
+  <p>Powered by <a href="https://github.com/paulkoan/clickbust">Clickbust</a> · All articles link to original sources</p>
+</footer>
+</body>
+</html>

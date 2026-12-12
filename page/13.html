@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clickbust — Rewritten Headlines</title>
+<meta name="description" content="Clickbait-free headlines from your favourite sites">
+<meta name="robots" content="index, follow">
+<meta name="google-site-verification" content="HrPazGiSD1g-kaGJxhzL6YpOUAYGMlK4_nvy_uz4QAo" />
+<link rel="icon" type="image/png" href="https://www.google.com/s2/favicons?domain=cybr.fi&sz=32">
+
+<!-- Google Discover / News meta -->
+<meta property="og:title" content="Clickbust — Rewritten Headlines">
+<meta property="og:description" content="Clickbait-free headlines from your favourite sites">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://clickbust.cybr.fi">
+<meta property="og:image" content="https://clickbust.cybr.fi/assets/og-default.svg">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="Clickbust — Rewritten Headlines" href="https://clickbust.cybr.fi/feed.xml">
+
+<!-- JSON-LD Site schema for Google Discover -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Clickbust \u2014 Rewritten Headlines",
+  "url": "https://clickbust.cybr.fi",
+  "description": "Clickbait-free headlines from your favourite sites",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Paul Murphy",
+    "url": "https://clickbust.cybr.fi",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://clickbust.cybr.fi/assets/og-default.svg"
+    }
+  },
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": "https://clickbust.cybr.fi?q={search_term_string}"
+    },
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #0f0f0f;
+    color: #e0e0e0;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  header {
+    text-align: center;
+    padding: 40px 0 30px;
+    border-bottom: 1px solid #1e1e2e;
+    margin-bottom: 30px;
+  }
+  header h1 { font-size: 1.8rem; color: #fff; margin-bottom: 8px; }
+  header p { color: #888; font-size: 0.9rem; }
+  .nav-links { margin-top: 12px; }
+  .nav-links a {
+    color: #7c5cfc;
+    text-decoration: none;
+    font-size: 0.85rem;
+    margin: 0 8px;
+  }
+  .nav-links a:hover { text-decoration: underline; }
+  .preferred-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    color: #7c5cfc;
+    border: 1px solid #3a3a5c;
+    padding: 10px 22px;
+    border-radius: 24px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .preferred-source:hover {
+    border-color: #7c5cfc;
+    background: rgba(124, 92, 252, 0.08);
+  }
+  .preferred-source .icon { font-size: 1rem; }
+  .preferred-source .hint {
+    display: block;
+    color: #666;
+    font-size: 0.7rem;
+    font-weight: 400;
+    margin-top: 1px;
+  }
+  .article-card {
+    display: block;
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+    border: 1px solid #2a2a4a;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    color: inherit;
+  }
+  .article-card:hover { border-color: #7c5cfc; }
+  .article-card .card-inner {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  .article-card .card-thumb {
+    flex-shrink: 0;
+    width: 160px;
+    height: 100px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #2a2a4a;
+  }
+  @media (max-width: 600px) {
+    .article-card .card-inner { flex-direction: column; }
+    .article-card .card-thumb { width: 100%; height: auto; aspect-ratio: 16/9; }
+  }
+  .article-card .card-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .article-card .card-body { flex: 1; min-width: 0; }
+  .article-card h2 { font-size: 1.15rem; margin-bottom: 8px; line-height: 1.4; }
+  .article-card h2 .clickable-title { color: #e0e0e0; }
+  .article-card p.meta {
+    color: #666;
+    font-size: 0.8rem;
+    margin-bottom: 8px;
+  }
+  .article-card p.meta .site-tag {
+    display: inline-block;
+    background: #2a2a4a;
+    padding: 2px 8px;
+    border-radius: 10px;
+    color: #aaa;
+    font-size: 0.75rem;
+  }
+  .article-card .summary {
+    color: #999;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .article-card .clickbait-badge {
+    display: inline-block;
+    background: #3a1a1a;
+    color: #ff6b6b;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-left: 6px;
+  }
+  .original-title {
+    color: #666;
+    font-size: 0.8rem;
+    text-decoration: line-through;
+    margin-top: 6px;
+  }
+  footer {
+    text-align: center;
+    padding: 30px 0;
+    color: #555;
+    font-size: 0.8rem;
+  }
+  footer a { color: #7c5cfc; text-decoration: none; }
+  .stats {
+    text-align: center;
+    color: #666;
+    font-size: 0.85rem;
+    margin-bottom: 20px;
+  }
+  .site-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+  .site-card {
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    border: 1px solid #2a2a4a;
+    text-align: center;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    display: block;
+    color: inherit;
+  }
+  .site-card:hover { border-color: #7c5cfc; }
+  .site-card img {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+  .site-card h2 { font-size: 1.2rem; color: #fff; margin-bottom: 4px; }
+  .site-card p { color: #888; font-size: 0.85rem; }
+  .recent-section h3 {
+    font-size: 1rem;
+    color: #888;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: 24px 0;
+    font-size: 0.85rem;
+  }
+  .pagination a, .pagination span {
+    padding: 6px 12px;
+    border-radius: 6px;
+    color: #7c5cfc;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .pagination a:hover { background: rgba(124, 92, 252, 0.1); }
+  .pagination .current {
+    background: #7c5cfc;
+    color: #fff;
+    font-weight: 600;
+  }
+  .pagination .disabled { color: #444; pointer-events: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Clickbust — Rewritten Headlines</h1>
+  <p>Clickbait-free headlines from your favourite sites</p>
+  <div class="nav-links">
+    <a href="https://clickbust.cybr.fi/notes/">Notes</a>
+    <a href="https://clickbust.cybr.fi/about.html">About</a>
+  </div>
+  <div style="margin-top: 16px;">
+    <a href="https://google.com/preferences/source?q=clickbust.cybr.fi" class="preferred-source" target="_blank" rel="noopener">
+      <span class="icon">+</span>
+      <span>
+        Add Clickbust as preferred source
+        <span class="hint">Follow clickbust.cybr.fi in Google Discover to get clickbait-free headlines</span>
+      </span>
+    </a>
+  </div>
+</header>
+
+<div class="stats">
+  30 articles shown · 500 total · 9 sites · Generated 2026-12-12 18:03 UTC
+</div>
+
+<div class="site-grid">
+
+  <a href="/bgr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.bgr.com&sz=64" alt="" width="48" height="48">
+    <h2>BGR</h2>
+    <p>35 articles</p>
+  </a>
+
+  <a href="/cbr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.cbr.com&sz=64" alt="" width="48" height="48">
+    <h2>CBR</h2>
+    <p>106 articles</p>
+  </a>
+
+  <a href="/collider.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=collider.com&sz=64" alt="" width="48" height="48">
+    <h2>Collider</h2>
+    <p>98 articles</p>
+  </a>
+
+  <a href="/giant-freakin-robot.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.giantfreakinrobot.com&sz=64" alt="" width="48" height="48">
+    <h2>Giant Freakin Robot</h2>
+    <p>7 articles</p>
+  </a>
+
+  <a href="/looper.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.looper.com&sz=64" alt="" width="48" height="48">
+    <h2>Looper</h2>
+    <p>10 articles</p>
+  </a>
+
+  <a href="/movieweb.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.movieweb.com&sz=64" alt="" width="48" height="48">
+    <h2>Movieweb</h2>
+    <p>44 articles</p>
+  </a>
+
+  <a href="/polygon.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.polygon.com&sz=64" alt="" width="48" height="48">
+    <h2>Polygon</h2>
+    <p>53 articles</p>
+  </a>
+
+  <a href="/screenrant.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=screenrant.com&sz=64" alt="" width="48" height="48">
+    <h2>ScreenRant</h2>
+    <p>126 articles</p>
+  </a>
+
+  <a href="/the-direct.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=thedirect.com&sz=64" alt="" width="48" height="48">
+    <h2>The Direct</h2>
+    <p>21 articles</p>
+  </a>
+
+</div>
+
+<div class="recent-section">
+<h3>Recent Articles</h3>
+
+<main>
+
+<a href="https://screenrant.com/painter-movie-walton-goggins-replace-alan-ritchson-benefit-garrett-warren/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/walton-goggins-and-amber-midthunder-walking-through-a-forest-together-in-painter.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Walton Goggins Replaces Alan Ritchson In New Action-Thriller Painter
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Walton Goggins Replacing Alan Ritchson On New Action-Thriller Had 1 Big Benefit</div>
+      
+      
+      <div class="summary">EXCLUSIVE: Alan Ritchson may be action's latest phenom, but Garrett Warren is thrilled to have Walton Goggins in his place in Painter.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.looper.com/2337326/hit-2020s-superhero-movies-nobody-talks-about-anymore/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.looper.com/img/gallery/5-hit-2010s-superhero-movies-nobody-talks-about-anymore/l-intro-1796850800.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Looper</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            5 Hit 2010s Superhero Movies Nobody Talks About Anymore
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">5 Hit 2010s Superhero Movies Nobody Talks About Anymore Static Media The 2010s were inarguably the most prosperous decade for superhero movies.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.giantfreakinrobot.com/ent/scifi/arnold-schwarzenegger-clone-sci-fi-the-6th-day.html" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.giantfreakinrobot.com/wp-content/uploads/2023/06/arnold-schwarzenegger-6th-day.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Giant Freakin Robot</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The 6th Day: The Sci-Fi Thriller Where Arnold Schwarzenegger Plays Both Himself and His Clone
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: The Sci-Fi Thriller That Replaced Arnold Schwarzenegger With Himself</div>
+      
+      
+      <div class="summary">The 6th Day stars Arnold Schwarzenegger in dual roles as both Adam and his clone, both of which earned the actor award nominations, though they were not all flattering.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2342616/jacob-elordi-the-dog-stars-movie-streaming-hit-disney-plus/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/jacob-elordis-post-apocalyptic-movie-becomes-a-streaming-hit-after-flopping-in-theaters/intro-1796932220.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Jacob Elordi's 'The Dog Stars' Becomes Disney+ Streaming Hit After Box Office Flop
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Jacob Elordi's Post-Apocalyptic Movie Becomes A Streaming Hit After Flopping In Theaters</div>
+      
+      
+      <div class="summary">Jacob Elordi's Post-Apocalyptic Movie Becomes A Streaming Hit After Flopping In Theaters One of 2026's biggest box office bombs is having considerably more luck on streaming than it did in theaters.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/strongest-autobots-who-never-became-prime/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/10/transformers-ultra-magnus-standing-in-front-of-city-buildings.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            10 Strongest Autobots Who Never Became a Prime, Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The Matrix of Leadership never measures actual strength and power. In The Transformers: The Movie, the Matrix opens for Hot Rod, a reckless newcomer, and stays shut for a seasoned commander who fights better than he does.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/path-of-exile-2-poe2-beginners-tips-tricks-guide/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/poe2_guide_beginnerstips_lead.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            25 beginner's tips to thrive in Path of Exile 2
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Path of Exile 2 is a massive action RPG developed by Grinding Gear Games, and jumping into it as a new player can feel rather daunting. From a long list of available classes to an infamous skill tree, there are many aspects of the game that can overw&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/path-exile-2-guide/492850/trade-how-to-market-sell-value-poe2/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2024/12/Trade_PoE2.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            How to trade in Path of Exile 2
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Trading allows you to find your perfect item in Path of Exile 2 without having to grind away at monsters or maps for hours. But with how currency works, trading can get very complicated.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/ballard-season-2-prime-video-neagley-replacement/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/maggi-q-s-ballard-holding-up-a-flashlight-while-situated-under-a-lightbulb-in-ballard-season-2.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Prime Video's Ballard Spinoff Positioned As Neagley Replacement
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Prime Video's Neagley Replacement Officially Returns In Early 2027</div>
+      
+      
+      <div class="summary">After the success of Reacher’s first spinoff series Neagley in 2026, Prime Video is perfectly poised to replace the series with a Bosch spinoff in 2027.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/patch-notes-game-awards-2026-reveals-nostalgia/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/kotor-remake-bastila-shan.jpg?q=49&fit=crop&w=292&h=384&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The Game Awards 2026 Highlights Nostalgia With KOTOR Remake and Ace Attorney Return
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: The Game Awards Reveals Traded an Exciting Future for a Glorious Past</div>
+      
+      
+      <div class="summary">Patch Notes is a weekly newsletter bringing you the best of Polygon, sent on Fridays and published on the site on Sundays. You can subscribe here.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/best-burt-reynolds-action-movies/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/12/burt-reynolds-in-deliverance.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The 10 Best Burt Reynolds Action Movies, Officially Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Burt Reynolds didn't just walk into a room. He swaggered in, flashed that famous mustache, and dared the screen to keep up. Reynolds exuded charm, thanks to his mischievous grin, proactivity, and unrivaled confidence.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/doctor-who-fourth-doctor-dogs-of-doom-comic-archive-details/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/doctor-who-the-dogs-of-doom-official-cover.avif?q=49&fit=contain&w=1400&h=1981&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Doctor Who Announces Deluxe Comic Archive of Fourth Doctor's Stories for 2027
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Doctor Who Officially Confirms The Fourth Doctor's Return in 2027 (With A Catch)</div>
+      
+      
+      <div class="summary">Doctor Who fans will be able to revisit the Fourth Doctor's legendary era in a fresh new way in early 2027. Two new Doctor Who releases aimed at collectors will be arriving, with the first one officially arriving in February.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/best-agatha-christie-books-ranked-list/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/07/kenneth-branagh-as-hercule-poirot-in-murder-on-the-orient-express.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            8 Greatest Agatha Christie Books of All Time, Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">To this day, Agatha Christie is considered one of the greatest mystery writers of the 20th century, the veritable Queen of Mystery. She perfected the whodunit blueprint in over 60 mystery novels, many of which feature her most famous detectives, Herc&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/reacher-season-5-filming-wrap/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/alan-ritchson-as-reacher-being-interrogated.jpg?q=49&fit=contain&w=750&h=422&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Reacher Season 5 Filming Wraps On Prime Video
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Reacher Season 5's Return Timeline On Prime Video Gets Massive New Update</div>
+      
+      
+      <div class="summary">Reacher season 5 gets closer to release. British author Lee Child created Jack Reacher in the mid-1990s after being let go from a television job and went on to release his literary debut in 1997 with the novel titled Killing Floor.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/timothee-chalamet-wwii-thriller-five-decembers-luca-guadagnino/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/05/timoth-e-chalamet-as-elio-perlman-on-books-in-call-me-by-your-name.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Timothée Chalamet to Star in WWII Thriller Five Decembers, Directed by Luca Guadagnino
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Timothée Chalamet Lands New WWII Thriller 1 Week Before Dune 3 Release</div>
+      
+      
+      <div class="summary">Timothée Chalamet and Luca Guadagnino are finally ready to make their third movie together. The two are attached to star in and direct Five Decembers, respectively, a new World War II thriller that Universal has just acquired.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2339544/security-camera-features-matter-more-than-resolution/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/5-security-camera-features-that-matter-more-than-resolution/l-intro-1796740812.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            5 Security Camera Features That Matter More Than Resolution
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">5 Security Camera Features That Matter More Than Resolution Towfiqu ahamed barbhuiya/Shutterstock We may receive a commission on purchases made from links. Security cameras are good home security investments as they help you keep an eye on your prope&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/five-decembers-timothee-chalamet-luca-guadagnino-adaptation/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/03/timothee-chalamet-smiling-while-attending-the-actor-awards.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Timothée Chalamet To Star In Luca Guadagnino's Adaptation Of Five Decembers
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Timothée Chalamet Officially Starring In New Detective Novel Adaptation From Luca Guadagnino</div>
+      
+      
+      <div class="summary">Filmmaker Luca Guadagnino has directed Timothée Chalamet in two films so far, but another one will soon be added to that list now that the actor is starring in an upcoming detective film.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/pokemon-pokopia-event-habitat-dex-pokedex-list-requirements-unlock/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/04/obs64_2026-04-28_14-23-15.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Event Habitat Dex and Pokédex list in Pokémon Pokopia
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Pokémon Pokopia has limited-time events that occur for a few days before disappearing, though you can time travel back to them, if you miss out on any.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/witcher-4-collectible-griffin-school-medalion-preorder/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/the-witcher-4-griffin-school-medallion.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The Witcher 4 Griffin School Medallion Available for Preorder at $39.99
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: The Witcher 4 Drops New $39.99 Collectible Release Available for Preorder Now</div>
+      
+      
+      <div class="summary">A new trailer for The Witcher 4 debuted at The Game Awards 2026, and while the game isn't expected to release until 2028, developer and publisher CD Projekt Red isn't wasting any time making new collectible merchandise available.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/pokemon-pokopia-delibirds-gift-swap-event-christmas-holiday/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/pokopia_guide_delibirdsevent_lead.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Pokémon Pokopia 'Delibird's Gift Swap' event guide
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">"Delibird's Gift Swap" is a two-part event in Pokémon Pokopia that brings the magic of the holiday season to the game. During the event, you will help Delibird to find beautifully wrapped gift boxes, and in exchange, the Pokémon will give you unique &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2343757/costco-gaming-pc-nvidia-rtx-gpu-cyberpower-deal/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/costco-users-call-this-nvidia-rtx-gaming-pc-deal-a-no-brainer/l-intro-1797013923.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Costco Users Call This Nvidia RTX Gaming PC Deal A 'No Brainer'
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Costco Users Call This Nvidia RTX Gaming PC Deal A 'No Brainer' Artistgndphotography/Getty Images We may receive a commission on purchases made from links. Building a gaming PC from scratch isn't nearly as affordable as it used to be.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/best-classic-sci-fi-adventure-movies-worth-rewatching-list/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2025/12/alta-morbius-and-commander-john-j-adams-stand-next-to-the-robot-while-talking-and-having-coffee-in-forbidden-planet.jpeg?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            10 Classic Sci-Fi Adventure Movies Worth Rediscovering in 2026
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Science fiction transcends space and time to tell stories that examine the human condition. Those tales have always been elevated by the ingenuity of the filmmakers and effects artists who bring them to life.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/steps-nielsen-rankings-thanksgiving-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/sharedimages/2026/10/steps-poster.jpg?q=49&fit=contain&w=480&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Netflix's 'Steps' Reaches #1 With 786 Million Minutes Viewed, Parodying Cinderella
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Netflix’s New Twist on a Disney Classic Reaches #1 With Almost 800 Million Minutes Viewed</div>
+      
+      
+      <div class="summary">Disney has long been known for its fairy tale adaptations, though other studios have found success in putting their own spin on these stories. Netflix has been particularly ambitious in this regard, including Guillermo del Toro's Pinocchio.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/the-apothecary-diaries-season-3-episode-11-review-spoilers/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/rikuson-dancing-with-maomao-apothecary-diaries-59.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Sparks of Love Fly In The Apothecary Diaries Episode 59
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Only one more episode remains in The Apothecary Diaries Season 3, Cour 1. As predicted, many of the season's dangling threads are getting the attention that promises resolution before the mid-season break.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.looper.com/2341707/2026-most-shocking-tv-cancellations/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.looper.com/img/gallery/5-most-shocking-tv-cancellations-of-2026/l-intro-1796947631.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Looper</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            5 Most Shocking TV Cancellations Of 2026
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">5 Most Shocking TV Cancellations Of 2026 Netflix 2026 was a fascinating year for television that was full of incredible artistic highs, particularly when it came to sleeper hits like "Widow's Bay" that nobody knew anything about 52 weeks ago.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2339327/pros-cons-earbuds-for-workouts/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/the-pros-and-cons-of-using-earbuds-for-your-workouts/l-intro-1796745183.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The Pros And Cons Of Using Earbuds For Your Workouts
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The Pros And Cons Of Using Earbuds For Your Workouts Dragana Gordic/Shutterstock Plenty of people swear that listening to music enhances their workouts by getting them in the zone and helping them dig deep during difficult moments.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/gta-6-are-jason-lucia-dating-manni-perez-dylan-rourke-tga-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/jasonlucia2.JPG?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            GTA 6's Jason and Lucia Dating IRL Rumors Are Getting Harder To Ignore
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Grand Theft Auto 6 may be the best love story ever depicted in a video game, and that pronouncement all but guaranteed that Rockstar Games' latest would develop an intense shipping fandom.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://thedirect.com/article/dark-reason-beast-hiding-avengers-doomsday-marketing" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://images.thedirect.com/media/article_thumbnail/avengers_doomsday_beast.jpg?imgeng=/w_auto,280 280w" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">The Direct</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Avengers: Doomsday Theory Suggests Beast's Hidden Role Tied to Multiverse Knowledge
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: I Know The Dark Reason Why Beast Has Been Buried In The Avengers: Doomsday Marketing</div>
+      
+      
+      <div class="summary">One Avengers: Doomsday hero has been hidden away from Marvel fans, and a dark new theory may explain why. Doctor Doom (Robert Downey Jr.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/best-movies-2020s/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/10/you-can-see-everything-2-1.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            We Officially Ranked the 10 Best Movies of the 2020s
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Over the course of the 2020s, audiences have been treated to many phenomenal films. Now that it's a little over halfway through, it's fair to say that it has been a mostly great decade for cinema as a whole, from groundbreaking indie productions to a&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/merlin-streaming-recommendation/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/02/merlin-3.jpg?q=49&fit=contain&w=1920&h=1080&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            BBC's 'Merlin' Is the Perfect Binge Before 'A Knight of the Seven Kingdoms' Season 2
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: BBC's 5-Part Fantasy Epic Is the Perfect Binge Before 'A Knight of the Seven Kingdoms' Season 2</div>
+      
+      
+      <div class="summary">The wait for new Westeros stories will be much shorter this time. HBO finally unveiled the first trailer for A Knight of the Seven Kingdoms Season 2 on Dec. 10, confirming that Dunk and Egg's next adventure arrives on Feb. 21, 2027, less than a year &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/bad-monkey-season-3-razor-girl-book-adaptation/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/02/apple-tv-logo.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Bad Monkey Renewed: Apple TV's Crime Series Confirms Season 3 Course Correction Based on Razor Girl
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Apple TV’s Officially Renewed Crime Series Adaptation Confirms Major Season 3 Course Correction</div>
+      
+      
+      <div class="summary">One of Apple TV's biggest crime comedy hits returned last week for a new season, two years after the conclusion of its first. The first season was based on a novel by Carl Hiaasen (R.J.</div>
+      
+    </div>
+  </div>
+</a>
+
+</main>
+
+
+<div class="pagination">
+  
+    
+      <a href="https://clickbust.cybr.fi/page/12.html">&laquo; Newer</a>
+    
+  
+
+  
+    
+      <a href="https://clickbust.cybr.fi/">1</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/2.html">2</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/3.html">3</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/4.html">4</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/5.html">5</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/6.html">6</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/7.html">7</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/8.html">8</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/9.html">9</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/10.html">10</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/11.html">11</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/12.html">12</a>
+    
+  
+    
+      <span class="current">13</span>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/14.html">14</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/15.html">15</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/16.html">16</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/17.html">17</a>
+    
+  
+
+  
+    <a href="https://clickbust.cybr.fi/page/14.html">Older &raquo;</a>
+  
+</div>
+
+
+</div>
+
+<footer>
+  <p>Powered by <a href="https://github.com/paulkoan/clickbust">Clickbust</a> · All articles link to original sources</p>
+</footer>
+</body>
+</html>

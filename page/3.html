@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clickbust — Rewritten Headlines</title>
+<meta name="description" content="Clickbait-free headlines from your favourite sites">
+<meta name="robots" content="index, follow">
+<meta name="google-site-verification" content="HrPazGiSD1g-kaGJxhzL6YpOUAYGMlK4_nvy_uz4QAo" />
+<link rel="icon" type="image/png" href="https://www.google.com/s2/favicons?domain=cybr.fi&sz=32">
+
+<!-- Google Discover / News meta -->
+<meta property="og:title" content="Clickbust — Rewritten Headlines">
+<meta property="og:description" content="Clickbait-free headlines from your favourite sites">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://clickbust.cybr.fi">
+<meta property="og:image" content="https://clickbust.cybr.fi/assets/og-default.svg">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="Clickbust — Rewritten Headlines" href="https://clickbust.cybr.fi/feed.xml">
+
+<!-- JSON-LD Site schema for Google Discover -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Clickbust \u2014 Rewritten Headlines",
+  "url": "https://clickbust.cybr.fi",
+  "description": "Clickbait-free headlines from your favourite sites",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Paul Murphy",
+    "url": "https://clickbust.cybr.fi",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://clickbust.cybr.fi/assets/og-default.svg"
+    }
+  },
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": "https://clickbust.cybr.fi?q={search_term_string}"
+    },
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #0f0f0f;
+    color: #e0e0e0;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  header {
+    text-align: center;
+    padding: 40px 0 30px;
+    border-bottom: 1px solid #1e1e2e;
+    margin-bottom: 30px;
+  }
+  header h1 { font-size: 1.8rem; color: #fff; margin-bottom: 8px; }
+  header p { color: #888; font-size: 0.9rem; }
+  .nav-links { margin-top: 12px; }
+  .nav-links a {
+    color: #7c5cfc;
+    text-decoration: none;
+    font-size: 0.85rem;
+    margin: 0 8px;
+  }
+  .nav-links a:hover { text-decoration: underline; }
+  .preferred-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    color: #7c5cfc;
+    border: 1px solid #3a3a5c;
+    padding: 10px 22px;
+    border-radius: 24px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .preferred-source:hover {
+    border-color: #7c5cfc;
+    background: rgba(124, 92, 252, 0.08);
+  }
+  .preferred-source .icon { font-size: 1rem; }
+  .preferred-source .hint {
+    display: block;
+    color: #666;
+    font-size: 0.7rem;
+    font-weight: 400;
+    margin-top: 1px;
+  }
+  .article-card {
+    display: block;
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+    border: 1px solid #2a2a4a;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    color: inherit;
+  }
+  .article-card:hover { border-color: #7c5cfc; }
+  .article-card .card-inner {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  .article-card .card-thumb {
+    flex-shrink: 0;
+    width: 160px;
+    height: 100px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #2a2a4a;
+  }
+  @media (max-width: 600px) {
+    .article-card .card-inner { flex-direction: column; }
+    .article-card .card-thumb { width: 100%; height: auto; aspect-ratio: 16/9; }
+  }
+  .article-card .card-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .article-card .card-body { flex: 1; min-width: 0; }
+  .article-card h2 { font-size: 1.15rem; margin-bottom: 8px; line-height: 1.4; }
+  .article-card h2 .clickable-title { color: #e0e0e0; }
+  .article-card p.meta {
+    color: #666;
+    font-size: 0.8rem;
+    margin-bottom: 8px;
+  }
+  .article-card p.meta .site-tag {
+    display: inline-block;
+    background: #2a2a4a;
+    padding: 2px 8px;
+    border-radius: 10px;
+    color: #aaa;
+    font-size: 0.75rem;
+  }
+  .article-card .summary {
+    color: #999;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .article-card .clickbait-badge {
+    display: inline-block;
+    background: #3a1a1a;
+    color: #ff6b6b;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-left: 6px;
+  }
+  .original-title {
+    color: #666;
+    font-size: 0.8rem;
+    text-decoration: line-through;
+    margin-top: 6px;
+  }
+  footer {
+    text-align: center;
+    padding: 30px 0;
+    color: #555;
+    font-size: 0.8rem;
+  }
+  footer a { color: #7c5cfc; text-decoration: none; }
+  .stats {
+    text-align: center;
+    color: #666;
+    font-size: 0.85rem;
+    margin-bottom: 20px;
+  }
+  .site-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+  .site-card {
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    border: 1px solid #2a2a4a;
+    text-align: center;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    display: block;
+    color: inherit;
+  }
+  .site-card:hover { border-color: #7c5cfc; }
+  .site-card img {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+  .site-card h2 { font-size: 1.2rem; color: #fff; margin-bottom: 4px; }
+  .site-card p { color: #888; font-size: 0.85rem; }
+  .recent-section h3 {
+    font-size: 1rem;
+    color: #888;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: 24px 0;
+    font-size: 0.85rem;
+  }
+  .pagination a, .pagination span {
+    padding: 6px 12px;
+    border-radius: 6px;
+    color: #7c5cfc;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .pagination a:hover { background: rgba(124, 92, 252, 0.1); }
+  .pagination .current {
+    background: #7c5cfc;
+    color: #fff;
+    font-weight: 600;
+  }
+  .pagination .disabled { color: #444; pointer-events: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Clickbust — Rewritten Headlines</h1>
+  <p>Clickbait-free headlines from your favourite sites</p>
+  <div class="nav-links">
+    <a href="https://clickbust.cybr.fi/notes/">Notes</a>
+    <a href="https://clickbust.cybr.fi/about.html">About</a>
+  </div>
+  <div style="margin-top: 16px;">
+    <a href="https://google.com/preferences/source?q=clickbust.cybr.fi" class="preferred-source" target="_blank" rel="noopener">
+      <span class="icon">+</span>
+      <span>
+        Add Clickbust as preferred source
+        <span class="hint">Follow clickbust.cybr.fi in Google Discover to get clickbait-free headlines</span>
+      </span>
+    </a>
+  </div>
+</header>
+
+<div class="stats">
+  30 articles shown · 500 total · 9 sites · Generated 2026-12-12 18:03 UTC
+</div>
+
+<div class="site-grid">
+
+  <a href="/bgr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.bgr.com&sz=64" alt="" width="48" height="48">
+    <h2>BGR</h2>
+    <p>35 articles</p>
+  </a>
+
+  <a href="/cbr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.cbr.com&sz=64" alt="" width="48" height="48">
+    <h2>CBR</h2>
+    <p>106 articles</p>
+  </a>
+
+  <a href="/collider.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=collider.com&sz=64" alt="" width="48" height="48">
+    <h2>Collider</h2>
+    <p>98 articles</p>
+  </a>
+
+  <a href="/giant-freakin-robot.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.giantfreakinrobot.com&sz=64" alt="" width="48" height="48">
+    <h2>Giant Freakin Robot</h2>
+    <p>7 articles</p>
+  </a>
+
+  <a href="/looper.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.looper.com&sz=64" alt="" width="48" height="48">
+    <h2>Looper</h2>
+    <p>10 articles</p>
+  </a>
+
+  <a href="/movieweb.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.movieweb.com&sz=64" alt="" width="48" height="48">
+    <h2>Movieweb</h2>
+    <p>44 articles</p>
+  </a>
+
+  <a href="/polygon.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.polygon.com&sz=64" alt="" width="48" height="48">
+    <h2>Polygon</h2>
+    <p>53 articles</p>
+  </a>
+
+  <a href="/screenrant.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=screenrant.com&sz=64" alt="" width="48" height="48">
+    <h2>ScreenRant</h2>
+    <p>126 articles</p>
+  </a>
+
+  <a href="/the-direct.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=thedirect.com&sz=64" alt="" width="48" height="48">
+    <h2>The Direct</h2>
+    <p>21 articles</p>
+  </a>
+
+</div>
+
+<div class="recent-section">
+<h3>Recent Articles</h3>
+
+<main>
+
+<a href="https://screenrant.com/oscars-2027-best-supporing-actor-predictions/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/10/oscars-2027-best-supporting-actor-predictions.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Oscars 2027 Best Supporting Actor Predictions: Nominees, Contenders, & Winner
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Best Supporting Actor is shaping up to be one of the biggest categories at the 2027 Oscars, with many actors vying for nominations and a smaller group angling for wins.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/video/give-me-some-sugah-why-tasha-smith-chose-taraji-p-henson/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/tph-ts.png?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Give Me Some Sugah: Why Tasha Smith Chose Taraji P. Henson
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Give Me Some Sugah brings longtime friends Taraji P. Henson and Tasha Smith together for a deeply personal collaboration. Taraji P.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/best-sports-anime-ever-made-ranked/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2024/05/hinata5.jpg?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            6 Best Sports Anime Ever Made, Ranked (#1 Is a 10/10 Masterpiece)
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">When it comes to inspiring viewers, no genre can match sports anime. However, the best sports anime don't just offer motivation, but also engross the audience as every match plays out in front of their eyes.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2337449/apple-watch-apps-to-make-you-more-productive/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/8-apple-watch-apps-that-can-make-you-more-productive/l-intro-1796429530.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            8 Apple Watch Apps That Can Make You More Productive
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">8 Apple Watch Apps That Can Make You More Productive Waniza/Shutterstock The Apple Watch is an excellent companion for iPhone users who want to stay on top of things.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/doctor-who-the-runaway-bride-christmas-special-20th-anniversary/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/the-runaway-bride-doctor-who-1.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            20 Years Ago, Doctor Who Introduced Donna Noble, One of Its Best Companions
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: 20 Years Ago, an Iconic Sci-Fi Show Changed Forever With the Introduction of Its Best Character</div>
+      
+      
+      <div class="summary">When Russell T. Davies revived the BBC’s universally beloved family sci-fi show in 2005, Doctor Who was already following a formula that had debuted in 1963: the Doctor, a time-hopping alien with more nerve than sense, always has a companion.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/fight-night-million-dollar-heist-recommendation/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2024/08/fight-night_-the-million-dollar-heist.jpg?q=49&fit=crop&w=875&h=540&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Watch ‘Fight Night: The Million Dollar Heist’ Before Samuel L. Jackson’s ‘Frisco King’
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Samuel L. Jackson's Star-Studded 96% RT Crime Thriller Is a Must-Watch Before 'Frisco King'</div>
+      
+      
+      <div class="summary">The countdown is on, and the excitement is electric. Frisco King arrives Dec. 18, 2026, bringing Samuel L. Jackson back to the screen with swagger, menace, and magnetic coolness.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/rings-of-power-season-3-finale-big-bang-theory-streaming-ratings/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/11/rings-of-power-celeborn-galadriel.jpg?q=49&fit=contain&w=2800&h=1400&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            ‘The Rings of Power’ Loses Streaming Crown to Sci-Fi Series ‘From’
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: ‘The Rings of Power’ Officially Loses Streaming Battle to ‘The Big Bang Theory’</div>
+      
+      
+      <div class="summary">The Lord of the Rings: The Rings of Power showed minor improvement in viewership on the latest edition of the Nielsen report, which tracks the week of November 23 to November 29. The third season of The Rings of Power concluded on November 24.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/transformers-optimus-prime-g1-reaction-figures/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/transformers-reaction-optimus-prime.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Transformers Brings Back Optimus Prime's Iconic G1 Design With 6 New $15 Releases
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">There's no shortage of Optimus Prime action figures, whether in official Transformers toy lines or elsewhere. ReAction has had its fair share of takes on the Autobot leader, and now, they're easier to get than ever.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/michael-caine-best-batman-line-greatest-quote-watch-the-world-burn/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2025/11/valnet-modern-4.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Michael Caine's Best The Dark Knight Line Is Still The Greatest Quote In Movie History
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">With the devastating loss of the legendary Michael Caine, fans of the prolific actor are rediscovering his greatest performances from across his long-running career.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/jason-todd-understands-batman-better-than-other-sidekicks/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/11/jason-todd-robin-red-hood-rebirth.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Jason Todd Understood Batman Better Than Any Other Robin
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: One Controversial Robin Understood Batman Better Than Any Other Sidekick</div>
+      
+      
+      <div class="summary">It's no secret that Batman has had multiple Robins over the years, and they have had different dynamics with The Caped Crusader, making their interactions all the more interesting.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2340566/tesla-charging-habits-increase-battery-life/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/the-tesla-charging-habits-that-could-increase-your-cars-battery-life/l-intro-1796820629.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The Tesla Charging Habits That Could Increase Your Car's Battery Life
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The Tesla Charging Habits That Could Increase Your Car's Battery Life Erman Gunes/Shutterstock If you ever spend your hard-earned cash on a Tesla, you'll want its all-important battery to remain in good health for as long as possible.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/western-movies-oscars-dominated/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2024/02/unforgiven-1992-poster.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            10 Western Movies That Dominated at the Oscars
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Despite the genre's longevity on the big screen, you may be surprised to learn that the Western hasn't always made a splash at the Academy Awards.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/the-man-with-the-bag-alan-ritchson-streamog-prime-video-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/11/the-man-with-the-bag.jpg?q=49&fit=contain&w=1920&h=1080&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Alan Ritchson’s ‘The Man with the Bag’ Becomes #1 Global Streaming Hit on Prime Video
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Goodbye 'Reacher,' Alan Ritchson's New 114-Minute Action Hit Is a #1 Global Streaming Smash</div>
+      
+      
+      <div class="summary">Alan Ritchson said goodbye to Reacher in September following the finale of Season 4 (don't worry, he'll return in Season 5), but he's back on Prime Video with another hit in which he plays a thief on a fantastical mission. Premiering on Dec.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/control-resonant-protagonist-switch-planned/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/09/control-resonant-key-art.png?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Control Resonant Director Reveals Remedy Planned Its Major Protagonist Switch From the Beginning
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">When planning a story, authors frequently fall into one of two buckets: planners or pantsers. Planners are those who methodically lay out an entire narrative before writing, while pantsers approach their story “by the seat of their pants,” changing e&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/loren-bouchard-new-animated-sci-fi-show/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2025/12/the-belcher-family-scream-while-inside-their-car-in-bob-s-burgers-christmas-in-the-car.jpg?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Hulu's New Sci-Fi Show From Bob's Burgers' Creator Is an Adult Animation Classic in the Making
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The Belcher family may soon face some competition for animation's most beloved comfort family. Bob's Burgers creator, Loren Bouchard, is bringing a new animated series to Hulu in the future, with a fresh genre spin in comparison to Bouchard's recent &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/wayward-netflix-psychological-thriller-yellowjackets-meets-white-lotus/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2025/09/wayward-netflix-05.jpg?q=49&fit=contain&w=1400&h=700&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Netflix’s ‘Wayward’ Is a Psychological Thriller About a Troubled Teen Boarding School
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: ‘Yellowjackets’ Meets ‘The White Lotus’ in Netflix’s 8-Episode Psychological Thriller</div>
+      
+      
+      <div class="summary">Our society is fascinated by cults. Stories of charismatic leaders who manipulate those they’re meant to guide and protect are popular across multiple genres, from true crime documentaries (Trust Me: The False Prophet) to straight dramas (Unchosen). &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/blade-runner-2099-tulsa-king-nielsen-streaming-rankings/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/05/taylor-sheridan-sons-of-anarchy.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            ‘From’ Dominates Nielsen Streaming Charts, Beating ‘Rings of Power’ and ‘Blade Runner 2099’
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Taylor Sheridan’s Crime Hit Officially Beats Ridley Scott’s Sci-Fi Franchise on Streaming</div>
+      
+      
+      <div class="summary">The Lord of the Rings: The Rings of Power ended its third season without ever hitting the coveted 1 billion minutes watched benchmark, and another Prime Video series based on iconic IP is faring even worse.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/masterpiece-anime-like-solo-leveling-better-worldbuilding/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2025/01/untitled-10.jpg?q=49&fit=contain&w=1600&h=800&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            DanMachi and Other Anime With Better Worldbuilding Than Solo Leveling
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Masterpiece Anime Like Solo Leveling With Better Worldbuilding</div>
+      
+      
+      <div class="summary">One of the reasons why Solo Leveling is so appealing is that the protagonist becomes more powerful as he faces tougher challenges. Unfortunately, Jinwoo's rapid development often comes at the expense of the world around him.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/black-doves-beats-lioness/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/11/black-doves-1.webp?q=49&fit=crop&w=875&h=540&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Netflix’s ‘Black Doves’ Renewed for Season 3, Fills Void Left by ‘Lioness’
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Netflix’s Smash Hit Spy Thriller Fills the Void of ‘Lioness’ Season 4</div>
+      
+      
+      <div class="summary">There are two kinds of spy thriller series: the ones that drag on and overstay their welcome, and the ones that make you desperate for another season to arrive. Lioness fits the latter category. Season 3 ended on a cliffhanger sharp enough to draw bl&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/best-pixar-animated-movies-of-all-time-ranked-list/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2023/11/woody-and-buzz-toy-story-4.jpg?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            8 Pixar Movies That Are 10/10 Masterpieces
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Few movie studios have a reputation quite as phenomenal as Pixar Animation. The offshoot of Disney has become synonymous with top-tier animated movies, producing 31 feature-length movies over the last 40 years.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/prime-video-gangland-keep-quiet-streaming-success-dec-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/gangland-2025.jpg?q=70&fit=crop&w=825&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Prime Video's Crime Thriller Gangland Is 1 of Its Most-Watched Movies
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Prime Video’s Yellowstone Meets Training Day Crime Thriller Is 1 of Its Most-Watched Movies</div>
+      
+      
+      <div class="summary">Prime Video's underrated crime thriller Gangland is proving to be a streaming success after a quiet theatrical release last year. The film has cracked the Top 10, and it's the perfect watch for Yellowstone and Training Day fans.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/pirates-of-the-caribbean-6-margot-robbie-johnny-depp-replacement/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/09/suicide-squad_cai1bd-1.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Margot Robbie Is The Jack Sparrow Replacement For Pirates Of The Caribbean 6
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Pirates Of The Caribbean 6's Perfect Jack Sparrow Replacement Has Been Waiting For 6 Years</div>
+      
+      
+      <div class="summary">For six years, Disney has had the perfect way for thePirates of the Caribbean franchise to move on from Johnny Depp’s Jack Sparrow.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/fire-country-season-5-episode-7-sharon-rewrite-worse/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/diane-farr-as-sharon-leone-in-fire-country-s03e18.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Fire Country Rewrites Sharon’s Character For The Worse
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Warning! SPOILERS ahead about Fire Country season 5, episode 7.The consequences of Sharon’s dilemma fully materialized in Fire Country season 5, episode 7, fundamentally destabilizing all relationships in the firefighting drama as a result.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2340142/cheap-phones-that-make-great-holiday-gifts/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/5-cheap-phones-that-make-great-holiday-gifts/l-intro-1796762742.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            5 Cheap Phones That Make Great Holiday Gifts
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">5 Cheap Phones That Make Great Holiday Gifts Djelics/Getty Images We may receive a commission on purchases made from links. The latest tech always makes a great gift during the holidays, as it now reaches into almost every aspect of life and is no lo&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/fantasy-books-defined-1980s/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2023/03/the-dark-tower.jpg?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            6 Elite Fantasy Books That Defined the 1980s
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">As a whole, the 1980s were remarkably transformative years for speculative fiction, moving the genre from niche print magazines into the undisputed center of global pop culture and mainstream, conversations, while birthing many of the most popular mo&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/marvel-new-thor-level-god-santa/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/santa-claus-looks-over-sigurd-jarlson-in-thor-804.jpg?q=49&fit=contain&w=2063&h=3132&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Marvel Introduces Santa Claus As The Yule-Man In Thor Comics
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Marvel Officially Introduces New Thor-Like God, All Details Here</div>
+      
+      
+      <div class="summary">Marvel expands its Norse mythology with the introduction of a new figure of real-world legend, adapted to the action-heavy lore of Thor's Ten-Realm mythos.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/the-dog-stars-streaming-hit-disney-plus-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/08/the-dog-stars-2026-poster.jpg?q=49&fit=contain&w=2000&h=1000&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Ridley Scott's 'The Dog Stars' Rises to #1 on Disney+
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Ridley Scott’s Post-Apocalyptic Sci-Fi Thriller Is a No. 1 Streaming Hit</div>
+      
+      
+      <div class="summary">The biggest sci-fi event of the year is upon us. On December 18, Dune: Part Three will round out an iconic trilogy based on Frank Herbert's once-thought "unfilmable" novels, with Paul Atreides (Timothée Chalamet) about to face the consequences of his&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/best-network-tv-sitcoms/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/08/seinfeld-michael-richards-jason-alexander-jerry-seinfeld-julia-louis-dreyfus-2.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            We Officially Ranked the 8 Best Network TV Sitcoms of All Time
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The situation comedy is a highly entertaining genre that has been making viewers laugh for decades. By watching likeable or unlikeable characters experience the odd, the mundane, the inexplicable, audiences get an endorphin-releasing catharsis.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/clint-eastwood-two-war-movie-masterpieces-2006/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2025/11/imagery-from-clint-eastwood-s-flags-of-our-fathers-2006.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Flags Of Our Fathers And Letters From Iwo Jima: Clint Eastwood's WWII Masterpieces 20 Years Later
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Clint Eastwood's Two WWII Movie Masterpieces, 20 Years Later</div>
+      
+      
+      <div class="summary">Clint Eastwood directed two different war movies about the same event, and both are absolute paragons for the genre. War movies have traditionally offered audiences a clear division between good and evil.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/taylor-sheridan-mayor-of-kingstown-final-season-january-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/01/jeremy-renner-in-mayor-of-kingstown.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Mayor Of Kingstown Final Season Returns January 17, 2027
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Taylor Sheridan's Crime Thriller Praised By Stephen King Officially Returns In 1 Month</div>
+      
+      
+      <div class="summary">Taylor Sheridan's Yellowstone universe is stronger than ever on network TV this fall, but the approaching new year will begin with the end of an era for his longest-running streaming series. While Marshals is setting records on CBS, another drama wil&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+</main>
+
+
+<div class="pagination">
+  
+    
+      <a href="https://clickbust.cybr.fi/page/2.html">&laquo; Newer</a>
+    
+  
+
+  
+    
+      <a href="https://clickbust.cybr.fi/">1</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/2.html">2</a>
+    
+  
+    
+      <span class="current">3</span>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/4.html">4</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/5.html">5</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/6.html">6</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/7.html">7</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/8.html">8</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/9.html">9</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/10.html">10</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/11.html">11</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/12.html">12</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/13.html">13</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/14.html">14</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/15.html">15</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/16.html">16</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/17.html">17</a>
+    
+  
+
+  
+    <a href="https://clickbust.cybr.fi/page/4.html">Older &raquo;</a>
+  
+</div>
+
+
+</div>
+
+<footer>
+  <p>Powered by <a href="https://github.com/paulkoan/clickbust">Clickbust</a> · All articles link to original sources</p>
+</footer>
+</body>
+</html>

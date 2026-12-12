@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clickbust — Rewritten Headlines</title>
+<meta name="description" content="Clickbait-free headlines from your favourite sites">
+<meta name="robots" content="index, follow">
+<meta name="google-site-verification" content="HrPazGiSD1g-kaGJxhzL6YpOUAYGMlK4_nvy_uz4QAo" />
+<link rel="icon" type="image/png" href="https://www.google.com/s2/favicons?domain=cybr.fi&sz=32">
+
+<!-- Google Discover / News meta -->
+<meta property="og:title" content="Clickbust — Rewritten Headlines">
+<meta property="og:description" content="Clickbait-free headlines from your favourite sites">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://clickbust.cybr.fi">
+<meta property="og:image" content="https://clickbust.cybr.fi/assets/og-default.svg">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="Clickbust — Rewritten Headlines" href="https://clickbust.cybr.fi/feed.xml">
+
+<!-- JSON-LD Site schema for Google Discover -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Clickbust \u2014 Rewritten Headlines",
+  "url": "https://clickbust.cybr.fi",
+  "description": "Clickbait-free headlines from your favourite sites",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Paul Murphy",
+    "url": "https://clickbust.cybr.fi",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://clickbust.cybr.fi/assets/og-default.svg"
+    }
+  },
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": "https://clickbust.cybr.fi?q={search_term_string}"
+    },
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #0f0f0f;
+    color: #e0e0e0;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  header {
+    text-align: center;
+    padding: 40px 0 30px;
+    border-bottom: 1px solid #1e1e2e;
+    margin-bottom: 30px;
+  }
+  header h1 { font-size: 1.8rem; color: #fff; margin-bottom: 8px; }
+  header p { color: #888; font-size: 0.9rem; }
+  .nav-links { margin-top: 12px; }
+  .nav-links a {
+    color: #7c5cfc;
+    text-decoration: none;
+    font-size: 0.85rem;
+    margin: 0 8px;
+  }
+  .nav-links a:hover { text-decoration: underline; }
+  .preferred-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    color: #7c5cfc;
+    border: 1px solid #3a3a5c;
+    padding: 10px 22px;
+    border-radius: 24px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .preferred-source:hover {
+    border-color: #7c5cfc;
+    background: rgba(124, 92, 252, 0.08);
+  }
+  .preferred-source .icon { font-size: 1rem; }
+  .preferred-source .hint {
+    display: block;
+    color: #666;
+    font-size: 0.7rem;
+    font-weight: 400;
+    margin-top: 1px;
+  }
+  .article-card {
+    display: block;
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+    border: 1px solid #2a2a4a;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    color: inherit;
+  }
+  .article-card:hover { border-color: #7c5cfc; }
+  .article-card .card-inner {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  .article-card .card-thumb {
+    flex-shrink: 0;
+    width: 160px;
+    height: 100px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #2a2a4a;
+  }
+  @media (max-width: 600px) {
+    .article-card .card-inner { flex-direction: column; }
+    .article-card .card-thumb { width: 100%; height: auto; aspect-ratio: 16/9; }
+  }
+  .article-card .card-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .article-card .card-body { flex: 1; min-width: 0; }
+  .article-card h2 { font-size: 1.15rem; margin-bottom: 8px; line-height: 1.4; }
+  .article-card h2 .clickable-title { color: #e0e0e0; }
+  .article-card p.meta {
+    color: #666;
+    font-size: 0.8rem;
+    margin-bottom: 8px;
+  }
+  .article-card p.meta .site-tag {
+    display: inline-block;
+    background: #2a2a4a;
+    padding: 2px 8px;
+    border-radius: 10px;
+    color: #aaa;
+    font-size: 0.75rem;
+  }
+  .article-card .summary {
+    color: #999;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .article-card .clickbait-badge {
+    display: inline-block;
+    background: #3a1a1a;
+    color: #ff6b6b;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-left: 6px;
+  }
+  .original-title {
+    color: #666;
+    font-size: 0.8rem;
+    text-decoration: line-through;
+    margin-top: 6px;
+  }
+  footer {
+    text-align: center;
+    padding: 30px 0;
+    color: #555;
+    font-size: 0.8rem;
+  }
+  footer a { color: #7c5cfc; text-decoration: none; }
+  .stats {
+    text-align: center;
+    color: #666;
+    font-size: 0.85rem;
+    margin-bottom: 20px;
+  }
+  .site-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+  .site-card {
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    border: 1px solid #2a2a4a;
+    text-align: center;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    display: block;
+    color: inherit;
+  }
+  .site-card:hover { border-color: #7c5cfc; }
+  .site-card img {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+  .site-card h2 { font-size: 1.2rem; color: #fff; margin-bottom: 4px; }
+  .site-card p { color: #888; font-size: 0.85rem; }
+  .recent-section h3 {
+    font-size: 1rem;
+    color: #888;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: 24px 0;
+    font-size: 0.85rem;
+  }
+  .pagination a, .pagination span {
+    padding: 6px 12px;
+    border-radius: 6px;
+    color: #7c5cfc;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .pagination a:hover { background: rgba(124, 92, 252, 0.1); }
+  .pagination .current {
+    background: #7c5cfc;
+    color: #fff;
+    font-weight: 600;
+  }
+  .pagination .disabled { color: #444; pointer-events: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Clickbust — Rewritten Headlines</h1>
+  <p>Clickbait-free headlines from your favourite sites</p>
+  <div class="nav-links">
+    <a href="https://clickbust.cybr.fi/notes/">Notes</a>
+    <a href="https://clickbust.cybr.fi/about.html">About</a>
+  </div>
+  <div style="margin-top: 16px;">
+    <a href="https://google.com/preferences/source?q=clickbust.cybr.fi" class="preferred-source" target="_blank" rel="noopener">
+      <span class="icon">+</span>
+      <span>
+        Add Clickbust as preferred source
+        <span class="hint">Follow clickbust.cybr.fi in Google Discover to get clickbait-free headlines</span>
+      </span>
+    </a>
+  </div>
+</header>
+
+<div class="stats">
+  30 articles shown · 500 total · 9 sites · Generated 2026-12-12 18:03 UTC
+</div>
+
+<div class="site-grid">
+
+  <a href="/bgr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.bgr.com&sz=64" alt="" width="48" height="48">
+    <h2>BGR</h2>
+    <p>35 articles</p>
+  </a>
+
+  <a href="/cbr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.cbr.com&sz=64" alt="" width="48" height="48">
+    <h2>CBR</h2>
+    <p>106 articles</p>
+  </a>
+
+  <a href="/collider.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=collider.com&sz=64" alt="" width="48" height="48">
+    <h2>Collider</h2>
+    <p>98 articles</p>
+  </a>
+
+  <a href="/giant-freakin-robot.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.giantfreakinrobot.com&sz=64" alt="" width="48" height="48">
+    <h2>Giant Freakin Robot</h2>
+    <p>7 articles</p>
+  </a>
+
+  <a href="/looper.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.looper.com&sz=64" alt="" width="48" height="48">
+    <h2>Looper</h2>
+    <p>10 articles</p>
+  </a>
+
+  <a href="/movieweb.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.movieweb.com&sz=64" alt="" width="48" height="48">
+    <h2>Movieweb</h2>
+    <p>44 articles</p>
+  </a>
+
+  <a href="/polygon.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.polygon.com&sz=64" alt="" width="48" height="48">
+    <h2>Polygon</h2>
+    <p>53 articles</p>
+  </a>
+
+  <a href="/screenrant.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=screenrant.com&sz=64" alt="" width="48" height="48">
+    <h2>ScreenRant</h2>
+    <p>126 articles</p>
+  </a>
+
+  <a href="/the-direct.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=thedirect.com&sz=64" alt="" width="48" height="48">
+    <h2>The Direct</h2>
+    <p>21 articles</p>
+  </a>
+
+</div>
+
+<div class="recent-section">
+<h3>Recent Articles</h3>
+
+<main>
+
+<a href="https://screenrant.com/apple-tv-shining-girls-8-part-sci-fi-time-travel-serial-killer-thriller-watch/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/elisabeth-moss-in-shining-girls-on-apple-tv.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Shining Girls: Apple TV+ Sci-Fi Thriller with Time-Travel Serial Killer
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Apple TV’s 8-Part Sci-Fi Thriller Delivers A Perfect Time-Travel Twist On The Serial Killer Genre</div>
+      
+      
+      <div class="summary">Apple TV’s 8-part sci-fi thriller masterfully blends time travel, psychological suspense, and a chilling serial killer mystery worth a weekend binge.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/game-of-thrones-legends-house-of-dragon-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/08/rhaenyra-sitting-on-the-iron-throne-in-house-of-the-dragon-season-3.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Game Of Thrones Legends: House Of The Dragon Officially Releases December 24
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Game of Thrones might have ended just about as acrimoniously as possible, but there are still plenty of fans out there who want to continue to interact with George RR Martin's universe.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/netflix-living-with-yourself-paul-rudd-8-part-sci-fi-masterpiece-weekend-binge/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/paul-rudd-looking-at-yourself-netflix.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Paul Rudd's Netflix Series Living With Yourself Is a Perfect Weekend Binge
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Paul Rudd’s 8-Part Netflix Sci-Fi Masterpiece Is The Perfect One-Night Weekend Binge</div>
+      
+      
+      <div class="summary">Paul Rudd delivers an exceptional dual performance in Netflix’s inventive 8-part sci-fi masterpiece, making it the perfect one-night weekend binge.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/alien-frontier-war-campaign-original-trilogy-return-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/08/alien-roleplaying-game-courtesy-free-league.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Alien RPG: Colonial Marines Operations Manual Evolved Edition Returns to Original Trilogy
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Alien Franchise Returns To The Original Trilogy Era In New 2026 Game</div>
+      
+      
+      <div class="summary">The Alien franchise has grown considerably beyond Ridley Scott's original vision for the series back in 1979, with decades of movies, video games, comics, novels, and even a live-action television series expanding on the director's groundbreaking sci&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/monarch-legacy-of-monsters-apple-tv-kaiju-sci-fi-show/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/03/anna-sawai-in-monarch-legacy-of-monsters-season-2.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Apple TV's Monarch: Legacy of Monsters Is a Standout Kaiju Sci-Fi Series
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Apple TV's 20-Episode Kaiju Show Is An S-Tier Sci-Fi Series</div>
+      
+      
+      <div class="summary">While Apple TV has no shortage of great sci-fi TV shows, the streaming service’s kaiju series is a true standout.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/apple-tv-servant-40-episode-psychological-thriller-masterpiece-watch/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/05/ab7755cf-3a99-4715-91bb-0e6fbfee5740.jpeg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Apple TV's Servant: All 40 Episodes of Masterful Psychological Thriller
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: All 40 Episodes Of Apple TV’s Psychological Thriller Masterpiece Are Perfect From Start To Finish</div>
+      
+      
+      <div class="summary">Apple TV’s 40-episode psychological thriller series masterfully blends supernatural mysteries, atmospheric horror, and profound explorations of grief. Spanning 40 episodes across 4 seasons, this series was executive produced by M.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/big-sky-tv-show-every-episode-worth-watching/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2024/04/jensen-ackles-as-beau-arlen-in-big-sky.jpg?q=70&fit=crop&w=825&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Jensen Ackles' Crime Thriller Big Sky: All 47 Episodes Worth Watching
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: All 47 Episodes Of Jensen Ackles's Crime Thriller Series Are Worth Watching</div>
+      
+      
+      <div class="summary">While Jensen Ackles has enjoyed a lot of impressive, high-profile small-screen roles since Supernatural wrapped up back in 2020, one ABC crime thriller from the actor is a necessary watch for fans of his and newcomers alike.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/xbox-game-pass-games-leaving-december-15-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/11/xbox-game-pass-games-leaving-november-15-2026.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            December 15 Is A Dark Day For Xbox Game Pass
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Xbox Game Pass is going to sustain a massive hit on December 15, in what is already confirmed to be a dark day for members. Microsoft’s subscription service is getting tons of new free games this month.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/years-and-years-hbo-makes-fallout-the-last-of-us-tame/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/11/jessica-hynes-in-years-and-years.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            HBO's Years and Years: A 6-Part Apocalyptic Miniseries That Predicted the 2020s
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: HBO’s 6-Part Apocalyptic Masterpiece Makes Fallout & The Last Of Us Look Tame</div>
+      
+      
+      <div class="summary">HBO has produced its fair share of dystopian masterpieces down the years, but one of them hits closer to home than any other.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/the-mentalist-simon-baker-performance-acting-masterclass/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/04/tcdment_ec089-1.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The Mentalist: All 151 Episodes Showcase Simon Baker's Acting Masterclass
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: All 151 Episodes Of This 10/10 Detective Series Deliver An Acting Masterclass</div>
+      
+      
+      <div class="summary">Not every cop show is a vector for career-best acting work, but one CBS procedural that ran for seven seasons managed to double up as a showcase for its star’s acting abilities. The cop show format has been through countless incarnations since the ge&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/steam-free-open-world-game-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/return-to-campus-2-gameplay.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Steam Makes Return to Campus 2: Billionaire Heir Goes to School Free to Keep
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Steam Officially Makes 9/10 Open-World Game 100% Free To Keep Forever</div>
+      
+      
+      <div class="summary">Steam users are probably quite used to stocking their libraries with an assortment of free titles. From massive AAA open-world games to humble indies built with passion, there is a vast array of unique titles that are both generous in their content a&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/netflix-the-innocent-8-part-harlan-coben-crime-thriller-best-series-watch/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/netflix-the-innocent.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Netflix's The Innocent: 8-Part Harlan Coben Crime Thriller Is One of Its Best
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Netflix’s 8-Part Crime Thriller Based On A Bestselling Harlan Coben Novel Is One Of Its Best</div>
+      
+      
+      <div class="summary">Netflix’s Harlan Coben adaptation delivers unpredictable twists, compelling mysteries, and masterfully interconnected storylines in eight thrilling episodes.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://thedirect.com/article/carrie-season-2-cast-actors-prime-series" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://images.thedirect.com/media/article_full/carrie-season-2.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">The Direct</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Casting 'Carrie Season 2' - 6 Actors Who'd Be Perfect For Prime Series' Return
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Carrie Season 2 is poised to expand with new characters, and these six young actors are perfect to portray the ensemble alongside Summer Howell's titular character.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/game-of-thrones-war-for-the-throne-december-25-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/09/dragonseeds_1920_1080-1024x576-v1.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Game of Thrones: Conquest Mobile Game's 'War for the Throne' Event Releases December 25
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Game Of Thrones: War For The Throne Officially Releases December 25</div>
+      
+      
+      <div class="summary">Considering how popular it was at its absolute zenith, there's no doubt that Game of Thrones has lost a little momentum as a franchise.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://thedirect.com/article/spider-man-5-tom-holland-destin-daniel-cretton-marvel-naruto" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://images.thedirect.com/media/article_full/spider-man-5-tom-holland-1.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">The Direct</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Tom Holland's Spider-Man 5 Just Got an Encouraging Update From Marvel's Destin Daniel Cretton's Upcoming Naruto Movie Production
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Spider-Man: Brand New Day director Destin Daniel Cretton's next movie update provides some clarity on Spider-Man 5's expected production and release timeline.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.giantfreakinrobot.com/cltr/jonathan-frakes-genie-francis-love-story.html" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.giantfreakinrobot.com/wp-content/uploads/2024/08/Next-Generation-11001001-Riker.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Giant Freakin Robot</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The First Date That Changed Everything For Star Trek’s Jonathan Frakes
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">By Kevin C. Neece | Published 5 minutes ago Jonathan Frakes is best known for his work in Star Trek, both as an actor and as a director, but the love story of his life with his wife Genie Francis puts all of Will Riker’s romantic dalliances to shame.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/brandon-sanderson-elantris-2028-sourcebook-announced/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/elantris-sourcebook-announcement-cover.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Elantris Sourcebook for Brandon Sanderson's Cosmere RPG Releasing in 2028
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Brandon Sanderson's Elantris Officially Returns In 2028</div>
+      
+      
+      <div class="summary">Brandon Sanderson's Elantris holds a special place in the hearts of longtime Cosmere fans, and despite how substantially Sanderson's bibliography has grown over the past two decades, his debut novel remains one of his most popular standalone releases&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/the-cable-guy-reboot-scrapped/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/07/the-cable-guy-nightmare-scene.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Hulu Cancels Reboot of Jim Carrey's The Cable Guy
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Hulu Pulls the Plug on Rebooting Jim Carrey's 30-Year-Old Cult Classic</div>
+      
+      
+      <div class="summary">Back in 1996, Jim Carrey starred in one of his most polarizing films that went on to become a cult classic. Hulu was looking to reimagine the unique movie's story for modern audiences, but for better or for worse, the streamer ultimately decided to s&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/best-holiday-music-videos-rock-and-roll/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/12/christmas-time-1_1024.jpg?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The 5 Greatest Rock and Roll Holiday Music Videos
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Well, here we are. It’s the holiday season once again. This year, it’s time for “Jingle Bell Rock” to take a back seat. There are so many amazing rock and roll Christmas songs to enjoy, and the very best ones are accompanied by a kick-ass music video&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/yellowstone-kevin-costner-best-john-dutton-quote/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/06/yellowstone-season-5-kevin-costner.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            4 Years Later, Kevin Costner’s Best ‘Yellowstone’ Line Still Hasn’t Been Beaten
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Yellowstone may have ended, but its legacy still reverberates throughout Taylor Sheridan's television universe. Over five seasons, Dutton Ranch owner and family patriarch John Dutton (Kevin Costner) fought tooth and nail to protect the land inherited&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2339196/anker-balcony-solar-kits-americans-cant-buy/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/the-reason-why-americans-cant-buy-ankers-balcony-solar-kits-for-now/l-intro-1796739866.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The Reason Why Americans Can't Buy Anker's Balcony Solar Kits (For Now)
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The Reason Why Americans Can't Buy Anker's Balcony Solar Kits (For Now) Anker's solar-powered Solix range launched in 2023, and since then only a fraction of what's available elsewhere in the world is available in the U.S. One big example is the limi&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/silo-season-4-apple-tv-memory-loss-plot-strength/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/09/fdfc3243-90c2-4f18-bdfa-7c38f8956178.jpeg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Apple TV’s Silo Turned Its Weakest Story Into Its Biggest Strength Before Season 4
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Apple TV's Silo is all set to end its run with season 4 in 2027. Thankfully, before season 4 premieres, the Apple TV sci-fi show has already turned its weakest story link into a massive strength. In its early moments, Silo season 3 received a mixed r&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/greatest-adventure-anime-all-time-ranked/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/07/dragon-ball-1986_tq87-1.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Greatest Adventure Anime of All Time, Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">It is very exciting to have anime where characters explore outside the places that they have lived all their lives. Adventure anime satisfies this craving by taking characters on journeys across the vast ocean, unknown continents and diverse civiliza&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/star-wars-strongest-armies-list/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/clone-trooper-closeup.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            5 Strongest Armies in Star Wars, Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Star Wars media tends to focus on the stories of specific heroes and villains. The original trilogy, for instance, depicted the Galactic Civil War through the eyes of Luke Skywalker, highlighting great deeds such as his destruction of the Death Star.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/abc-a-christmas-carol-1971-masterclass/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/04/abc-logo-1.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            ABC Gave a Masterclass in ‘A Christmas Carol’ in Just 25 Minutes
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">There are no shortage of stellar Christmas or holiday movies to dive into during this "wonderful" time of the year, and the same is undoubtedly true on the small screen as well.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/marvel-xforce-fugitive-era-interview-tim-seeley/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/fugitive-x-force-header.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Marvel's X-Force Writer Talks Officially Bringing the Team Into Its 'Fugitive' Era
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">When Tim Seeley relaunched X-Force early this year as Inglorious X-Force, the concept of the title was that Cable was trying to prevent a mutant from assassinating Kamala Khan when she is elected to become the first mutant President of the United Sta&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/the-wheel-of-time-season-4-rosamund-pike/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2025/06/rosamund-pike-wheel-of-time.jpg?q=70&fit=crop&w=825&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Rosamund Pike Suggests Crowdfunding for The Wheel of Time Season 4 After Cancelation
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: The Wheel of Time Star Hasn't Given Up on Season 4 With New Idea to Rescue the Canceled Series</div>
+      
+      
+      <div class="summary">Fans of Prime Video's The Wheel of Time were disappointed when the series was canceled after a three-season run last year. So many of them had expressed their unhappiness that it gave series star Rosamund Pike an idea about how to continue the show.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/a-knight-of-the-seven-kingdoms-season-2-hbo-major-changes/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/egg-dexter-sol-ansell-with-a-sunburnt-neck-in-a-knight-of-the-seven-kingdoms-season-2.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            A Knight of the Seven Kingdoms Season 2 Returns February 2027 on HBO
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: HBO's Masterpiece 6-Part Fantasy Series Officially Returns In 2 Months & Changes Everything</div>
+      
+      
+      <div class="summary">HBO will see one of its biggest fantasy TV shows to date return in just two months after an exciting update, and when it does, the recent hit series will feature some fundamental changes. Fantasy TV shows have grown over the past few years, with stre&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/netflix-the-fall-of-the-house-of-usher-stephen-king-recommended-masterpiece/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/04/the-shape-shifting-entity-verna-carla-gugino-sits-at-a-funeral-in-netflix-s-the-fall-of-the-house-of-usher.jpg?q=70&fit=crop&w=825&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Stephen King Called Netflix's The Fall of the House of Usher a 10/10 Masterpiece
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: The 8-Part Netflix Gothic Horror Series Stephen King Called a 10/10 Masterpiece</div>
+      
+      
+      <div class="summary">Mike Flanagan's adaptation of Edgar Allan Poe's The Fall of the House of Usher had a significant impact, earning praise from horror legend Stephen King. As it continues to grow in popularity, Netflix has confidently entered the genre, starting with t&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/must-read-comic-strip-collections-every-fan-needs-to-own/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2025/07/10-must-read-comic-strip-collections-every-fan-needs-to-own.jpg?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 12 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Must-Read Comic Strip Collections Every Fan Needs to Own
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Comic strips have been a consistent source of entertainment since the late nineteenth century. From adventures to comedies, readers are drawn to the format’s recurring characters, themes, and availability.</div>
+      
+    </div>
+  </div>
+</a>
+
+</main>
+
+
+<div class="pagination">
+  
+    
+      <a href="https://clickbust.cybr.fi/page/5.html">&laquo; Newer</a>
+    
+  
+
+  
+    
+      <a href="https://clickbust.cybr.fi/">1</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/2.html">2</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/3.html">3</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/4.html">4</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/5.html">5</a>
+    
+  
+    
+      <span class="current">6</span>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/7.html">7</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/8.html">8</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/9.html">9</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/10.html">10</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/11.html">11</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/12.html">12</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/13.html">13</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/14.html">14</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/15.html">15</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/16.html">16</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/17.html">17</a>
+    
+  
+
+  
+    <a href="https://clickbust.cybr.fi/page/7.html">Older &raquo;</a>
+  
+</div>
+
+
+</div>
+
+<footer>
+  <p>Powered by <a href="https://github.com/paulkoan/clickbust">Clickbust</a> · All articles link to original sources</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clickbust — Rewritten Headlines</title>
+<meta name="description" content="Clickbait-free headlines from your favourite sites">
+<meta name="robots" content="index, follow">
+<meta name="google-site-verification" content="HrPazGiSD1g-kaGJxhzL6YpOUAYGMlK4_nvy_uz4QAo" />
+<link rel="icon" type="image/png" href="https://www.google.com/s2/favicons?domain=cybr.fi&sz=32">
+
+<!-- Google Discover / News meta -->
+<meta property="og:title" content="Clickbust — Rewritten Headlines">
+<meta property="og:description" content="Clickbait-free headlines from your favourite sites">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://clickbust.cybr.fi">
+<meta property="og:image" content="https://clickbust.cybr.fi/assets/og-default.svg">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="Clickbust — Rewritten Headlines" href="https://clickbust.cybr.fi/feed.xml">
+
+<!-- JSON-LD Site schema for Google Discover -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Clickbust \u2014 Rewritten Headlines",
+  "url": "https://clickbust.cybr.fi",
+  "description": "Clickbait-free headlines from your favourite sites",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Paul Murphy",
+    "url": "https://clickbust.cybr.fi",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://clickbust.cybr.fi/assets/og-default.svg"
+    }
+  },
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": "https://clickbust.cybr.fi?q={search_term_string}"
+    },
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #0f0f0f;
+    color: #e0e0e0;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  header {
+    text-align: center;
+    padding: 40px 0 30px;
+    border-bottom: 1px solid #1e1e2e;
+    margin-bottom: 30px;
+  }
+  header h1 { font-size: 1.8rem; color: #fff; margin-bottom: 8px; }
+  header p { color: #888; font-size: 0.9rem; }
+  .nav-links { margin-top: 12px; }
+  .nav-links a {
+    color: #7c5cfc;
+    text-decoration: none;
+    font-size: 0.85rem;
+    margin: 0 8px;
+  }
+  .nav-links a:hover { text-decoration: underline; }
+  .preferred-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    color: #7c5cfc;
+    border: 1px solid #3a3a5c;
+    padding: 10px 22px;
+    border-radius: 24px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .preferred-source:hover {
+    border-color: #7c5cfc;
+    background: rgba(124, 92, 252, 0.08);
+  }
+  .preferred-source .icon { font-size: 1rem; }
+  .preferred-source .hint {
+    display: block;
+    color: #666;
+    font-size: 0.7rem;
+    font-weight: 400;
+    margin-top: 1px;
+  }
+  .article-card {
+    display: block;
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+    border: 1px solid #2a2a4a;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    color: inherit;
+  }
+  .article-card:hover { border-color: #7c5cfc; }
+  .article-card .card-inner {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  .article-card .card-thumb {
+    flex-shrink: 0;
+    width: 160px;
+    height: 100px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #2a2a4a;
+  }
+  @media (max-width: 600px) {
+    .article-card .card-inner { flex-direction: column; }
+    .article-card .card-thumb { width: 100%; height: auto; aspect-ratio: 16/9; }
+  }
+  .article-card .card-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .article-card .card-body { flex: 1; min-width: 0; }
+  .article-card h2 { font-size: 1.15rem; margin-bottom: 8px; line-height: 1.4; }
+  .article-card h2 .clickable-title { color: #e0e0e0; }
+  .article-card p.meta {
+    color: #666;
+    font-size: 0.8rem;
+    margin-bottom: 8px;
+  }
+  .article-card p.meta .site-tag {
+    display: inline-block;
+    background: #2a2a4a;
+    padding: 2px 8px;
+    border-radius: 10px;
+    color: #aaa;
+    font-size: 0.75rem;
+  }
+  .article-card .summary {
+    color: #999;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .article-card .clickbait-badge {
+    display: inline-block;
+    background: #3a1a1a;
+    color: #ff6b6b;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-left: 6px;
+  }
+  .original-title {
+    color: #666;
+    font-size: 0.8rem;
+    text-decoration: line-through;
+    margin-top: 6px;
+  }
+  footer {
+    text-align: center;
+    padding: 30px 0;
+    color: #555;
+    font-size: 0.8rem;
+  }
+  footer a { color: #7c5cfc; text-decoration: none; }
+  .stats {
+    text-align: center;
+    color: #666;
+    font-size: 0.85rem;
+    margin-bottom: 20px;
+  }
+  .site-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+  .site-card {
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    border: 1px solid #2a2a4a;
+    text-align: center;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    display: block;
+    color: inherit;
+  }
+  .site-card:hover { border-color: #7c5cfc; }
+  .site-card img {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+  .site-card h2 { font-size: 1.2rem; color: #fff; margin-bottom: 4px; }
+  .site-card p { color: #888; font-size: 0.85rem; }
+  .recent-section h3 {
+    font-size: 1rem;
+    color: #888;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: 24px 0;
+    font-size: 0.85rem;
+  }
+  .pagination a, .pagination span {
+    padding: 6px 12px;
+    border-radius: 6px;
+    color: #7c5cfc;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .pagination a:hover { background: rgba(124, 92, 252, 0.1); }
+  .pagination .current {
+    background: #7c5cfc;
+    color: #fff;
+    font-weight: 600;
+  }
+  .pagination .disabled { color: #444; pointer-events: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Clickbust — Rewritten Headlines</h1>
+  <p>Clickbait-free headlines from your favourite sites</p>
+  <div class="nav-links">
+    <a href="https://clickbust.cybr.fi/notes/">Notes</a>
+    <a href="https://clickbust.cybr.fi/about.html">About</a>
+  </div>
+  <div style="margin-top: 16px;">
+    <a href="https://google.com/preferences/source?q=clickbust.cybr.fi" class="preferred-source" target="_blank" rel="noopener">
+      <span class="icon">+</span>
+      <span>
+        Add Clickbust as preferred source
+        <span class="hint">Follow clickbust.cybr.fi in Google Discover to get clickbait-free headlines</span>
+      </span>
+    </a>
+  </div>
+</header>
+
+<div class="stats">
+  30 articles shown · 500 total · 9 sites · Generated 2026-12-12 18:03 UTC
+</div>
+
+<div class="site-grid">
+
+  <a href="/bgr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.bgr.com&sz=64" alt="" width="48" height="48">
+    <h2>BGR</h2>
+    <p>35 articles</p>
+  </a>
+
+  <a href="/cbr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.cbr.com&sz=64" alt="" width="48" height="48">
+    <h2>CBR</h2>
+    <p>106 articles</p>
+  </a>
+
+  <a href="/collider.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=collider.com&sz=64" alt="" width="48" height="48">
+    <h2>Collider</h2>
+    <p>98 articles</p>
+  </a>
+
+  <a href="/giant-freakin-robot.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.giantfreakinrobot.com&sz=64" alt="" width="48" height="48">
+    <h2>Giant Freakin Robot</h2>
+    <p>7 articles</p>
+  </a>
+
+  <a href="/looper.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.looper.com&sz=64" alt="" width="48" height="48">
+    <h2>Looper</h2>
+    <p>10 articles</p>
+  </a>
+
+  <a href="/movieweb.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.movieweb.com&sz=64" alt="" width="48" height="48">
+    <h2>Movieweb</h2>
+    <p>44 articles</p>
+  </a>
+
+  <a href="/polygon.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.polygon.com&sz=64" alt="" width="48" height="48">
+    <h2>Polygon</h2>
+    <p>53 articles</p>
+  </a>
+
+  <a href="/screenrant.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=screenrant.com&sz=64" alt="" width="48" height="48">
+    <h2>ScreenRant</h2>
+    <p>126 articles</p>
+  </a>
+
+  <a href="/the-direct.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=thedirect.com&sz=64" alt="" width="48" height="48">
+    <h2>The Direct</h2>
+    <p>21 articles</p>
+  </a>
+
+</div>
+
+<div class="recent-section">
+<h3>Recent Articles</h3>
+
+<main>
+
+<a href="https://collider.com/the-lost-boys-broadway-musical-ali-louis-bourzgui-interview/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/12/the-lost-boys-4.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Ali Louis Bourzgui Understands the Power of a Good Rock Musical
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Ali Louis Bourzgui came crashing into the Broadway scene with his starring role in the revival of The Who's Tommy, bringing the role that Roger Daltrey brought to life back to stage.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/scrubs-season-12-revival-force-abc/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/10/jd-and-elliot-scrubs-s2.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Scrubs Revival Season 2 Finale Hopes for Renewal in 2027
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Scrubs Corners ABC Into Renewing The Revival For 2027</div>
+      
+      
+      <div class="summary">The Scrubs season 2 finale gave ABC a compelling and wholly necessary reason to bring the revival back in 2027, even though it's not certain that the network will give it the green light.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/netflix-one-piece-season-3-rought-cut-eiichiro-oda-verdict/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/06/taz-skylar-mackenyu-emily-rudd-jacob-romero-i-aki-godoy-charithra-chandran-in-season-3-of-one-piece.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Netflix's One Piece Season 3 Live-Action Gets Official Verdict From OG Series Creator
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Netflix’s One Piece season 3 has received a seal of approval from Eiichiro Oda, creator of the original manga. At the end of August 2023, the streamer premiered its live-action adaptation of Oda’s long-running saga about Monkey D. Luffy’s quest to be&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/solo-leveling-live-action-casts-lee-jung-jae/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/article/5wtacXqyGwfKHLPUzx09c93ia1pQw7.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Solo Leveling Live-Action Adaptation Casts Squid Game Star Lee Jung-Jae
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Netflix's New Action Fantasy Epic Reportedly Features Major 'Squid Game' Star</div>
+      
+      
+      <div class="summary">A live-action version of a franchise as popular as Solo Leveling was always going to be a gamble, especially given the many anime adaptations that haven't quite worked.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/that-time-i-got-reincarnated-as-a-slime-best-similar-anime/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/rimuru-tempest-from-that-time-i-got-reincarnated-as-a-slime-with-a-background-of-overlord-and-log-horizon.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            25 Greatest Isekai Anime Like That Time I Got Reincarnated As A Slime
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Since its debut in 2018, That Time I Got Reincarnated as a Slime has established itself as one of the most iconic isekai series, and for good reason.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/best-netflix-movies-watch-weekend-december-12/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/11/la-bola-negra.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            3 Netflix Movies to Watch This Weekend: Bad Day and More
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: 3 Best Movies To Watch On Netflix This Weekend (December 12-13)</div>
+      
+      
+      <div class="summary">Netflix subscribers can find some excellent new releases on the streaming service and a heartfelt drama with two major stars that are in the spotlight right now.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/orb-on-the-movements-of-earth-netflix-best-historical-drama/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2024/10/orb-on-the-movements-of-the-earth-2024-poster.jpg?q=49&fit=contain&w=480&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Orb: On the Movements of the Earth: Netflix's 25-Episode Historical Thriller
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Netflix’s Best Historical Thriller Is A 25-Episode Masterpiece Nobody Talks About</div>
+      
+      
+      <div class="summary">Netflix has no shortage of great thrillers to binge-watch, but one of its best barely gets brought up in conversation.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/romeo-and-juliet-2027-concert-tour-baz-luhrmann-radiohead/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/12/romeo-and-juliet-exclusive.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            ‘Romeo + Juliet’ Officially Returns in 2027 With an Immersive Experience
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">There's a moment in Baz Luhrmann's Romeo + Juliet when Leonardo DiCaprio and Claire Danes lay eyes on one another for the first time through a fish tank, and for all the wonderful things Luhrmann has done with music throughout his career, it's diffic&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/best-cozy-horror-books-ranked-list/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/08/something-wicked-this-way-comes-folio-society-circus-illustration.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            10 Greatest Cozy Horror Books of All Time, Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The cozy wave has hit the literary world, with books across genres getting in on the fun. This is true even in some of fiction's darkest corners, including horror.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/rick-riordan-presents-books-beyond-percy-jackson/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/aru-shah-and-the-city-of-gold-cover.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            All The Rick Riordan Presents Books, Beyond Percy Jackson
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Rick Riordan is best known for his Percy Jackson series, which follows the titular protagonist through adventures into the Greek pantheon. What you might not know is that he's also behind the Rick Riordan Presents program, through the Disney-Hyperion&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/petit-planet-codes-list-redeem-how-to/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/10/petit-planet-release-date-trailer-thumb.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            All active Petit Planet codes list
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Petit Planet codes make your interstellar life that bit more comfortable with the free stuff they provide. You'll get things like Sea Whistles (one of the game's currency types) and Lucasprouts, another currency you can turn into Sea Whistles, among &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/avengers-doomsday-comic-characters-debut-mcu-possibilities/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/11/doctor-doom-looking-at-his-glowing-hand-in-avengers-doomsday.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            5 Marvel Comics Characters Who Could Make Surprise Debuts In Avengers: Doomsday
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Avengers: Doomsday has a packed cast of characters, not to mention a long list of rumored cameos, but that's not to say it won't feature any new, unannounced heroes or villains.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2340221/video-doorbell-could-break-the-law-audio/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/your-video-doorbells-microphone-could-be-breaking-the-law-in-some-states/l-intro-1796765115.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Your Video Doorbell's Microphone Could Be Breaking The Law In Some States
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Your Video Doorbell's Microphone Could Be Breaking The Law In Some States Erhan Inga/Shutterstock There are some troubling disadvantages to using video doorbells, and one of them is that they might get you into legal trouble.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/nintendo-holiday-gift-guide-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/nintnedo-holiday-gift-guide-2026.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The Best Holiday Gifts for Nintendo Fans
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Gamers are some of the easiest people to shop for during the holiday season, and not just because there are always new games hitting the market.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/jk-rowling-missing-hbo-harry-potter-premiere/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/arabella-stanton-as-hermione-domnic-mclaughlin-as-harry-and-alastair-stout-as-ron-in-the-garden-in-harry-potter-and-the-philosopher-s-stone.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            J.K. Rowling Confirms Missing HBO's Harry Potter Premiere: 'Have a Great Time'
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">For the entirety of December, HBO Max embarked on a full-month “25 Days of Hogwarts” global campaign for the new Harry Potter adaptation. It will all culminate with the show's release on Dec. 25.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.giantfreakinrobot.com/ent/amy-adams-woman-in-the-window-thriller.html" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.giantfreakinrobot.com/wp-content/uploads/2023/09/amy-adams-woman-in-the-window-900x506.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Giant Freakin Robot</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The Woman in the Window: Amy Adams Stars in Netflix's Psychological Thriller
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: The Amy Adams Crime Thriller On Netflix That Will Turn You Into A Detective</div>
+      
+      
+      <div class="summary">By Charlene Badasie | Published 2 minutes ago The 2021 psychological thriller The Woman in the Window is currently streaming on Netflix. The film is directed by Joe Wright and is based on the 2018 novel of the same name by A.J. Finn (a pseudonym for &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/palworld-free-weekend-steam-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/07/combat-in-palworld-1.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Palworld, the 'Pokémon with Guns' Game, Is Free to Play This Weekend
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Brilliant 'Pokémon With Guns' Game Is Completely Free to Play for a Limited Time</div>
+      
+      
+      <div class="summary">Imagine catching a cuddly monster, putting it to work on your assembly line, and then handing it a rocket launcher when raiders show up. That's the pitch for Palworld, Pocketpair's chaotic mix of creature collecting, base building, and survival, and &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/narnia-the-magicians-nephew-bts-featurette/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/sharedimages/2026/10/narnia_-the-magician-s-nephew-poster.jpg?q=49&fit=contain&w=480&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Netflix Reveals Behind-the-Scenes Look at Narnia: The Magician's Nephew Starring Daniel Craig
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Netflix Unveils New Look at Daniel Craig's Reboot of a 76-Year-Old Fantasy Classic</div>
+      
+      
+      <div class="summary">Netflix has officially unveiled a behind-the-scenes look at its reimagined world of Narnia. On Friday, the streamer release a new featuree about Narnia: The Magician's Nephew, its upcoming reboot of The Chronicles of Narnia movie franchise, based on &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/the-matrix-movies-streaming-free-pluto-tv-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/chorus/uploads/chorus_asset/file/23141162/matrix2910.jpeg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The Matrix 4-Film Saga Is Free to Watch on Pluto TV
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: 27 Years Later, Science-Fiction's Groundbreaking 4-Part Saga Is Free to Watch on Streaming</div>
+      
+      
+      <div class="summary">Some science fiction franchises are so ambitious they become their own cinematic languages. Star Wars built an entire galaxy with a mythology that’s still growing almost 50 years later, while Blade Runner helped define the vision of a far-future Los &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://thedirect.com/article/benedict-cumberbatch-breaks-silence-mcu-return-spider-man-brand-new-day" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://images.thedirect.com/media/article_full/dsreturn.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">The Direct</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Benedict Cumberbatch Breaks Silence On Doctor Strange’s MCU Return Following Spider-Man: Brand New Day Surprise Cameo
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Benedict Cumberbatch finally broke his silence on Avengers: Doomsday for the first time since his mind-bending cameo in Spider-Man: [Brand New] Brand New Day.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/best-books-based-on-2000s-tv-shows/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2025/08/sabrina-the-teenage-witch-sabrina-holding-salem.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            10 Best Book Series Based On Iconic 2000s TV Shows
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">So many of the most iconic TV shows from the 2000s have seen reboots, sequels, and reunions in recent years as nostalgia continues to drive entertainment.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/oscars-2027-best-actress-predictions/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/10/oscars-2027-best-actress-predictions.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Oscars 2027 Best Actress Predictions: Nominees, Contenders, & Winner
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The Oscars 2027 Best Actress race is fairly wide open, with acclaimed stars, breakthrough performers, and new names jockeying for nominations and a win.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/outlander-book-10-theories-diana-gabaldon-a-blessing-for-a-warrior-going-out/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/01/sam-heughan-looking-ahead-in-a-promo-shot-for-outlander.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            8 Biggest Theories For Outlander Book 10
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Since 1991, Diana Gabaldon's Outlander series has been an anchor of the historical fantasy genre and has had readers swooning over the star-crossed lovers, Jamie and Claire, from the beginning.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/new-movies-streaming-this-weekend-netflix-december-11-13/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/11/how-to-rob-a-bank-1.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            10 New Movies to Watch This Weekend on Netflix, Prime Video, and HBO Max (December 11 - 13)
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Happy weekend! As we enter the holidays, some of the year’s biggest movies will be premiering in theaters, including Avengers: Doomsday and Dune: Part Three. Be sure to check out our coverage.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/new-tv-shows-streaming-this-weekend-netflix-december-11-13/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/rauls_n_s1_e2_00_34_10_07-r.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            8 New TV Shows to Watch This Weekend on Netflix, Hulu, and Apple TV (December 11 - 13)
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Happy weekend! There’s plenty for TV fans to watch​​​​​​​, from romances like Netflix’s Pride and Prejudice to wild Florida stories that can scratch your GTA VI itch, like It’s Florida, Man and Bad Monkey. If you’re looking for new releases, you’ve c&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/rockford-files-castle-comparison/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/sharedimages/2026/11/the-rockford-files-poster.jpg?q=49&fit=contain&w=480&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            David Boreanaz to Star in NBC's The Rockford Files Reboot
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: David Boreanaz's New Crime Series Will Make 'Bones' Feel Small</div>
+      
+      
+      <div class="summary">David Boreanaz has been a television staple since the late 1990s, rising to fame as Angel on the hit fantasy series Buffy the Vampire Slayer and its spin-off, Angel.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/the-princess-murders-disney-style-slasher-mystery-comic/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/the-princess-murders-variant-cover.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The Princess Murders: New Comic Blends Disney-Style Fairy Tales with Slasher Horror
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Disney Magic Gets a Killer Twist in New Slasher Mystery Comic</div>
+      
+      
+      <div class="summary">Those who love horror and those who enjoy classic Disney movies are typically separated into two different categories. However, some might be surprised how much overlap there really is between those types of fans.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/flawless-netflix-action-shows-list/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/henry-cavill-wields-his-sword-as-geralt-of-rivia-in-the-witcher.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            8 Netflix Action Shows That Are Practically Flawless
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">2026 is coming to an end and many are reviewing what this year had to offer in the world of film and TV. While the streaming wars are in full swing, Netflix has continued to stand out as a notable home for action series.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/best-thriller-movies-perfect-endings-ranked-list/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/07/gene-hackman-as-harry-n-caul-in-the-conversation-1974.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            8 Thriller Movies With 10/10 Perfect Endings, Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Since the days of film noir, the thriller genre has given audiences some of the greatest endings in Hollywood history. A genre that can cover anything from gritty detectives and crime bosses to terrorists and elite thieves, it never fails to entertai&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/avengers-doomsday-channing-tatum-gambit-emotional-side-deadpool-wolverine/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/04/deadpool-wolverine-channing-tatum-as-gambit.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Forget ‘Deadpool & Wolverine,’ Channing Tatum Says the Real Gambit Arrives in ‘Doomsday’
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Channing Tatum spent years trying to get Marvel's Gambit into an X-Men movie. When he finally got a word in, Deadpool wanted to know if the Minions had been his dialect coaches.</div>
+      
+    </div>
+  </div>
+</a>
+
+</main>
+
+
+<div class="pagination">
+  
+    
+      <a href="https://clickbust.cybr.fi/page/10.html">&laquo; Newer</a>
+    
+  
+
+  
+    
+      <a href="https://clickbust.cybr.fi/">1</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/2.html">2</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/3.html">3</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/4.html">4</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/5.html">5</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/6.html">6</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/7.html">7</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/8.html">8</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/9.html">9</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/10.html">10</a>
+    
+  
+    
+      <span class="current">11</span>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/12.html">12</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/13.html">13</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/14.html">14</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/15.html">15</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/16.html">16</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/17.html">17</a>
+    
+  
+
+  
+    <a href="https://clickbust.cybr.fi/page/12.html">Older &raquo;</a>
+  
+</div>
+
+
+</div>
+
+<footer>
+  <p>Powered by <a href="https://github.com/paulkoan/clickbust">Clickbust</a> · All articles link to original sources</p>
+</footer>
+</body>
+</html>

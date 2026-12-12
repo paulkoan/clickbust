@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clickbust — Rewritten Headlines</title>
+<meta name="description" content="Clickbait-free headlines from your favourite sites">
+<meta name="robots" content="index, follow">
+<meta name="google-site-verification" content="HrPazGiSD1g-kaGJxhzL6YpOUAYGMlK4_nvy_uz4QAo" />
+<link rel="icon" type="image/png" href="https://www.google.com/s2/favicons?domain=cybr.fi&sz=32">
+
+<!-- Google Discover / News meta -->
+<meta property="og:title" content="Clickbust — Rewritten Headlines">
+<meta property="og:description" content="Clickbait-free headlines from your favourite sites">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://clickbust.cybr.fi">
+<meta property="og:image" content="https://clickbust.cybr.fi/assets/og-default.svg">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="Clickbust — Rewritten Headlines" href="https://clickbust.cybr.fi/feed.xml">
+
+<!-- JSON-LD Site schema for Google Discover -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Clickbust \u2014 Rewritten Headlines",
+  "url": "https://clickbust.cybr.fi",
+  "description": "Clickbait-free headlines from your favourite sites",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Paul Murphy",
+    "url": "https://clickbust.cybr.fi",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://clickbust.cybr.fi/assets/og-default.svg"
+    }
+  },
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": "https://clickbust.cybr.fi?q={search_term_string}"
+    },
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #0f0f0f;
+    color: #e0e0e0;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  header {
+    text-align: center;
+    padding: 40px 0 30px;
+    border-bottom: 1px solid #1e1e2e;
+    margin-bottom: 30px;
+  }
+  header h1 { font-size: 1.8rem; color: #fff; margin-bottom: 8px; }
+  header p { color: #888; font-size: 0.9rem; }
+  .nav-links { margin-top: 12px; }
+  .nav-links a {
+    color: #7c5cfc;
+    text-decoration: none;
+    font-size: 0.85rem;
+    margin: 0 8px;
+  }
+  .nav-links a:hover { text-decoration: underline; }
+  .preferred-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    color: #7c5cfc;
+    border: 1px solid #3a3a5c;
+    padding: 10px 22px;
+    border-radius: 24px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .preferred-source:hover {
+    border-color: #7c5cfc;
+    background: rgba(124, 92, 252, 0.08);
+  }
+  .preferred-source .icon { font-size: 1rem; }
+  .preferred-source .hint {
+    display: block;
+    color: #666;
+    font-size: 0.7rem;
+    font-weight: 400;
+    margin-top: 1px;
+  }
+  .article-card {
+    display: block;
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+    border: 1px solid #2a2a4a;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    color: inherit;
+  }
+  .article-card:hover { border-color: #7c5cfc; }
+  .article-card .card-inner {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  .article-card .card-thumb {
+    flex-shrink: 0;
+    width: 160px;
+    height: 100px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #2a2a4a;
+  }
+  @media (max-width: 600px) {
+    .article-card .card-inner { flex-direction: column; }
+    .article-card .card-thumb { width: 100%; height: auto; aspect-ratio: 16/9; }
+  }
+  .article-card .card-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .article-card .card-body { flex: 1; min-width: 0; }
+  .article-card h2 { font-size: 1.15rem; margin-bottom: 8px; line-height: 1.4; }
+  .article-card h2 .clickable-title { color: #e0e0e0; }
+  .article-card p.meta {
+    color: #666;
+    font-size: 0.8rem;
+    margin-bottom: 8px;
+  }
+  .article-card p.meta .site-tag {
+    display: inline-block;
+    background: #2a2a4a;
+    padding: 2px 8px;
+    border-radius: 10px;
+    color: #aaa;
+    font-size: 0.75rem;
+  }
+  .article-card .summary {
+    color: #999;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .article-card .clickbait-badge {
+    display: inline-block;
+    background: #3a1a1a;
+    color: #ff6b6b;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-left: 6px;
+  }
+  .original-title {
+    color: #666;
+    font-size: 0.8rem;
+    text-decoration: line-through;
+    margin-top: 6px;
+  }
+  footer {
+    text-align: center;
+    padding: 30px 0;
+    color: #555;
+    font-size: 0.8rem;
+  }
+  footer a { color: #7c5cfc; text-decoration: none; }
+  .stats {
+    text-align: center;
+    color: #666;
+    font-size: 0.85rem;
+    margin-bottom: 20px;
+  }
+  .site-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+  .site-card {
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    border: 1px solid #2a2a4a;
+    text-align: center;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    display: block;
+    color: inherit;
+  }
+  .site-card:hover { border-color: #7c5cfc; }
+  .site-card img {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+  .site-card h2 { font-size: 1.2rem; color: #fff; margin-bottom: 4px; }
+  .site-card p { color: #888; font-size: 0.85rem; }
+  .recent-section h3 {
+    font-size: 1rem;
+    color: #888;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: 24px 0;
+    font-size: 0.85rem;
+  }
+  .pagination a, .pagination span {
+    padding: 6px 12px;
+    border-radius: 6px;
+    color: #7c5cfc;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .pagination a:hover { background: rgba(124, 92, 252, 0.1); }
+  .pagination .current {
+    background: #7c5cfc;
+    color: #fff;
+    font-weight: 600;
+  }
+  .pagination .disabled { color: #444; pointer-events: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Clickbust — Rewritten Headlines</h1>
+  <p>Clickbait-free headlines from your favourite sites</p>
+  <div class="nav-links">
+    <a href="https://clickbust.cybr.fi/notes/">Notes</a>
+    <a href="https://clickbust.cybr.fi/about.html">About</a>
+  </div>
+  <div style="margin-top: 16px;">
+    <a href="https://google.com/preferences/source?q=clickbust.cybr.fi" class="preferred-source" target="_blank" rel="noopener">
+      <span class="icon">+</span>
+      <span>
+        Add Clickbust as preferred source
+        <span class="hint">Follow clickbust.cybr.fi in Google Discover to get clickbait-free headlines</span>
+      </span>
+    </a>
+  </div>
+</header>
+
+<div class="stats">
+  30 articles shown · 500 total · 9 sites · Generated 2026-12-12 18:03 UTC
+</div>
+
+<div class="site-grid">
+
+  <a href="/bgr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.bgr.com&sz=64" alt="" width="48" height="48">
+    <h2>BGR</h2>
+    <p>35 articles</p>
+  </a>
+
+  <a href="/cbr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.cbr.com&sz=64" alt="" width="48" height="48">
+    <h2>CBR</h2>
+    <p>106 articles</p>
+  </a>
+
+  <a href="/collider.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=collider.com&sz=64" alt="" width="48" height="48">
+    <h2>Collider</h2>
+    <p>98 articles</p>
+  </a>
+
+  <a href="/giant-freakin-robot.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.giantfreakinrobot.com&sz=64" alt="" width="48" height="48">
+    <h2>Giant Freakin Robot</h2>
+    <p>7 articles</p>
+  </a>
+
+  <a href="/looper.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.looper.com&sz=64" alt="" width="48" height="48">
+    <h2>Looper</h2>
+    <p>10 articles</p>
+  </a>
+
+  <a href="/movieweb.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.movieweb.com&sz=64" alt="" width="48" height="48">
+    <h2>Movieweb</h2>
+    <p>44 articles</p>
+  </a>
+
+  <a href="/polygon.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.polygon.com&sz=64" alt="" width="48" height="48">
+    <h2>Polygon</h2>
+    <p>53 articles</p>
+  </a>
+
+  <a href="/screenrant.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=screenrant.com&sz=64" alt="" width="48" height="48">
+    <h2>ScreenRant</h2>
+    <p>126 articles</p>
+  </a>
+
+  <a href="/the-direct.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=thedirect.com&sz=64" alt="" width="48" height="48">
+    <h2>The Direct</h2>
+    <p>21 articles</p>
+  </a>
+
+</div>
+
+<div class="recent-section">
+<h3>Recent Articles</h3>
+
+<main>
+
+<a href="https://www.polygon.com/critical-role-video-game-update-adhoc-studio-dispatch/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/06/vxma_s4_fg_00031723_still039.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Critical Role’s Long-Awaited Video Game Is More Than a Dream: ‘We’re Deep in the Laboratory'
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The last we heard about Critical Role's first video game was in 2025, when the project was first announced. About a year and a half later, we finally have an exciting update on the project.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/oscars-2027-best-actor-predictions/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/10/oscars-2027-best-actor-predictions.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Oscars 2027 Best Actor Predictions: Nominees, Contenders, & Winner
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Best Actor is tapped as one of the most star-studded and competitive categories for the Oscars 2027. Last year, Michael B. Jordan won the category after a very tight race where his Actor Awards win vaulted him above presumed frontrunner Timothée Chal&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/lord-of-the-rings-legolas-prequel-confirmed/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/07/msdloof_ec021.jpg?q=49&fit=contain&w=1920&h=1080&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The Lord of the Rings: Legolas Video Game Confirmed As Prequel To Fellowship
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Lord Of The Rings: Legolas Is Officially A Prequel To Fellowship</div>
+      
+      
+      <div class="summary">The announcement of The Lord of the Rings: Legolas during The Game Awards 2026 was quite literally a blink-and-you'll-miss-it moment, with an incredibly brief cinematic teaser that raised more questions than it answered.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2339598/convert-old-3d-printer-to-laser-engraver/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/got-a-new-3d-printer-its-time-to-convert-your-old-one-into-a-laser-engraver/l-intro-1796751401.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Got A New 3D Printer? It's Time To Convert Your Old One Into A Laser Engraver
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Got A New 3D Printer? It's Time To Convert Your Old One Into A Laser Engraver Although 3D printers are typically less expensive than they used to be, they don't last forever.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/petit-planet-hexia-taffeh-galaxy-which-to-pick/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/jlee_261201_1001_petitp_outfit3.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Should you start in the Hexia or Taffeh Galaxy in Petit Planet?
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">One of the earliest things you'll do in Petit Planet is pick what galaxy you want your planet to be in: Hexia or Taffeh? These galaxies are quite different, and your choice will influence the early game for you.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/from-season-5-release-window-filming-milestone-wrapped/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/09/harold-perrineau-in-from.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            From Season 5 Release Window Narrows As Stephen King-Like Horror Series Hits Major Filming Milestone
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">This article covers a developing story. Continue to check back with us as we will be adding more information as it becomes available.From season 5's release window narrows as the Stephen King-like horror series hits a major filming milestone.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/dungeon-crawler-carl-casting-update-seth-macfarlane-peacock/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/sharedimages/2026/05/dungeon-crawler-carl-book-cover-image.jpg?q=70&fit=contain&w=480&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Seth MacFarlane Explains Dungeon Crawler Carl Casting Delays
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Seth MacFarlane Officially Reveals Why ‘Dungeon Crawler Carl’ Casting Is Taking So Long</div>
+      
+      
+      <div class="summary">Chris McPherson is a Senior News Writer at Collider, where he has covered the entertainment industry since 2022.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/from-season-5-filming-wrap/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/06/from-season-4-episode-7-scott-mccord.jpg?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Final Season of Unknown Sci-Fi Horror Series Wraps Filming
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: The Final Season of TV’s Greatest Sci-Fi Horror Series Officially Wraps Filming</div>
+      
+      
+      <div class="summary">Chris McPherson is a Senior News Writer at Collider, where he has covered the entertainment industry since 2022.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/invincible-prime-video-future-season-ending-plans-robert-kirkman/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/09/mark-and-eve-in-invincible.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Invincible’s Future Season Ending Plans Officially Addressed By Robert Kirkman
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Robert Kirkman has teased the plotline for Invincible season 5. Prime Video first adapted the comic series into an animated show in 2021. The show follows Mark Grayson (Steven Yeun), aka Invincible, as he navigates being the son of world-famous super&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/every-universe-confirmed-to-appear-in-avengers-doomsday/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/05/pedro-pascal-as-reed-richards-with-fire-behind-him-in-the-fantastic-four-first-steps.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Every Universe Confirmed To Appear In Avengers: Doomsday
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Avengers: Doomsday will soon plummet the MCU into the center of the multiverse with a story that spans multiple parallel realities and features heroes from a number of different Earths.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/agatha-christie-tommy-and-tuppence-channel-5-release-date-trailer/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/09/antonia-thomas-and-josh-dylan-in-tommy-and-tuppence-on-britbox.jpg?q=49&fit=contain&w=2560&h=1440&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Agatha Christie's Tommy and Tuppence Returns On Channel 5 December 27
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Hit Agatha Christie Series Officially Returns With New Episodes In 2 Weeks</div>
+      
+      
+      <div class="summary">A hit Agatha Christie series is coming to a new platform just two weeks. The next big Christie adaptation will be the BBC's Hercule, planned as an ongoing series and starring Edward Bluemel, best known for My Lady Jane, in the iconic role embodied by&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2336522/discontinued-gadgets-that-are-worth-buying-used/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/5-discontinued-gadgets-that-are-worth-buying-used/l-intro-1796410971.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            5 Discontinued Gadgets That Are Worth Buying Used
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">5 Discontinued Gadgets That Are Worth Buying Used José Adorno/BGR Some gadgets stand the test of time, and then some are discontinued before they should have been. They're not worthless, and in fact still have a lot of life and usefulness to give.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/georgie-and-mandys-first-marriage-season-3-reset-jana-boggs-return/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/montana-jordan-as-georgie-ava-allan-as-jana-and-emily-osment-as-mandy-in-georgie-mandy-s-first-marriage-season-3-episode-9.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Jana's Return Resets Georgie & Mandy's First Marriage Living Situation
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Forgotten Young Sheldon Character’s Return Resets Georgie & Mandy’s First Marriage</div>
+      
+      
+      <div class="summary">Warning! SPOILERS ahead about Georgie & Mandy’s First Marriage season 3, episode 9.The return of a Young Sheldon character unseen for five years grants Georgie & Mandy’s First Marriage season 3 the unexpected chance to reset one storyline in the Big &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/storm-of-swallows-fourth-wing-recommendation-historical-fantasy/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/a-storm-of-swallows-by-s-f-williamson-book-cover.png?q=70&fit=crop&w=750&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            A Storm of Swallows: Final Novel in Dragon Trilogy Arrives January 2027
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Fourth Wing Meets Peaky Blinders In Stunning New Fantasy This January</div>
+      
+      
+      <div class="summary">Fantasy readers looking for their next dragon-filled obsession may want to put January 12, 2027, on the calendar. S. F. Williamson’s A Storm of Swallows, the third and final novel in her A Language of Dragons trilogy, brings the series’ alternate-his&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/needful-things-blu-ray-release/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/12/needful-things-4k-blu-ray-bundle.jpg?q=49&fit=contain&w=1580&h=1487&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Stephen King's 'Needful Things' Gets 4K Release After 34 Years
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Stephen King & Ed Harris' Forgotten R-Rated Cult Classic Sets New Release After 34 Years</div>
+      
+      
+      <div class="summary">Stephen King adaptations ruled the 1990s, though his darker small-town stories, such as Thinner and The Dark Half, were overshadowed by prison dramas and TV miniseries.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/secret-level-season-2-games-halo-prime-video/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/sharedimages/2026/01/secret-level-poster.jpg?q=49&fit=contain&w=480&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Halo Returns in 'Secret Level' Anthology Season 2 on Prime Video
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Halo Officially Returns to TV at Prime Video 3 Years After Paramount+ Cancellation</div>
+      
+      
+      <div class="summary">Halo fans can finally look forward to seeing Master Chief take center stage on Prime Video. This time, however, it won't be in another series. On Dec. 10, audiences at The Game Awards got their first look at the upcoming second season of Secret Level&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.looper.com/2340403/dune-most-powerful-characters-ranked/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.looper.com/img/gallery/10-most-powerful-characters-in-the-dune-universe-ranked/l-intro-1796779376.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Looper</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            10 Most Powerful Characters In The Dune Universe, Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">10 Most Powerful Characters In The Dune Universe, Ranked Static Media Ranking powerful characters in a franchise isn't an easy task — especially for something like the Dune universe. If you're ranking the strongest superheroes in history, you have a &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2339450/how-to-add-live-tv-recording-to-your-roku-with-tablo-tv/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/you-can-add-live-tv-recording-to-your-roku-with-this-device/intro-1796747764.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Tablo TV DVR Adds Live TV Recording to Your Roku
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: You Can Add Live TV Recording To Your Roku With This Device</div>
+      
+      
+      <div class="summary">You Can Add Live TV Recording To Your Roku With This Device The Tablo TV kit is a digital video recorder (DVR) that provides a dedicated Roku app with access to live TV. It's a standalone box that starts at $99 and supports two-channel recording or v&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/in-a-holidaze-netflix-christmas-rom-com-groundhog-day-time-loop/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/maddie-zielger-as-mae-in-in-a-holidaze-2026-with-her-hand-against-her-chin.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Netflix's Christmas Romcom In A Holidaze Reinvents Classic Groundhog Day Story
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The holidays bring out mistletoe, eggnog, and a pinch of romance. Netflix's new romcom, In a Holidaze, riffs on a classic and has become a bonafide streaming hit. The film is rated PG-13, cementing it as a perfect watch for the whole family each and &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/netflix-yasuke-cyberpunk-perfect-binge/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2021/04/yasuke-header.jpg?q=49&fit=contain&w=1400&h=700&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Netflix's 'Yasuke' Is a 6-Episode Cyberpunk Anime Perfect for a One-Night Binge
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Netflix's 6-Episode Cyberpunk Saga Is a Perfect One-Night Binge</div>
+      
+      
+      <div class="summary">2021's Yasuke was one of Netflix's most ambitious anime of the decade, yet it's a title that the majority of the streamer's audience likely doesn't even know exists. The series follows the titular African-born samurai in a cyberpunk dystopian vision &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/new-marvel-book-argues-doctor-doom-is-most-powerful-villain-in-comics-history/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/doctor-doom-cover.jpg?q=49&fit=crop&w=750&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            New Book 'Doctor Doom: The Making of Marvel's Greatest Villain' Argues He's the Most Powerful
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: New Marvel Book Argues Doctor Doom is Most Powerful Villain in Comics History</div>
+      
+      
+      <div class="summary">“Great heroes demand great adversaries,” author Bryan Stratton tells CBR. “And moviegoers are about to discover what comics fans have known for 65 years: Doom is a villain who you can build an entire universe around.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/video/travis-willingham-teases-the-critical-role-movie/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/the-critical-role-movie-is-not-what-you-expect.png?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Travis Willingham teases the Critical Role movie!
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">But it's not what you think! By Read Story Interested in seeing more? Browse Our Content window.websiteUser = null; window.batchSize = 26; window.childBatchSize = 6; window.allowNewComments = true window.sortOrder = 'ASC'; window.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/cyberpunk-night-city-stories-netflix/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2025/10/keanu-reeves-in-secret-level.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Keanu Reeves Returns as Johnny Silverhand in Netflix's Cyberpunk: Night City Stories
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Keanu Reeves Officially Returns as Sci-Fi Icon in Netflix's New 8-Part Dystopian Series</div>
+      
+      
+      <div class="summary">Published Dec 11, 2026, 12:09 PM EST Marcos Melendez is an entertainment journalist who has been active since 2017. His past work can be read on Collider, Escapist, ScreenRant, CBR, and Full Circle Cinema. He is currently a News Editor for MovieWeb.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/forgotten-christmas-movies-worth-watching-over-and-over-ranked/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/07/mcdvini_uv017.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            8 Forgotten Christmas Movies That Are Worth Watching Over and Over, Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">'Tis the season, which means queuing up all your favorite Christmas movies to watch with the family or even solo. Home Alone, Elf, A Christmas Story, and even non-traditional Christmas movies like Love, Actually and, of course, Die Hard, will be on h&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/gta-6-kill-spare-car-thief-cash-injections/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/grand-theft-auto-vi_20261210083528_-1.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            GTA 6: Should You Kill Or Spare The Car Thief In "Cash Injections"?
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">During Chapter 4 of Grand Theft Auto 6, Lucia will get to know Nate a bit better as she helps him out with his side business in the "Cash Injections" mission. After meeting up with Nate at the Muscle Beach gym, you'll accompany him to a back-alley de&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/yellowjackets-season-4-episode-4-feed-on-the-weak-ending-explained-pregnancy-test/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/11/yellowjackets_s4_ds_0616_0489_rt.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            'Yellowjackets' Season 4 Episode 4 Ending Explained: Whose Pregnancy Test Did Jeff Find?
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Ever since Yellowjackets season 4 premiered in November, fans have been hard at work trying to figure out many of the mysteries showrunners Ashley Lyle and Bart Nickerson have set up over the years — and what they could mean for the series' final sea&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/netflix-age-of-innocence-bridgerton-replacement/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/12/kristine-froseth-may-welland-camila-morrone-ellen-olenska-ben.jpg?q=49&fit=contain&w=1920&h=1080&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Netflix's 'The Age of Innocence' Arrives as a Period Drama Alternative to 'Bridgerton'
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Netflix Officially Replaces 'Bridgerton' Ahead of Season 5</div>
+      
+      
+      <div class="summary">With the exact release date of Netflix's Bridgerton Season 5 still unknown, the wait to see Francesca and Michaela's love story blossom can feel quite frustrating.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/cloud-girl-sneak-peek-hugh-laurie-animated-adventure/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/sharedimages/2026/11/cloud-girl.jpg?q=49&fit=contain&w=480&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            First Look at Hugh Laurie's 'Cloud Girl' Sets Stage for Next Month's Release
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: First Look at Hugh Laurie’s Fantastical Family Adventure Sets the Stage for Next Month’s Release</div>
+      
+      
+      <div class="summary">Hugh Laurie will forever be known for his live-action roles on the small screen, from his iconic turn as the titular doctor in Fox's House, which earned him a smattering of Emmy nominations, to the recent comedy Dig with Amy Poehler.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/katseye-kuromi-lol-surprise-dolls-images/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/12/katseye-exclusive.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            KATSEYE Meets Sanrio in a New L.O.L. Surprise! Release
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">International girl group KATSEYE is currently in the middle of their Wildworld Tour; it's the band's biggest tour ever, taking them to four continents.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/wonder-woman-and-the-pantheon-of-super-heroes-1-release-date/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/wonder-woman-pantheon-of-super-heroes-cover-a-full.jpg?q=70&fit=crop&w=750&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 11 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            DC's 'Wonder Woman and the Pantheon of Super-Heroes' Reimagines Diana's Future in New Elseworlds Series
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: A New Era of Wonder Woman Rewrites Diana's DC Comics Origins</div>
+      
+      
+      <div class="summary">Wonder Woman is heading for a brand-new future that might just be the beginning of DC Comics' boldest era yet.</div>
+      
+    </div>
+  </div>
+</a>
+
+</main>
+
+
+<div class="pagination">
+  
+    
+      <a href="https://clickbust.cybr.fi/page/13.html">&laquo; Newer</a>
+    
+  
+
+  
+    
+      <a href="https://clickbust.cybr.fi/">1</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/2.html">2</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/3.html">3</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/4.html">4</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/5.html">5</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/6.html">6</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/7.html">7</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/8.html">8</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/9.html">9</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/10.html">10</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/11.html">11</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/12.html">12</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/13.html">13</a>
+    
+  
+    
+      <span class="current">14</span>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/15.html">15</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/16.html">16</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/17.html">17</a>
+    
+  
+
+  
+    <a href="https://clickbust.cybr.fi/page/15.html">Older &raquo;</a>
+  
+</div>
+
+
+</div>
+
+<footer>
+  <p>Powered by <a href="https://github.com/paulkoan/clickbust">Clickbust</a> · All articles link to original sources</p>
+</footer>
+</body>
+</html>
