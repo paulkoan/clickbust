@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clickbust — Rewritten Headlines</title>
+<meta name="description" content="Clickbait-free headlines from your favourite sites">
+<meta name="robots" content="index, follow">
+<meta name="google-site-verification" content="HrPazGiSD1g-kaGJxhzL6YpOUAYGMlK4_nvy_uz4QAo" />
+<link rel="icon" type="image/png" href="https://www.google.com/s2/favicons?domain=cybr.fi&sz=32">
+
+<!-- Google Discover / News meta -->
+<meta property="og:title" content="Clickbust — Rewritten Headlines">
+<meta property="og:description" content="Clickbait-free headlines from your favourite sites">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://clickbust.cybr.fi">
+<meta property="og:image" content="https://clickbust.cybr.fi/assets/og-default.svg">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="Clickbust — Rewritten Headlines" href="https://clickbust.cybr.fi/feed.xml">
+
+<!-- JSON-LD Site schema for Google Discover -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Clickbust \u2014 Rewritten Headlines",
+  "url": "https://clickbust.cybr.fi",
+  "description": "Clickbait-free headlines from your favourite sites",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Paul Murphy",
+    "url": "https://clickbust.cybr.fi",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://clickbust.cybr.fi/assets/og-default.svg"
+    }
+  },
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": "https://clickbust.cybr.fi?q={search_term_string}"
+    },
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #0f0f0f;
+    color: #e0e0e0;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  header {
+    text-align: center;
+    padding: 40px 0 30px;
+    border-bottom: 1px solid #1e1e2e;
+    margin-bottom: 30px;
+  }
+  header h1 { font-size: 1.8rem; color: #fff; margin-bottom: 8px; }
+  header p { color: #888; font-size: 0.9rem; }
+  .nav-links { margin-top: 12px; }
+  .nav-links a {
+    color: #7c5cfc;
+    text-decoration: none;
+    font-size: 0.85rem;
+    margin: 0 8px;
+  }
+  .nav-links a:hover { text-decoration: underline; }
+  .preferred-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    color: #7c5cfc;
+    border: 1px solid #3a3a5c;
+    padding: 10px 22px;
+    border-radius: 24px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .preferred-source:hover {
+    border-color: #7c5cfc;
+    background: rgba(124, 92, 252, 0.08);
+  }
+  .preferred-source .icon { font-size: 1rem; }
+  .preferred-source .hint {
+    display: block;
+    color: #666;
+    font-size: 0.7rem;
+    font-weight: 400;
+    margin-top: 1px;
+  }
+  .article-card {
+    display: block;
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+    border: 1px solid #2a2a4a;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    color: inherit;
+  }
+  .article-card:hover { border-color: #7c5cfc; }
+  .article-card .card-inner {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  .article-card .card-thumb {
+    flex-shrink: 0;
+    width: 160px;
+    height: 100px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #2a2a4a;
+  }
+  @media (max-width: 600px) {
+    .article-card .card-inner { flex-direction: column; }
+    .article-card .card-thumb { width: 100%; height: auto; aspect-ratio: 16/9; }
+  }
+  .article-card .card-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .article-card .card-body { flex: 1; min-width: 0; }
+  .article-card h2 { font-size: 1.15rem; margin-bottom: 8px; line-height: 1.4; }
+  .article-card h2 .clickable-title { color: #e0e0e0; }
+  .article-card p.meta {
+    color: #666;
+    font-size: 0.8rem;
+    margin-bottom: 8px;
+  }
+  .article-card p.meta .site-tag {
+    display: inline-block;
+    background: #2a2a4a;
+    padding: 2px 8px;
+    border-radius: 10px;
+    color: #aaa;
+    font-size: 0.75rem;
+  }
+  .article-card .summary {
+    color: #999;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .article-card .clickbait-badge {
+    display: inline-block;
+    background: #3a1a1a;
+    color: #ff6b6b;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-left: 6px;
+  }
+  .original-title {
+    color: #666;
+    font-size: 0.8rem;
+    text-decoration: line-through;
+    margin-top: 6px;
+  }
+  footer {
+    text-align: center;
+    padding: 30px 0;
+    color: #555;
+    font-size: 0.8rem;
+  }
+  footer a { color: #7c5cfc; text-decoration: none; }
+  .stats {
+    text-align: center;
+    color: #666;
+    font-size: 0.85rem;
+    margin-bottom: 20px;
+  }
+  .site-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+  .site-card {
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    border: 1px solid #2a2a4a;
+    text-align: center;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    display: block;
+    color: inherit;
+  }
+  .site-card:hover { border-color: #7c5cfc; }
+  .site-card img {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+  .site-card h2 { font-size: 1.2rem; color: #fff; margin-bottom: 4px; }
+  .site-card p { color: #888; font-size: 0.85rem; }
+  .recent-section h3 {
+    font-size: 1rem;
+    color: #888;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: 24px 0;
+    font-size: 0.85rem;
+  }
+  .pagination a, .pagination span {
+    padding: 6px 12px;
+    border-radius: 6px;
+    color: #7c5cfc;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .pagination a:hover { background: rgba(124, 92, 252, 0.1); }
+  .pagination .current {
+    background: #7c5cfc;
+    color: #fff;
+    font-weight: 600;
+  }
+  .pagination .disabled { color: #444; pointer-events: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Clickbust — Rewritten Headlines</h1>
+  <p>Clickbait-free headlines from your favourite sites</p>
+  <div class="nav-links">
+    <a href="https://clickbust.cybr.fi/notes/">Notes</a>
+    <a href="https://clickbust.cybr.fi/about.html">About</a>
+  </div>
+  <div style="margin-top: 16px;">
+    <a href="https://google.com/preferences/source?q=clickbust.cybr.fi" class="preferred-source" target="_blank" rel="noopener">
+      <span class="icon">+</span>
+      <span>
+        Add Clickbust as preferred source
+        <span class="hint">Follow clickbust.cybr.fi in Google Discover to get clickbait-free headlines</span>
+      </span>
+    </a>
+  </div>
+</header>
+
+<div class="stats">
+  30 articles shown · 500 total · 9 sites · Generated 2026-12-19 20:06 UTC
+</div>
+
+<div class="site-grid">
+
+  <a href="/bgr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.bgr.com&sz=64" alt="" width="48" height="48">
+    <h2>BGR</h2>
+    <p>30 articles</p>
+  </a>
+
+  <a href="/cbr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.cbr.com&sz=64" alt="" width="48" height="48">
+    <h2>CBR</h2>
+    <p>112 articles</p>
+  </a>
+
+  <a href="/collider.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=collider.com&sz=64" alt="" width="48" height="48">
+    <h2>Collider</h2>
+    <p>96 articles</p>
+  </a>
+
+  <a href="/giant-freakin-robot.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.giantfreakinrobot.com&sz=64" alt="" width="48" height="48">
+    <h2>Giant Freakin Robot</h2>
+    <p>8 articles</p>
+  </a>
+
+  <a href="/looper.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.looper.com&sz=64" alt="" width="48" height="48">
+    <h2>Looper</h2>
+    <p>17 articles</p>
+  </a>
+
+  <a href="/movieweb.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.movieweb.com&sz=64" alt="" width="48" height="48">
+    <h2>Movieweb</h2>
+    <p>51 articles</p>
+  </a>
+
+  <a href="/polygon.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.polygon.com&sz=64" alt="" width="48" height="48">
+    <h2>Polygon</h2>
+    <p>38 articles</p>
+  </a>
+
+  <a href="/screenrant.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=screenrant.com&sz=64" alt="" width="48" height="48">
+    <h2>ScreenRant</h2>
+    <p>132 articles</p>
+  </a>
+
+  <a href="/the-direct.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=thedirect.com&sz=64" alt="" width="48" height="48">
+    <h2>The Direct</h2>
+    <p>16 articles</p>
+  </a>
+
+</div>
+
+<div class="recent-section">
+<h3>Recent Articles</h3>
+
+<main>
+
+<a href="https://movieweb.com/the-deer-hunter-leaving-netflix-streaming-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2022/03/The-Deer-Hunter-featuring-Robert-De-Niro.jpg?q=49&fit=crop&w=480&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The Deer Hunter Leaving Netflix on January 1, 2027
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Netflix Is Cutting Robert De Niro's 163-Minute War Movie With One of the Darkest Scenes in Film History</div>
+      
+      
+      <div class="summary">One of the greatest war movies ever made with one of the darkest scenes ever put to film is officially being removed from Netflix, and this is your last call to stream it. Given the central subject matter, war movies often dive into the darkest and m&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/taylor-sheridan-frisco-king-paramount-plus-number-1-streaming-debut/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/11/copy-of-collider-template-2026-11-18t074626-598.jpg?q=49&fit=contain&w=2800&h=1575&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Taylor Sheridan's 'Frisco King' Becomes No. 1 Show on Streaming
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: ‘Landman’ Can Wait, Taylor Sheridan Has a New No. 1 Show on Streaming</div>
+      
+      
+      <div class="summary">If there's anyone who can go up against Avengers: Doomsday and Dune: Part Three, it's Taylor Sheridan. While the two tentpoles are taking the domestic box office to record-breaking heights, Sheridan's loyal audience made sure to tune in to his latest&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/tom-hardy-taboo-gothic-masterpiece/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/01/taboo-season-1-tom-hardy.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Taboo: Tom Hardy and Steven Knight's Gothic Thriller Series Is a Must-Watch
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Tom Hardy's 8-Episode Thriller From the Creator of Peaky Blinders Is a Gothic Masterpiece</div>
+      
+      
+      <div class="summary">Tom Hardy's recent run of great shows and eclectic characters has been one of the best things about this cinematic TV era. Hardy is best known for a variety of epic crime shows that capitalize on his distinct presence and persona. Of all his hits, Ta&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.looper.com/2351205/avengers-doomsday-theory-why-doctor-doom-not-tony-stark-variant/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.looper.com/img/gallery/avengers-doomsday-theory-why-doctor-doom-isnt-a-tony-stark-variant/l-intro-1797556860.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Looper</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Avengers: Doomsday Theory: Why Doctor Doom Isn't A Tony Stark Variant
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Avengers: Doomsday Theory: Why Doctor Doom Isn't A Tony Stark Variant Marvel Studios Contains spoilers for "Avengers: Doomsday" Does "Avengers: Doomsday" actually address the fact that Doctor Doom is played by Robert Downey Jr.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/best-anime-of-2026-cbr-list/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/quifrey-from-witch-hat-atelier-with-frieren.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            10 Best Anime of 2026, Officially Ranked by CBR
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">2026 was a banner year for anime, with so many fantastic series airing each season that it was difficult to keep up with them all.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/thriller-shows-better-than-books-ranked/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/12/hugh-laurie-in-the-night-manager.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            5 Thriller Shows That Are Even Better Than the Books, Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Thriller books are more difficult to adapt for TV than they might seem. On the page, the tension often lives inside a character's head, in the paranoid thoughts and second guesses readers get to share. Put that same story on screen, and all of that i&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/5-best-team-ups-in-avengers-doomsday/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/screen-shot-2026-12-18-at-2-43-02-pm.jpg?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            5 Best Team-Ups in 'Avengers: Doomsday,' Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">One of the big thrills of Avengers movies — particularly Avengers movies with additional teams beyond just the Avengers — is the interesting team-ups of disparate Marvel characters.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/sons-of-anarchy-guy-ritchie-comparison/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/09/sons-of-anarchy-copy.jpg?q=49&fit=crop&w=875&h=540&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Sons of Anarchy's Emotional Drama Outshines Guy Ritchie's Crime Films
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Charlie Hunnam's 7-Part Crime Drama Beats Guy Ritchie At His Own Game</div>
+      
+      
+      <div class="summary">Charlie Hunnam is one of the most talented actors currently working in the industry. He brings a powerful performance to every project he's a part of, often disappearing fully into a role. One of his most notable performances was in the seven-season &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/netflix-ray-gunn-brad-bird-animated-sci-fi-movie-streaming-debut/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/12/ray-gunn-sam-rockwell-tom-waits.jpg?q=49&fit=contain&w=2800&h=1575&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Brad Bird's 'Ray Gunn' Becomes Netflix Streaming Hit
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: ‘The Incredibles’ Director’s New Sci-Fi Detective Movie Is Officially a Netflix Streaming Hit</div>
+      
+      
+      <div class="summary">It takes courage to counter-program against two surefire mega-hits, but that's what Netflix is doing this week with a new animated offering that's seemingly targeted at a similar demographic.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/unwatchable-movies-started-franchise-list-ranked/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/11/robert-pattinson-as-edward-cullen-in-twilight.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            7 Most Unwatchable Movies That Launched a Franchise
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">It's almost forgivable when a terrible movie gets panned by critics and audiences, then disappears forever. It's another thing entirely when a terrible movie manages to spawn a franchise despite its poor quality.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2346906/useful-fitness-features-should-try-own-garmin-forerunner-watch/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/4-useful-fitness-features-you-should-try-if-you-own-a-garmin-forerunner-watch/l-intro-1797356320.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            4 Useful Fitness Features You Should Try If You Own A Garmin Forerunner Watch
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">4 Useful Fitness Features You Should Try If You Own A Garmin Forerunner Watch KaterynaSypailova/Shutterstock Garmin Forerunner GPS smartwatches are considered by experts to be among the best watches for runners.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/classic-adventure-books-perfect-start-to-finish/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/12/the-hobbit-book-cover-1.avif?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            8 Classic Adventure Books That Are Still Perfect From Start to Finish
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">A treasure map is a dangerous thing to leave lying around an inn. So is a fortune buried on a mysterious island, a gentleman's outrageous wager, or an invitation to recover a kingdom from a dragon. The best adventure stories have a wonderful talent f&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/pulp-fiction-leaving-paramount-plus-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/news0302-g25w1p.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Pulp Fiction leaving Paramount Plus on December 31
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Quentin Tarantino’s Most Iconic Movie Is About to Disappear From Streaming</div>
+      
+      
+      <div class="summary">If you've been meaning to revisit the movie that made Quentin Tarantino a household name, the clock is ticking. Pulp Fiction is scheduled to leave Paramount Plus on Dec. 31, giving subscribers a little over a week to watch it before it exits the serv&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/harrison-ford-sci-fi-enders-game-leaving-tubi-january-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2021/11/enders-game.jpg?q=70&fit=contain&w=750&h=422&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Ender's Game (2013) Starring Harrison Ford Leaving Free Streaming Soon
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Harrison Ford’s Big-Budget Sci-Fi Adaptation Is Being Cut From Free Streaming</div>
+      
+      
+      <div class="summary">During the heyday of young-adult adaptations on the big screen, the landscape was flooded with movie after movie based on books from a variety of genres, from fantasy to sci-fi. While the Harry Potter franchise and the Twilight Saga led the way, The &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/avengers-doomsday-filming-problems-negative-reviews-report/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/11/thor-talking-in-avengers-doomsday.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Avengers: Doomsday Report Unveils Problematic Filming Methods That Doomed MCU Movie
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The Marvel Cinematic Universe may have brought the Avengers back to the big screen, but seemingly not without issues.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/living-tribunal-adjudicator-herald-marvel-lore/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/screenshot-2026-12-18-at-8-46-48-pm.jpg?q=49&fit=crop&w=750&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Avengers #2 Reveals The Adjudicator as The Living Tribunal's Herald
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Marvel Just Gave Galactus' Boss His Own Silver Surfer</div>
+      
+      
+      <div class="summary">As the Devourer of Worlds, Galactus is one of the most powerful entities in Marvel lore. He was originally the Ta-an space explorer named Galan, who survived the death of the previous universe and was left gestating in an egg made from the ruins of h&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/sheriff-country-season-2-episode-8-future-proof-cbs/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/michele-weaver-as-cassidy-in-sheriff-country-season-2-episode-8.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            CBS Legitimizes Sheriff Country's Story Focus Change To Secure Its Future
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Warning! SPOILERS ahead about Sheriff Country season 2, episode 8.The midseason finale of Sheriff Country season 2 confirmed its focus change with the storylines it chose to spotlight, which can easily secure its longevity.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/sonic-the-hedgehog-4-best-movie-yet/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/sonic-in-the-future-wearing-a-futuristic-outfit-in-sonic-the-hedgehog-4.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Sonic 4 Looks Guaranteed To Keep The Franchise's Most Impressive Trend Alive
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Sonic the Hedgehog 4 is all but guaranteed to keep the franchise's most impressive trend alive, seven years after the video game movie series launched.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/game-of-thrones-jon-snow-return-2027-war-for-westeros/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/sharedimages/2026/06/game-of-thrones-poster.jpg?q=49&fit=contain&w=480&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Game of Thrones House Quiz: Find Your Great House
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Jon Snow Returns to Westeros in a New ‘Game of Thrones’ Release in 2027</div>
+      
+      
+      <div class="summary">Collider QuizWhich Game of ThronesHouse Are You?8 Questions · 5 Great HousesFive great houses. Five completely different answers to the same question: how do you hold power in a world that will take it from you the moment you stop paying attention? E&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/jk-rowling-pocket-potter-book-releases-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/11/dominic-mclaughlin-as-harry-potter-in-hbo-s-reboot.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            J.K. Rowling Confirms Two New Harry Potter Books Coming in 2027
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">J.K. Rowling's Harry Potter franchise is about to undergo a transformation unlike ever before. In addition to HBO's upcoming TV reboot of the classic fantasy franchise, Rowling has revealed a pair of new Potter books hitting store shelves in 2027.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/bbc-and-then-there-were-none-best-agatha-christie-adaptation/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2025/08/promotional-image-for-2015-s-miniseries-and-then-there-were-none.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            And Then There Were None: Sam Neill's 3-Part BBC Adaptation of Agatha Christie's Novel
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Sam Neill's 3-Part Mystery Thriller Is the Tightest Adaptation of an Agatha Christie Novel</div>
+      
+      
+      <div class="summary">Over the years, Agatha Christie's famous mystery stories, including Murder on the Orient Express and Death on the Nile, have inspired many adaptations. It’s hard to choose a definitive favorite, but the BBC's 2015 adaptation of And Then There Were No&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/best-youtubers-all-time-ranked/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/05/deli-boys-season-2-lily-singh.jpeg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Top 10 Series of 2026 According to Collider Readers
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: The 10 Best YouTubers of All Time, Ranked</div>
+      
+      
+      <div class="summary">Movies and TV shows are great, but in the current day and age, they aren't nearly as popular as they once were. This is because of YouTube and other free platforms where fans can log on and watch real people record their daily lives, or them playing &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.looper.com/2350743/superhero-movies-way-better-than-avengers-doomsday/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.looper.com/img/gallery/5-superhero-movies-way-better-than-avengers-doomsday/l-intro-1797617699.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Looper</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            5 Superhero Movies Way Better Than Avengers: Doomsday
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">5 Superhero Movies Way Better Than Avengers: Doomsday Marvel Studios To say "Avengers: Doomsday" was a misfire is putting it gently. This Anthony and Joe Russo directorial effort is bound to go down in history as one of the worst Marvel movies of all&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/dune-part-3-cinematographer-linus-sandgren-new-imax-lenses-film-stock-interview/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/12/dune-part-three-linus-sandgren-interview.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Denis Villeneuve’s ‘Dune 3’ Required IMAX Lenses That Didn’t Exist Before the Movie
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Summary Collider's Steve Weintraub talks with Dune: Part Three cinematographer Linus Sandgren. Sandgren discusses inventing new IMAX lenses, experimental film stocks, and creating a massive waterproof LED Volume. He also discusses deleted scenes and &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/1970s-kids-movies-aged-like-milk/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/11/wonka-and-oompa-loompas-from-1971-s-willy-wonka-the-chocolate-factory.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            6 Kids Movies From The 1970s That Have Aged Like Milk
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">There’s a moment in the original Freaky Friday when a husband phones home because he needs dinner for 25 people. At 10, the funny part is that the woman answering the phone is secretly his teenage daughter. Watch it again after you’ve had to figure o&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/netflix-queens-gambit-mad-men-meets-the-bear-miniseries-masterpiece/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2022/11/The-Queens-Gambit.png?q=49&fit=contain&w=750&h=422&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The Queen's Gambit: Netflix's 7-Part Miniseries Masterpiece
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: ‘Mad Men’ Meets ‘The Bear’ in Netflix’s 7-Part Miniseries Masterpiece</div>
+      
+      
+      <div class="summary">In an age of instant gratification, the desire to finish a series in one sitting and feel satisfied has fueled the rise of prestige miniseries.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/tj-klune-stars-look-like-home-early-reviews/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/the-stars-look-like-home-tj-klune-book-cover.jpg?q=49&fit=crop&w=749&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            TJ Klune's The Stars Look Like Home Gets Early Rave Reviews on Goodreads
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: TJ Klune’s Next Fantasy Novel Just Hit An Impressive Milestone (And It’s Not Even Out Yet)</div>
+      
+      
+      <div class="summary">Author TJ Klune quickly became one of the biggest names in modern fantasy thanks in large part to his hit 2020 release, The House in the Cerulean Sea. Both it and its 2024 sequel topped the New York Times bestseller charts, leaving fans eager for mor&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/bruce-banner-new-hulk-origin-next-big-universe/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/bruce-banner-and-the-ff-exchange-superpowers-in-fantastic-four-incursions-cover.jpg?q=49&fit=contain&w=2063&h=3132&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Fantastic Four: Incursions #1 Gives Bruce Banner a New Hulk Origin
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Bruce Banner Gets New Hulk Origin For Marvel's Next Big Universe</div>
+      
+      
+      <div class="summary">Bruce Banner and the Fantastic Four's origin stories are completely flipped thanks to Marvel's new multiversal crossover, leading to the birth of a very different Hulk.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/star-trek-strange-new-worlds-kirk-back-paul-wesley/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/07/paul-wesley-hands-on-hips-as-kirk.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Strange New Worlds Restores Captain Kirk After Six-Year Absence
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Star Trek Deserves Credit For Saving This 60-Year-Old Missing Icon</div>
+      
+      
+      <div class="summary">Star Trek: Strange New Worlds deserves credit for restoring a Star Trek icon who was missing for six years and restoring him to prominence: Captain James T. Kirk (Paul Wesley). William Shatner originated Captain Kirk and portrayed him from 1966 to 19&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/lee-child-book-recommendations/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/11/reacher_qbvops-1.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            10 Action Thrillers Recommended By Lee Child
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">As prolific an author as Lee Child is, he’s an even more prolific reader. When he's not preoccupied with slowly saying goodbye to his 31-part Jack Reacher series or launching a new franchise, Child is an avid supporter of fellow thriller writers and &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+</main>
+
+
+<div class="pagination">
+  
+    
+      <a href="https://clickbust.cybr.fi/page/4.html">&laquo; Newer</a>
+    
+  
+
+  
+    
+      <a href="https://clickbust.cybr.fi/">1</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/2.html">2</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/3.html">3</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/4.html">4</a>
+    
+  
+    
+      <span class="current">5</span>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/6.html">6</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/7.html">7</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/8.html">8</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/9.html">9</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/10.html">10</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/11.html">11</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/12.html">12</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/13.html">13</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/14.html">14</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/15.html">15</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/16.html">16</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/17.html">17</a>
+    
+  
+
+  
+    <a href="https://clickbust.cybr.fi/page/6.html">Older &raquo;</a>
+  
+</div>
+
+
+</div>
+
+<footer>
+  <p>Powered by <a href="https://github.com/paulkoan/clickbust">Clickbust</a> · All articles link to original sources</p>
+</footer>
+</body>
+</html>

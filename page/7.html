@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clickbust — Rewritten Headlines</title>
+<meta name="description" content="Clickbait-free headlines from your favourite sites">
+<meta name="robots" content="index, follow">
+<meta name="google-site-verification" content="HrPazGiSD1g-kaGJxhzL6YpOUAYGMlK4_nvy_uz4QAo" />
+<link rel="icon" type="image/png" href="https://www.google.com/s2/favicons?domain=cybr.fi&sz=32">
+
+<!-- Google Discover / News meta -->
+<meta property="og:title" content="Clickbust — Rewritten Headlines">
+<meta property="og:description" content="Clickbait-free headlines from your favourite sites">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://clickbust.cybr.fi">
+<meta property="og:image" content="https://clickbust.cybr.fi/assets/og-default.svg">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="Clickbust — Rewritten Headlines" href="https://clickbust.cybr.fi/feed.xml">
+
+<!-- JSON-LD Site schema for Google Discover -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Clickbust \u2014 Rewritten Headlines",
+  "url": "https://clickbust.cybr.fi",
+  "description": "Clickbait-free headlines from your favourite sites",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Paul Murphy",
+    "url": "https://clickbust.cybr.fi",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://clickbust.cybr.fi/assets/og-default.svg"
+    }
+  },
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": "https://clickbust.cybr.fi?q={search_term_string}"
+    },
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #0f0f0f;
+    color: #e0e0e0;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  header {
+    text-align: center;
+    padding: 40px 0 30px;
+    border-bottom: 1px solid #1e1e2e;
+    margin-bottom: 30px;
+  }
+  header h1 { font-size: 1.8rem; color: #fff; margin-bottom: 8px; }
+  header p { color: #888; font-size: 0.9rem; }
+  .nav-links { margin-top: 12px; }
+  .nav-links a {
+    color: #7c5cfc;
+    text-decoration: none;
+    font-size: 0.85rem;
+    margin: 0 8px;
+  }
+  .nav-links a:hover { text-decoration: underline; }
+  .preferred-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    color: #7c5cfc;
+    border: 1px solid #3a3a5c;
+    padding: 10px 22px;
+    border-radius: 24px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .preferred-source:hover {
+    border-color: #7c5cfc;
+    background: rgba(124, 92, 252, 0.08);
+  }
+  .preferred-source .icon { font-size: 1rem; }
+  .preferred-source .hint {
+    display: block;
+    color: #666;
+    font-size: 0.7rem;
+    font-weight: 400;
+    margin-top: 1px;
+  }
+  .article-card {
+    display: block;
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+    border: 1px solid #2a2a4a;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    color: inherit;
+  }
+  .article-card:hover { border-color: #7c5cfc; }
+  .article-card .card-inner {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  .article-card .card-thumb {
+    flex-shrink: 0;
+    width: 160px;
+    height: 100px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #2a2a4a;
+  }
+  @media (max-width: 600px) {
+    .article-card .card-inner { flex-direction: column; }
+    .article-card .card-thumb { width: 100%; height: auto; aspect-ratio: 16/9; }
+  }
+  .article-card .card-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .article-card .card-body { flex: 1; min-width: 0; }
+  .article-card h2 { font-size: 1.15rem; margin-bottom: 8px; line-height: 1.4; }
+  .article-card h2 .clickable-title { color: #e0e0e0; }
+  .article-card p.meta {
+    color: #666;
+    font-size: 0.8rem;
+    margin-bottom: 8px;
+  }
+  .article-card p.meta .site-tag {
+    display: inline-block;
+    background: #2a2a4a;
+    padding: 2px 8px;
+    border-radius: 10px;
+    color: #aaa;
+    font-size: 0.75rem;
+  }
+  .article-card .summary {
+    color: #999;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .article-card .clickbait-badge {
+    display: inline-block;
+    background: #3a1a1a;
+    color: #ff6b6b;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-left: 6px;
+  }
+  .original-title {
+    color: #666;
+    font-size: 0.8rem;
+    text-decoration: line-through;
+    margin-top: 6px;
+  }
+  footer {
+    text-align: center;
+    padding: 30px 0;
+    color: #555;
+    font-size: 0.8rem;
+  }
+  footer a { color: #7c5cfc; text-decoration: none; }
+  .stats {
+    text-align: center;
+    color: #666;
+    font-size: 0.85rem;
+    margin-bottom: 20px;
+  }
+  .site-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+  .site-card {
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    border: 1px solid #2a2a4a;
+    text-align: center;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    display: block;
+    color: inherit;
+  }
+  .site-card:hover { border-color: #7c5cfc; }
+  .site-card img {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+  .site-card h2 { font-size: 1.2rem; color: #fff; margin-bottom: 4px; }
+  .site-card p { color: #888; font-size: 0.85rem; }
+  .recent-section h3 {
+    font-size: 1rem;
+    color: #888;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: 24px 0;
+    font-size: 0.85rem;
+  }
+  .pagination a, .pagination span {
+    padding: 6px 12px;
+    border-radius: 6px;
+    color: #7c5cfc;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .pagination a:hover { background: rgba(124, 92, 252, 0.1); }
+  .pagination .current {
+    background: #7c5cfc;
+    color: #fff;
+    font-weight: 600;
+  }
+  .pagination .disabled { color: #444; pointer-events: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Clickbust — Rewritten Headlines</h1>
+  <p>Clickbait-free headlines from your favourite sites</p>
+  <div class="nav-links">
+    <a href="https://clickbust.cybr.fi/notes/">Notes</a>
+    <a href="https://clickbust.cybr.fi/about.html">About</a>
+  </div>
+  <div style="margin-top: 16px;">
+    <a href="https://google.com/preferences/source?q=clickbust.cybr.fi" class="preferred-source" target="_blank" rel="noopener">
+      <span class="icon">+</span>
+      <span>
+        Add Clickbust as preferred source
+        <span class="hint">Follow clickbust.cybr.fi in Google Discover to get clickbait-free headlines</span>
+      </span>
+    </a>
+  </div>
+</header>
+
+<div class="stats">
+  30 articles shown · 500 total · 9 sites · Generated 2026-12-19 20:06 UTC
+</div>
+
+<div class="site-grid">
+
+  <a href="/bgr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.bgr.com&sz=64" alt="" width="48" height="48">
+    <h2>BGR</h2>
+    <p>30 articles</p>
+  </a>
+
+  <a href="/cbr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.cbr.com&sz=64" alt="" width="48" height="48">
+    <h2>CBR</h2>
+    <p>112 articles</p>
+  </a>
+
+  <a href="/collider.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=collider.com&sz=64" alt="" width="48" height="48">
+    <h2>Collider</h2>
+    <p>96 articles</p>
+  </a>
+
+  <a href="/giant-freakin-robot.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.giantfreakinrobot.com&sz=64" alt="" width="48" height="48">
+    <h2>Giant Freakin Robot</h2>
+    <p>8 articles</p>
+  </a>
+
+  <a href="/looper.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.looper.com&sz=64" alt="" width="48" height="48">
+    <h2>Looper</h2>
+    <p>17 articles</p>
+  </a>
+
+  <a href="/movieweb.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.movieweb.com&sz=64" alt="" width="48" height="48">
+    <h2>Movieweb</h2>
+    <p>51 articles</p>
+  </a>
+
+  <a href="/polygon.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.polygon.com&sz=64" alt="" width="48" height="48">
+    <h2>Polygon</h2>
+    <p>38 articles</p>
+  </a>
+
+  <a href="/screenrant.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=screenrant.com&sz=64" alt="" width="48" height="48">
+    <h2>ScreenRant</h2>
+    <p>132 articles</p>
+  </a>
+
+  <a href="/the-direct.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=thedirect.com&sz=64" alt="" width="48" height="48">
+    <h2>The Direct</h2>
+    <p>16 articles</p>
+  </a>
+
+</div>
+
+<div class="recent-section">
+<h3>Recent Articles</h3>
+
+<main>
+
+<a href="https://collider.com/best-3d-sonic-video-games-ranked/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/11/sonic-and-shadow-running-past-each-other.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The 10 Best 3D Sonic Games, Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Sonic the Hedgehog has been one of the most popular video game mascots for quite some time. Starting his career as a legitimate competitor to Nintendo's Mario the Plumber, Sonic is well known to many.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/hunter-killer-gerard-butler-gary-oldman-streaming-netflix-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/12/hunter-killer-1.jpg?q=49&fit=contain&w=1920&h=1080&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Gerard Butler and Gary Oldman's 'Hunter Killer' Coming to Netflix
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Gerard Butler & Gary Oldman's 121-Minute Military Action Thriller Sets New Netflix Release</div>
+      
+      
+      <div class="summary">Gerard Butler and Gary Oldman star in an unapologetic military action thriller that's officially coming to Netflix.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/taylor-sheridan-landman-season-3-cast-change-pay-raises/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/12/michelle-randolph-ali-larter-landman.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            ‘Landman’ Season 3 Officially Confirms Changes to Its Star-Studded Cast
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Taylor Sheridan has had a big year in 2026, and he still has another project set to be released before the end of 2026 with another coming early in 2027. Releasing this weekend on Paramount Plus is the first ever Tulsa King spin-off, Frisco King, sta&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/avengers-doomsday-every-character-death-list/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/doctor-doom-raising-the-sentinels-in-avengers-doomsday.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Every Major Character Death in Avengers: Doomsday
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">This article contains major spoilers for Avengers: Doomsday. With one of the biggest kill counts in cinema history, Avengers: Doomsday wasn't shy about wiping out some of the Marvel Cinematic Universe's most beloved and notable characters.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/the-far-side-gary-larson-jane-goodall-feud-explained/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2025/10/instar53751263.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Did Gary Larson Really Offend Jane Goodall With a Far Side Comic About Her?
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">There's an ongoing misconception about Dr. Jane Goodall and The Far Side creator Gary Larson's relationship.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/hbo-a-knight-of-the-seven-kingdoms-season-two-2027-return/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/01/a-knight-of-the-seven-kingdoms-dunk-and-egg-1.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            HBO's 'A Knight of the Seven Kingdoms' Season 2 Premieres in February 2027
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: HBO's Returning 2-Part Epic Is Already the Fantasy TV Event of 2027</div>
+      
+      
+      <div class="summary">Fantasy has cast a spell on fans on virtually every platform, but there is one that eclipses all others. The second official spin-off of Game of Thrones, A Knight of the Seven Kingdoms, is proving to be the epic event of 2027 that everyone has been w&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/cat-in-the-hat-removed-from-3500-theaters/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/11/barry-bill-hader.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Bill Hader's 'The Cat in the Hat' Removed From Over 3,500 Theaters
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Bill Hader’s New Fantasy Remake Removed From Over 3,500 Theaters</div>
+      
+      
+      <div class="summary">Warner Bros. and Disney are set to celebrate the record-breaking success of Dune: Part Three and Avengers: Doomsday this weekend. The two movies are poised to push the domestic box-office business past the $500 million mark, and the overall 2026 numb&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/lee-cronins-the-mummy-prime-video-top-10-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/05/copy-of-collider-template-2026-05-18t074448-902.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Lee Cronin's 'The Mummy' Cracks Prime Video's Top 10
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: ‘Evil Dead Rise’ Director’s Very R-Rated Horror Movie Cracks Prime Video’s Top 10</div>
+      
+      
+      <div class="summary">The family in Lee Cronin’s The Mummy gets the phone call they’ve been waiting eight years for. Their daughter, who disappeared in Egypt when she was a child, has been found...alive. By then, the family is living in New Mexico, and the little girl the&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/last-of-us-part-2-free-dlc-download-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2023/01/the-last-of-us-part-2-ellie-with-rifle.jpg?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The Last Of Us Part 2 Has Special DLC You Might've Missed
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">It has been six years since the launch of The Last of Us Part II, and with the Naughty Dog title still proving divisive to this day, it is no wonder that many fans want to see the story continue to tie up any loose ends.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/mayday-streaming-hit-100-days-apple-tv-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/sharedimages/2026/08/mayday-poster.jpg?q=49&fit=contain&w=480&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Kenneth Branagh's 'Mayday' Surpasses 'Top Gun' on Apple TV Charts
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Forget ‘Top Gun,’ This Military Action Hit Is Taking Over Apple TV</div>
+      
+      
+      <div class="summary">This Christmas, the doors to Hogwarts open once more as HBO's Harry Potter adaptation finally debuts. Season 1: The Philosopher's Stone sees Dominic McLaughlin, Alastair Stout, and Arabella Stanton take the lead as the new Golden Trio, with the likes&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2346900/common-mistakes-people-make-setting-up-nas/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/4-common-mistakes-people-make-when-setting-up-a-nas/l-intro-1797355707.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            4 Common Mistakes People Make When Setting Up A NAS
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">4 Common Mistakes People Make When Setting Up A NAS Lost_in_the_Midwest/Shutterstock Are you sick of paying streaming services for access to movies you'll never own? Perhaps you're looking for a way to future-proof your CD collection and ensure you c&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/hulu-series-heatwave-cast-lea-seydoux/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/03/hulu-logo.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Léa Seydoux to Lead Hulu Thriller Series 'Heatwave'
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: James Bond and Dune Franchise Star Set for First-Ever TV Series at Hulu</div>
+      
+      
+      <div class="summary">Hulu's line-up in 2026 has been packed with highlights. This includes one last outing for Sydney (Ayo Edebiri), Richie (Ebon Moss-Bachrach), and Carmy (Jeremy Allen White) in the fifth and final season of Christopher Storer's The Bear; the return of &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/playstation-plus-free-100-hour-action-rpg-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/07/dragon-ball-new-goku-design-revealed.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            PlayStation Plus Adds Dragon Ball Xenoverse 2 as Free Monthly Game
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: PlayStation Plus Drops Free 100-Hour Action-RPG</div>
+      
+      
+      <div class="summary">PlayStation Plus has changed a lot over the years, offering subscribers more than just access to online multiplayer and a handful of free monthly games.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/avengers-doomsday-stark-solutions-ending-explained-marvel-comics-history/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2025/12/jg2_0709_43wz6qwi.jpeg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Polygon Readers' Top 10 Movies of 2026
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: 'Avengers: Doomsday’s Stark Solutions Easter Egg Goes Back to ’90s Marvel Comics</div>
+      
+      
+      <div class="summary">Avengers: Doomsday is finally out in theaters. The age of frenzied speculation has ended. Now we get to pick apart every stray detail for clues about what happened, what's next, and what it could mean for the future of the Marvel Cinematic Universe.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/chris-pratt-western-magnificent-seven-leaving-tubi-january-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2025/08/magnificent-seven-faraday-card-trick.jpg?q=49&fit=contain&w=1400&h=700&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Chris Pratt's 2016 'The Magnificent Seven' Leaves Amazon Prime Video Soon
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Say Goodbye to Chris Pratt and Denzel Washington’s Taylor Sheridan-Like Western</div>
+      
+      
+      <div class="summary">Chris Pratt is no stranger to franchises or sequels. He starred in several of them simultaneously only a few years ago, and is currently working on two — Super Mario Bros. and Garfield — at the same time. In a way, even the second season of his Prime&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/peanuts-charlie-brown-snoopy-christmas-present/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/snoopy-present-charlie-brown-1.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            71 Years Ago, Snoopy Made Himself Charlie Brown's Christmas Present
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Today, as part of the CSBG Advent Calendar and A Very Peanuts Christmas, we go back to 1955 to see Snoopy give himself as a present to Charlie Brown for Christmas.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/anya-taylor-joy-split-streaming-netflix-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/10/split.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Anya Taylor-Joy's 'Split' Is a Twisted Psychological Thriller Streaming on Netflix
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Anya Taylor-Joy’s Very Twisted Psychological Thriller Is Streaming on Netflix</div>
+      
+      
+      <div class="summary">The last few years have been relatively quiet for M. Night Shyamalan, who still holds his title as one of the greatest directors of all time.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/freida-mcfadden-the-witch-hardcover-fiction-bestseller/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/01/copy-of-collider-template-3-1.jpg?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Freida McFadden's 'The Witch' Climbs to Top 10 on Bestseller Chart
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: ‘The Housemaid’ Author’s Twisted New Fantasy Thriller Is Officially Climbing the Charts</div>
+      
+      
+      <div class="summary">Julia Barlow has already lost her job and her apartment by the time she moves into Pemberton, her family’s old estate in rural Massachusetts.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/new-free-steam-game-95-percent-positive-reviews/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/ss_5e043aa31fb3d42854f794403c6edf41ca6d33d0-1920x1080.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Free Steam Game 'Tugboat's Boneventure' Launches With 95% Positive Reviews
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: New Free Steam Game Lands With 95% Positive Reviews</div>
+      
+      
+      <div class="summary">Christmas is fast approaching and, as we all know, it is the most expensive time of the year. So, if you are looking for a hit game to get stuck into that also happens to be quite an underrated gem, then you will be interested to hear that a brand-ne&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/hogwarts-legacy-meets-it-takes-two-steam-free-game/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/discovery-of-magic-1.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Free Multiplayer RPG 'Discovery of Magic' Offers Harry Potter-Style Wizarding on Steam
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Hogwarts Legacy Meets It Takes Two In This Free Multiplayer Wizarding Sim</div>
+      
+      
+      <div class="summary">Hogwarts Legacy 2 didn't get a reveal at The Game Awards, in news that came as an understandable disappointment to its legion of fans. The original game proved to be an enormous success for Avalanche Studios and Warner Bros.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/square-enix-10-rated-jrpg-remake-2027-release/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/09/romancing-saga-3-destinies-united-gameplay-ellen-meteor-kick.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Square Enix Remaking 10/10 JRPG 'Romancing SaGa 3: Destinies United' for 2027
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Square Enix Is Officially Remaking A 10/10 JRPG In 2027</div>
+      
+      
+      <div class="summary">In 2027, Square Enix will officially release the remake of a 10/10 JRPG from the 1990s, and if you’re a fan of the company or the genre, you may want to mark your calendar. Next year is going to be huge for the genre, as several RPGs and JRPGs are pl&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/deep-impact-free-streaming-tubi/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/06/msddeim_ec005.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Deep Impact is better than Armageddon, and it's streaming for free on Tubi
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The release of both Avengers: Doomsday and Dune: Part Three on Dec. 18 promises to make this the biggest weekend in box office history.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/anne-hathaway-interstellar-movie-masterpiece-stream-apple-tv-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/mv5bntdkogjiogqtodaymc00yweylwjjmtmtmzvhmdgxnwyxntnhxkeyxkfqcgc-_v1_.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Anne Hathaway's 'Interstellar' Is a 10/10 Sci-Fi Masterpiece Now Streaming on Apple TV
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Anne Hathaway's Sci-Fi Movie That's Now A Streaming Hit On Apple TV Is A 10/10 Masterpiece</div>
+      
+      
+      <div class="summary">Anne Hathaway starred in a science fiction masterpiece that has become a streaming hit on Apple TV. Hathaway has built a career playing characters who rarely fit into one category.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/marvel-bringing-tarantula-back-spider-man-opposite/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/midnight-spider-man-3.png?q=49&fit=crop&w=750&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Marvel's 'Midnight Spider-Man' Introduces a Monstrous New Tarantula Design
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Marvel Is Bringing Back Spider-Man’s Dark Opposite With Monstrous New Design</div>
+      
+      
+      <div class="summary">Just like in Marvel Comics’ mainline Earth-616 universe, Dr. Otto Octavius and Norman Osborn appear to be Peter Parker’s two archnemeses in Midnight Spider-Man.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/severance-streaming-hit-apple-tv-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/04/apple-tv-logo-1.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Severance Season 2 Returns to Apple TV's Most-Watched List
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Apple TV’s ‘Black Mirror’ Replacement Officially Returns to Streaming Charts</div>
+      
+      
+      <div class="summary">Apple TV continues to cement its reputation as the go-to streamer for sci-fi shows. From the mind-bending Dark Matter and the history-altering For All Mankind to an adaptation of Hugh Howey's trilogy of Silo novels and Breaking Bad creator Vince Gill&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/naruto-shadow-rising-manga-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2019/09/Naruto-Shippuden-VS-Part-1-featured-image.jpg?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Naruto Officially Returns in 2027 With New Series by Masashi Kishimoto
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">2027 is shaping up to be an amazing year for Naruto fans. More than 12 years after Naruto's conclusion, series creator Masashi Kishimoto is returning to Weekly Shonen Jump to tell a brand-new story about the knuckleheaded ninja.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/years-and-years-hbo-dystopian-sci-fi-thriller-perfect-weekend-binge/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/10/emma-thompson-as-vivienne-rook-in-years-and-years.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            HBO's 'Years and Years' Is a 6-Part Dystopian Sci-Fi Thriller Perfect for a Weekend Binge
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: HBO’s 6-Part Dystopian Sci-Fi Thriller Is The Perfect One-Night Weekend Binge</div>
+      
+      
+      <div class="summary">HBO’s 6-part dystopian sci-fi thriller follows a British family through 15 years of political turmoil and technological change in one gripping binge.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/naruto-25th-anniversary-special-announcement/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/naruto-25th-anniversary-anime-special.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            13 Years Later, Naruto’s Anime Is Officially Returning With New Series
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">It's been nearly a decade since Naruto and Hinata's wedding brought Naruto: Shippuden to a close in March 2017, and the knucklehead ninja is finally getting another TV anime of his own.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/behind-her-eyes-netflix-psychological-thriller-bestselling-novel-genre-blending/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/behind-her-eyes-netflix.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Netflix's 'Behind Her Eyes' Is a 6-Part Psychological Thriller Based on a Bestseller
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Netflix’s 6-Part Psychological Thriller Based On A Bestseller Is Genre Blending Done Right</div>
+      
+      
+      <div class="summary">Netflix’s 6-part psychological thriller based on a bestselling novel deftly combines domestic drama, psychological suspense, and supernatural horror.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://thedirect.com/article/daredevil-born-again-season-3-mcu-footage-krysten-ritter-mike-colter-finn-jones-marvel-netflix" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://images.thedirect.com/media/article_full/daredevil-born-season-1.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">The Direct</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            'Daredevil: Born Again Season 3' Makes MCU History With First Footage — Featuring Krysten Ritter, Mike Colter, and Finn Jones' Marvel Netflix Superheroes
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">At New York Comic Con in October, Charlie Cox, Krysten Ritter, and Finn Jones stepped onto the stage to share exclusive footage for the final season of Daredevil: Born Again after Matt Murdock had outed himself as Daredevil to convict Vincent D’Onofr&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+</main>
+
+
+<div class="pagination">
+  
+    
+      <a href="https://clickbust.cybr.fi/page/6.html">&laquo; Newer</a>
+    
+  
+
+  
+    
+      <a href="https://clickbust.cybr.fi/">1</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/2.html">2</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/3.html">3</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/4.html">4</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/5.html">5</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/6.html">6</a>
+    
+  
+    
+      <span class="current">7</span>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/8.html">8</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/9.html">9</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/10.html">10</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/11.html">11</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/12.html">12</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/13.html">13</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/14.html">14</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/15.html">15</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/16.html">16</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/17.html">17</a>
+    
+  
+
+  
+    <a href="https://clickbust.cybr.fi/page/8.html">Older &raquo;</a>
+  
+</div>
+
+
+</div>
+
+<footer>
+  <p>Powered by <a href="https://github.com/paulkoan/clickbust">Clickbust</a> · All articles link to original sources</p>
+</footer>
+</body>
+</html>

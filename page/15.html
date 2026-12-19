@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clickbust — Rewritten Headlines</title>
+<meta name="description" content="Clickbait-free headlines from your favourite sites">
+<meta name="robots" content="index, follow">
+<meta name="google-site-verification" content="HrPazGiSD1g-kaGJxhzL6YpOUAYGMlK4_nvy_uz4QAo" />
+<link rel="icon" type="image/png" href="https://www.google.com/s2/favicons?domain=cybr.fi&sz=32">
+
+<!-- Google Discover / News meta -->
+<meta property="og:title" content="Clickbust — Rewritten Headlines">
+<meta property="og:description" content="Clickbait-free headlines from your favourite sites">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://clickbust.cybr.fi">
+<meta property="og:image" content="https://clickbust.cybr.fi/assets/og-default.svg">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="Clickbust — Rewritten Headlines" href="https://clickbust.cybr.fi/feed.xml">
+
+<!-- JSON-LD Site schema for Google Discover -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Clickbust \u2014 Rewritten Headlines",
+  "url": "https://clickbust.cybr.fi",
+  "description": "Clickbait-free headlines from your favourite sites",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Paul Murphy",
+    "url": "https://clickbust.cybr.fi",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://clickbust.cybr.fi/assets/og-default.svg"
+    }
+  },
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": "https://clickbust.cybr.fi?q={search_term_string}"
+    },
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #0f0f0f;
+    color: #e0e0e0;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  header {
+    text-align: center;
+    padding: 40px 0 30px;
+    border-bottom: 1px solid #1e1e2e;
+    margin-bottom: 30px;
+  }
+  header h1 { font-size: 1.8rem; color: #fff; margin-bottom: 8px; }
+  header p { color: #888; font-size: 0.9rem; }
+  .nav-links { margin-top: 12px; }
+  .nav-links a {
+    color: #7c5cfc;
+    text-decoration: none;
+    font-size: 0.85rem;
+    margin: 0 8px;
+  }
+  .nav-links a:hover { text-decoration: underline; }
+  .preferred-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    color: #7c5cfc;
+    border: 1px solid #3a3a5c;
+    padding: 10px 22px;
+    border-radius: 24px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .preferred-source:hover {
+    border-color: #7c5cfc;
+    background: rgba(124, 92, 252, 0.08);
+  }
+  .preferred-source .icon { font-size: 1rem; }
+  .preferred-source .hint {
+    display: block;
+    color: #666;
+    font-size: 0.7rem;
+    font-weight: 400;
+    margin-top: 1px;
+  }
+  .article-card {
+    display: block;
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+    border: 1px solid #2a2a4a;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    color: inherit;
+  }
+  .article-card:hover { border-color: #7c5cfc; }
+  .article-card .card-inner {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  .article-card .card-thumb {
+    flex-shrink: 0;
+    width: 160px;
+    height: 100px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #2a2a4a;
+  }
+  @media (max-width: 600px) {
+    .article-card .card-inner { flex-direction: column; }
+    .article-card .card-thumb { width: 100%; height: auto; aspect-ratio: 16/9; }
+  }
+  .article-card .card-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .article-card .card-body { flex: 1; min-width: 0; }
+  .article-card h2 { font-size: 1.15rem; margin-bottom: 8px; line-height: 1.4; }
+  .article-card h2 .clickable-title { color: #e0e0e0; }
+  .article-card p.meta {
+    color: #666;
+    font-size: 0.8rem;
+    margin-bottom: 8px;
+  }
+  .article-card p.meta .site-tag {
+    display: inline-block;
+    background: #2a2a4a;
+    padding: 2px 8px;
+    border-radius: 10px;
+    color: #aaa;
+    font-size: 0.75rem;
+  }
+  .article-card .summary {
+    color: #999;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .article-card .clickbait-badge {
+    display: inline-block;
+    background: #3a1a1a;
+    color: #ff6b6b;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-left: 6px;
+  }
+  .original-title {
+    color: #666;
+    font-size: 0.8rem;
+    text-decoration: line-through;
+    margin-top: 6px;
+  }
+  footer {
+    text-align: center;
+    padding: 30px 0;
+    color: #555;
+    font-size: 0.8rem;
+  }
+  footer a { color: #7c5cfc; text-decoration: none; }
+  .stats {
+    text-align: center;
+    color: #666;
+    font-size: 0.85rem;
+    margin-bottom: 20px;
+  }
+  .site-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+  .site-card {
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    border: 1px solid #2a2a4a;
+    text-align: center;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    display: block;
+    color: inherit;
+  }
+  .site-card:hover { border-color: #7c5cfc; }
+  .site-card img {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+  .site-card h2 { font-size: 1.2rem; color: #fff; margin-bottom: 4px; }
+  .site-card p { color: #888; font-size: 0.85rem; }
+  .recent-section h3 {
+    font-size: 1rem;
+    color: #888;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: 24px 0;
+    font-size: 0.85rem;
+  }
+  .pagination a, .pagination span {
+    padding: 6px 12px;
+    border-radius: 6px;
+    color: #7c5cfc;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .pagination a:hover { background: rgba(124, 92, 252, 0.1); }
+  .pagination .current {
+    background: #7c5cfc;
+    color: #fff;
+    font-weight: 600;
+  }
+  .pagination .disabled { color: #444; pointer-events: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Clickbust — Rewritten Headlines</h1>
+  <p>Clickbait-free headlines from your favourite sites</p>
+  <div class="nav-links">
+    <a href="https://clickbust.cybr.fi/notes/">Notes</a>
+    <a href="https://clickbust.cybr.fi/about.html">About</a>
+  </div>
+  <div style="margin-top: 16px;">
+    <a href="https://google.com/preferences/source?q=clickbust.cybr.fi" class="preferred-source" target="_blank" rel="noopener">
+      <span class="icon">+</span>
+      <span>
+        Add Clickbust as preferred source
+        <span class="hint">Follow clickbust.cybr.fi in Google Discover to get clickbait-free headlines</span>
+      </span>
+    </a>
+  </div>
+</header>
+
+<div class="stats">
+  30 articles shown · 500 total · 9 sites · Generated 2026-12-19 20:06 UTC
+</div>
+
+<div class="site-grid">
+
+  <a href="/bgr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.bgr.com&sz=64" alt="" width="48" height="48">
+    <h2>BGR</h2>
+    <p>30 articles</p>
+  </a>
+
+  <a href="/cbr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.cbr.com&sz=64" alt="" width="48" height="48">
+    <h2>CBR</h2>
+    <p>112 articles</p>
+  </a>
+
+  <a href="/collider.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=collider.com&sz=64" alt="" width="48" height="48">
+    <h2>Collider</h2>
+    <p>96 articles</p>
+  </a>
+
+  <a href="/giant-freakin-robot.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.giantfreakinrobot.com&sz=64" alt="" width="48" height="48">
+    <h2>Giant Freakin Robot</h2>
+    <p>8 articles</p>
+  </a>
+
+  <a href="/looper.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.looper.com&sz=64" alt="" width="48" height="48">
+    <h2>Looper</h2>
+    <p>17 articles</p>
+  </a>
+
+  <a href="/movieweb.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.movieweb.com&sz=64" alt="" width="48" height="48">
+    <h2>Movieweb</h2>
+    <p>51 articles</p>
+  </a>
+
+  <a href="/polygon.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.polygon.com&sz=64" alt="" width="48" height="48">
+    <h2>Polygon</h2>
+    <p>38 articles</p>
+  </a>
+
+  <a href="/screenrant.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=screenrant.com&sz=64" alt="" width="48" height="48">
+    <h2>ScreenRant</h2>
+    <p>132 articles</p>
+  </a>
+
+  <a href="/the-direct.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=thedirect.com&sz=64" alt="" width="48" height="48">
+    <h2>The Direct</h2>
+    <p>16 articles</p>
+  </a>
+
+</div>
+
+<div class="recent-section">
+<h3>Recent Articles</h3>
+
+<main>
+
+<a href="https://thedirect.com/article/james-gunn-the-batman-matt-reeves-superman-2" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://images.thedirect.com/media/article_full/1000015089.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">The Direct</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            James Gunn Addresses Rumors Of "Beef" With The Batman Director Matt Reeves — And Shares A Disappointing Superman 2 Update
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">DC Studios co-CEO James Gunn dismissed rumors about his friction with The Batman director Matt Reeves while also tempering expectations for the 2027 Superman sequel, Man of Tomorrow. The reported tension between Gunn and Reeves was fueled by a Decemb&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/frisco-king-paramount-plus-rotten-tomatoes-score/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/frisco-king-lee-and-teddy.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Taylor Sheridan's Frisco King Gets Mixed Reviews, 43% RT Score
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Taylor Sheridan's New Crime Thriller Gets Unfortunate Verdict From Critics</div>
+      
+      
+      <div class="summary">Taylor Sheridan's latest crime thriller, Frisco King, debuts on Paramount+ on Friday, Dec. 18. The Tulsa King spinoff starring Samuel L. Jackson has received mixed reviews from critics.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/dune-movie-book-story-world-characters-spice-explained/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/04/3ab5b79c-d604-4e9e-ba1d-8a62e8cf5247.jpeg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Dune Story & World Explained: Characters, Spice, Sandworms & Everything You Need To Understand The Movies
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Denis Villeneuve’s Dune saga brings Frank Herbert's books to the big screen, and the seminal sci-fi story is so rich that many of its characters, features, and themes require further explanation.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.looper.com/2348773/avengers-doomsday-easter-eggs-marvel/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.looper.com/img/gallery/avengers-doomsday-easter-eggs-only-hardcore-marvel-fans-noticed/l-intro-1797443501.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Looper</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Avengers: Doomsday Easter Eggs Only Hardcore Marvel Fans Noticed
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Avengers: Doomsday Easter Eggs Only Hardcore Marvel Fans Noticed Static Media Contains spoilers for "Avengers: Doomsday" "Avengers: Doomsday" isn't just the culmination of the movies that have come out post-"Avengers: Endgame.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2348998/ewan-mcgregor-eva-green-sci-fi-movie-perfect-sense-stream-free/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/ewan-mcgregor-and-eva-greens-forgotten-sci-fi-movie-is-streaming-for-free/l-intro-1797508063.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Perfect Sense: Ewan McGregor and Eva Green's Sci-Fi Movie Is Streaming Free on Philo
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Ewan McGregor And Eva Green's Forgotten Sci-Fi Movie Is Streaming For Free</div>
+      
+      
+      <div class="summary">Ewan McGregor And Eva Green's Forgotten Sci-Fi Movie Is Streaming For Free While there's no shortage of sci-fi movies about the end of the world, few approach the apocalypse quite like director David Mackenzie's 2011 film "Perfect Sense.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/avengers-doomsday-easter-eggs/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/12/copy-of-feature-images-13.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            'Avengers: Doomsday's 24 Biggest Easter Eggs & References
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">This list contains spoilers for Avengers: Doomsday. The countdown is over, and Avengers: Doomsday has finally hit theaters.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/sci-fi-shows-that-only-get-better-with-each-season/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/fringe.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            9 Sci-Fi Shows That Only Get Better With Each Season (#1 Is A Masterpiece)
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">All too often, a show starts off strong only to overstay its welcome, rehashing similar stories over and over, manufacturing conflict that feels forced, and relegating its characters to tropes rather than unique, multifaceted individuals.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/greatest-dragon-ball-z-sagas-ranked/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/07/gohan-vs-cell-battle-in-dragon-ball-z.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Greatest Dragon Ball Z Sagas, Ranked Once and for All
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Very few anime can boast about having many memorable story arcs like Dragon Ball Z. The show had no problem raising the stakes and introducing formidable enemies, from Goku's first fight against the Saiyans to his last fight against Majin Buu.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/dune-3-opening-day-box-office/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/timothee-chalamet-as-paul-atreides-in-dune-part-three.jpeg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Dune 3 Suffers Opening-Day Box Office Setback With Key Overseas Release Canceled
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The release of Denis Villeneuve’s Dune: Part Three in China could be at risk due to a seemingly innocuous comment by the movie’s costume designer. China’s Film Bureau reportedly said a “red line” had been crossed.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/band-of-brothers-replacement-prime-video-the-narrow-road-to-the-deep-north/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2025/04/the-narrow-road-to-the-deep-north-episode-4-jacob-elordi-reagan-mannix-show-kasamatsu.jpg?q=49&fit=contain&w=2000&h=1000&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Prime Video's 'The Narrow Road to the Deep North' Beats 'Band of Brothers' at Its Own Game
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Prime Video’s 5-Part WWII Miniseries Beats ‘Band of Brothers’ at Its Own Game</div>
+      
+      
+      <div class="summary">Band of Brothers made the bonds between soldiers the heart of a World War II miniseries. Prime Video’s The Narrow Road to the Deep North takes that idea further by showing how the men who keep one another alive in captivity can leave a survivor grapp&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.giantfreakinrobot.com/ent/joel-kinnaman-robocop-remake-mistake.html" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.giantfreakinrobot.com/wp-content/uploads/2023/12/robocop-2014.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Giant Freakin Robot</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Joel Kinnaman: 2014 RoboCop Remake Failed to Capture Original's Satire
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: The One Thing The RoboCop Remake Got Wrong, According To Its Star</div>
+      
+      
+      <div class="summary">What kind of satire from the original RoboCop is Joel Kinnaman alluding to? Take your pick… RoboCop’s over-the-top violence and guns-blazing approach to crimefighting served to satirize the popularity of films like Dirty Harry.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.giantfreakinrobot.com/ent/scifi/joel-kinnaman-robocop-remake-mistake.html" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.giantfreakinrobot.com/wp-content/uploads/2024/04/Robocop-2014-Joel-Kinneman.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Giant Freakin Robot</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            RoboCop Remake Star Joel Kinnaman Critiques Lack of Satire
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: The One Thing The RoboCop Remake Got Wrong, According To Its Star</div>
+      
+      
+      <div class="summary">What kind of satire from the original RoboCop is Joel Kinnaman alluding to? Take your pick… RoboCop’s over-the-top violence and guns-blazing approach to crimefighting served to satirize the popularity of films like Dirty Harry.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/true-detective-has-nothing-on-twin-peaks/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/11/twin-peaks.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Twin Peaks: The 48-Episode Psychological Thriller That True Detective Can't Top
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: True Detective Has Nothing On This 48-Episode Psychological Thriller Masterpiece</div>
+      
+      
+      <div class="summary">While True Detective season 1 might be frequently cited as one of the greatest psychological thriller shows of all time, an iconic ABC show laid out the blueprint for the HBO hit decades earlier.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/dune-3-prescience-guild-navigator-explainer/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/alia-anya-talyor-joy-sits-next-to-paul-atreides-timothee-chalamet-in-dune-part-3.jpeg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Dune 3’s Guild Navigator Explained: How Prescience Works and Why It Looks So Weird
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Denis Villeneuve’s Dune: Part Three opens with Paul Atreides (Timothée Chalamet) at the height of his power. He is worshiped as god emperor by people across the galaxy. He has spent 19 years eliminating almost all opposition to his rule with his Frem&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/street-fighter-2026-4k-blu-ray-release/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/12/jason-momoa-at-the-london-photocall-for-street-fighter.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Street Fighter Reboot with Jason Momoa & Roman Reigns Gets 4K Blu-ray Release Feb 9, 2027
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Jason Momoa & Roman Reigns' 119-Minute Action Movie Sets New Release After Scoring Solid RT Score</div>
+      
+      
+      <div class="summary">Jason Momoa has spent the past decade turning his physical prowess into franchise gold, jumping from Game of Thrones and Aquaman to big-screen heavy hitters like Dune and Fast X. Whether he is anchoring a comic-book blockbuster or stealing scenes as &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/national-lampoons-christmas-vacation-cousin-eddie-best-quotes/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/12/movieweb-image-85.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Cousin Eddie's 8 Best Quotes From 'National Lampoon's Christmas Vacation'
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Since its 1989 release, National Lampoon's Christmas Vacation has become a holiday must-watch. The comedy follows Clark Griswold (Chevy Chase) as he tries to create the best Christmas for his family.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/on-the-record-collider-first-backstage-pre-show-interview-andrew-gower-gustaffson/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/12/andrew-gower-debbie-ellis-sound-check.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Collider Officially Brings Its Music-Focused Series 'On the Record' Backstage With Gustaffson
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">For the past year, Collider's Michael Zimmermann has been hanging out at a local record shop in New York and talking tracks with stars for our video series, On the Record.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/57-seconds-sci-fi-thriller-prime-video-success-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/anton-morgan-freeman-and-franklin-josh-hutcherson-in-57-seconds.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            57 Seconds, Starring Morgan Freeman, Becomes Global Streaming Hit 3 Years Later
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Morgan Freeman's 99-Minute Time-Travel Thriller Is a Global Streaming Hit 3 Years Later</div>
+      
+      
+      <div class="summary">Morgan Freeman is one of the most prolific actors. Known for films like Driving Miss Daisy, The Shawshank Redemption, Se7en, Invictus, Now You See Me, and more, he's earned multiple accolades and a loyal fanbase. Now, his forgotten 2023 sci-fi thrill&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/japan-most-anticipated-winter-2027-anime-ranked/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/weekly_shonen_jump_issue_4_5_2024.jpg?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Japan's 10 Most Anticipated Anime of Winter 2027, Officially Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Even though the Winter 2027 broadcast slate is weeks away from airing, Japanese viewers have already crowned their top anime series for the upcoming season.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/marvel-doctor-doom-midnight-fantastic-four-character-design/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/09/doctor-doom-on-the-poster-for-avengers-doomsday.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Marvel Officially Reveals Doctor Doom's Terrifying New Design
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Robert Downey Jr. may be ready to make his debut as Victor von Doom in Marvel's Avengers: Doomsday — but the publisher is already moving on to a terrifying new version of the character. Doctor Doom's latest appearance in Marvel Comics gives fans a lo&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/fantasy-book-magic-systems-built-on-words-list/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/talesfromearthsea_movie.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            5 Fantasy Book Magic Systems Built on Words, Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Fantasy as a genre often, but not always, uses magic and systems of magic within its stories. There are thousands of different ways that magic is portrayed in fantasy, but two of the most foundational parts of a system are rules and a source.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/cbs-matlock-season-3-trailer/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/sharedimages/2026/03/matlock-poster.jpg?q=49&fit=contain&w=480&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            CBS' 'Matlock' Season 3 Trailer: Kathy Bates Returns
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: CBS’ 10/10 ‘Lincoln Lawyer’ Replacement Returns in First Season 3 Trailer</div>
+      
+      
+      <div class="summary">This article covers a developing story. Continue to check back with us as we will be adding more information as it becomes available.CBS's primetime slate has officially taken off for the holiday, but the network has built up what will be an eventful&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/vampire-party-survivors-dev-poncle-free-game-steam/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/vampire-party-poncle-steam.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Vampire Party: Free Vampire Survivors Spinoff Is a 4-Player Party Game
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Mario Party Meets Vampire Survivors in a Surprise Free Party Game</div>
+      
+      
+      <div class="summary">Poncle released Vampire Survivors in 2022, captivating the world with its "just one more run" "bullet heaven" gameplay. For a mere $3.74, players got to roam the map for 30 minutes, controlling characters that throw and shoot all sorts of weapons at &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/video/the-3ds-helped-amber-glenn-chase-her-dreams/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/the-3ds-helped-amber-glenn-chase-her-dreams.png?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The 3DS helped Amber Glenn chase her dreams
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The 3DS helped Amber Glenn chase her dreams By Read Story Interested in seeing more? Browse Our Content window.websiteUser = null; window.batchSize = 26; window.childBatchSize = 6; window.allowNewComments = true window.sortOrder = 'ASC'; window.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/man-of-tomorrow-james-gunn-trailer-details/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/06/mcdsupe_wb039.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            James Gunn Addresses First 'Man of Tomorrow' Trailer 7 Months Ahead of Release
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">With Marvel Studios finally bringing Earth's Mightiest Heroes back to the big screen in Avengers: Doomsday, attention is turning to DC Studios' next major theatrical release.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/batman-justice-for-all-comic-john-jackson-miller/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/12/9798217302581-1.avif?q=70&fit=crop&w=750&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            DC Comics Announces 'Batman: Justice for All' Prose Novel by John Jackson Miller
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: New Batman Sci-Fi Release Officially Confirmed by DC Comics</div>
+      
+      
+      <div class="summary">A comet is headed back toward Earth, and people have good reason to dread seeing it again. Every 84 years, it turns up around the time civilization descends into violence.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/dune-part-three-pulled-screenings-china/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/12/timothee-chalamet-dune-3.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            'Dune: Part Three' Pulled From Nearly 100 Screenings Ahead of Major International Release
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">As Dune: Part Three heads toward a franchise-best weekend at the box office, it faces an unexpected setback that could change the course of its momentum.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/the-hunting-wives-show-netflix-views/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/11/hunting_208_unit_03601rc.jpg?q=49&fit=contain&w=2560&h=1440&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The Hunting Wives Tops Streaming Charts with 1.7 Billion Minutes Viewed on Netflix
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Netflix's R-Rated Crime Thriller Is The Biggest Series On Streaming With 1.7 Billion Minutes Viewed</div>
+      
+      
+      <div class="summary">Netflix carries a deep lineup of popular crime series, spanning psychological thrillers, cartel dramas, and true-crime adaptations.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/the-apothecary-diaries-season-3-episode-12-review-spoilers/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/maomao-in-the-courtyard-preparing-to-kiss-jinshi.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The Apothecary Diaries Mid-Season 3 Finale Finally Delivers What Fans Have Been Waiting For
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Across the Fall 2026 anime season, I have noted more than once in my episode reviews of The Apothecary Diaries Season 3, Cour 1, that the pacing felt slower than previous seasons.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.looper.com/2348798/avengers-movie-villains-ranked/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.looper.com/img/gallery/every-avengers-movie-villain-ranked-including-doctor-doom/l-intro-1797399685.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Looper</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Every Avengers Movie Villain Ranked (Including Doctor Doom)
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Every Avengers Movie Villain Ranked (Including Doctor Doom) Static Media/Marvel Contains spoilers for "Avengers: Doomsday" The Avengers have faced a lot more villains in the comics than they have in the Marvel Cinematic Universe, but with five films &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+</main>
+
+
+<div class="pagination">
+  
+    
+      <a href="https://clickbust.cybr.fi/page/14.html">&laquo; Newer</a>
+    
+  
+
+  
+    
+      <a href="https://clickbust.cybr.fi/">1</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/2.html">2</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/3.html">3</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/4.html">4</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/5.html">5</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/6.html">6</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/7.html">7</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/8.html">8</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/9.html">9</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/10.html">10</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/11.html">11</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/12.html">12</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/13.html">13</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/14.html">14</a>
+    
+  
+    
+      <span class="current">15</span>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/16.html">16</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/17.html">17</a>
+    
+  
+
+  
+    <a href="https://clickbust.cybr.fi/page/16.html">Older &raquo;</a>
+  
+</div>
+
+
+</div>
+
+<footer>
+  <p>Powered by <a href="https://github.com/paulkoan/clickbust">Clickbust</a> · All articles link to original sources</p>
+</footer>
+</body>
+</html>

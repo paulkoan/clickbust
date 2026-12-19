@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clickbust — Rewritten Headlines</title>
+<meta name="description" content="Clickbait-free headlines from your favourite sites">
+<meta name="robots" content="index, follow">
+<meta name="google-site-verification" content="HrPazGiSD1g-kaGJxhzL6YpOUAYGMlK4_nvy_uz4QAo" />
+<link rel="icon" type="image/png" href="https://www.google.com/s2/favicons?domain=cybr.fi&sz=32">
+
+<!-- Google Discover / News meta -->
+<meta property="og:title" content="Clickbust — Rewritten Headlines">
+<meta property="og:description" content="Clickbait-free headlines from your favourite sites">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://clickbust.cybr.fi">
+<meta property="og:image" content="https://clickbust.cybr.fi/assets/og-default.svg">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="Clickbust — Rewritten Headlines" href="https://clickbust.cybr.fi/feed.xml">
+
+<!-- JSON-LD Site schema for Google Discover -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Clickbust \u2014 Rewritten Headlines",
+  "url": "https://clickbust.cybr.fi",
+  "description": "Clickbait-free headlines from your favourite sites",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Paul Murphy",
+    "url": "https://clickbust.cybr.fi",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://clickbust.cybr.fi/assets/og-default.svg"
+    }
+  },
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": "https://clickbust.cybr.fi?q={search_term_string}"
+    },
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #0f0f0f;
+    color: #e0e0e0;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  header {
+    text-align: center;
+    padding: 40px 0 30px;
+    border-bottom: 1px solid #1e1e2e;
+    margin-bottom: 30px;
+  }
+  header h1 { font-size: 1.8rem; color: #fff; margin-bottom: 8px; }
+  header p { color: #888; font-size: 0.9rem; }
+  .nav-links { margin-top: 12px; }
+  .nav-links a {
+    color: #7c5cfc;
+    text-decoration: none;
+    font-size: 0.85rem;
+    margin: 0 8px;
+  }
+  .nav-links a:hover { text-decoration: underline; }
+  .preferred-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    color: #7c5cfc;
+    border: 1px solid #3a3a5c;
+    padding: 10px 22px;
+    border-radius: 24px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .preferred-source:hover {
+    border-color: #7c5cfc;
+    background: rgba(124, 92, 252, 0.08);
+  }
+  .preferred-source .icon { font-size: 1rem; }
+  .preferred-source .hint {
+    display: block;
+    color: #666;
+    font-size: 0.7rem;
+    font-weight: 400;
+    margin-top: 1px;
+  }
+  .article-card {
+    display: block;
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+    border: 1px solid #2a2a4a;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    color: inherit;
+  }
+  .article-card:hover { border-color: #7c5cfc; }
+  .article-card .card-inner {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  .article-card .card-thumb {
+    flex-shrink: 0;
+    width: 160px;
+    height: 100px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #2a2a4a;
+  }
+  @media (max-width: 600px) {
+    .article-card .card-inner { flex-direction: column; }
+    .article-card .card-thumb { width: 100%; height: auto; aspect-ratio: 16/9; }
+  }
+  .article-card .card-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .article-card .card-body { flex: 1; min-width: 0; }
+  .article-card h2 { font-size: 1.15rem; margin-bottom: 8px; line-height: 1.4; }
+  .article-card h2 .clickable-title { color: #e0e0e0; }
+  .article-card p.meta {
+    color: #666;
+    font-size: 0.8rem;
+    margin-bottom: 8px;
+  }
+  .article-card p.meta .site-tag {
+    display: inline-block;
+    background: #2a2a4a;
+    padding: 2px 8px;
+    border-radius: 10px;
+    color: #aaa;
+    font-size: 0.75rem;
+  }
+  .article-card .summary {
+    color: #999;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .article-card .clickbait-badge {
+    display: inline-block;
+    background: #3a1a1a;
+    color: #ff6b6b;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-left: 6px;
+  }
+  .original-title {
+    color: #666;
+    font-size: 0.8rem;
+    text-decoration: line-through;
+    margin-top: 6px;
+  }
+  footer {
+    text-align: center;
+    padding: 30px 0;
+    color: #555;
+    font-size: 0.8rem;
+  }
+  footer a { color: #7c5cfc; text-decoration: none; }
+  .stats {
+    text-align: center;
+    color: #666;
+    font-size: 0.85rem;
+    margin-bottom: 20px;
+  }
+  .site-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+  .site-card {
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    border: 1px solid #2a2a4a;
+    text-align: center;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    display: block;
+    color: inherit;
+  }
+  .site-card:hover { border-color: #7c5cfc; }
+  .site-card img {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+  .site-card h2 { font-size: 1.2rem; color: #fff; margin-bottom: 4px; }
+  .site-card p { color: #888; font-size: 0.85rem; }
+  .recent-section h3 {
+    font-size: 1rem;
+    color: #888;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: 24px 0;
+    font-size: 0.85rem;
+  }
+  .pagination a, .pagination span {
+    padding: 6px 12px;
+    border-radius: 6px;
+    color: #7c5cfc;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .pagination a:hover { background: rgba(124, 92, 252, 0.1); }
+  .pagination .current {
+    background: #7c5cfc;
+    color: #fff;
+    font-weight: 600;
+  }
+  .pagination .disabled { color: #444; pointer-events: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Clickbust — Rewritten Headlines</h1>
+  <p>Clickbait-free headlines from your favourite sites</p>
+  <div class="nav-links">
+    <a href="https://clickbust.cybr.fi/notes/">Notes</a>
+    <a href="https://clickbust.cybr.fi/about.html">About</a>
+  </div>
+  <div style="margin-top: 16px;">
+    <a href="https://google.com/preferences/source?q=clickbust.cybr.fi" class="preferred-source" target="_blank" rel="noopener">
+      <span class="icon">+</span>
+      <span>
+        Add Clickbust as preferred source
+        <span class="hint">Follow clickbust.cybr.fi in Google Discover to get clickbait-free headlines</span>
+      </span>
+    </a>
+  </div>
+</header>
+
+<div class="stats">
+  30 articles shown · 500 total · 9 sites · Generated 2026-12-19 20:06 UTC
+</div>
+
+<div class="site-grid">
+
+  <a href="/bgr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.bgr.com&sz=64" alt="" width="48" height="48">
+    <h2>BGR</h2>
+    <p>30 articles</p>
+  </a>
+
+  <a href="/cbr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.cbr.com&sz=64" alt="" width="48" height="48">
+    <h2>CBR</h2>
+    <p>112 articles</p>
+  </a>
+
+  <a href="/collider.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=collider.com&sz=64" alt="" width="48" height="48">
+    <h2>Collider</h2>
+    <p>96 articles</p>
+  </a>
+
+  <a href="/giant-freakin-robot.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.giantfreakinrobot.com&sz=64" alt="" width="48" height="48">
+    <h2>Giant Freakin Robot</h2>
+    <p>8 articles</p>
+  </a>
+
+  <a href="/looper.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.looper.com&sz=64" alt="" width="48" height="48">
+    <h2>Looper</h2>
+    <p>17 articles</p>
+  </a>
+
+  <a href="/movieweb.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.movieweb.com&sz=64" alt="" width="48" height="48">
+    <h2>Movieweb</h2>
+    <p>51 articles</p>
+  </a>
+
+  <a href="/polygon.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.polygon.com&sz=64" alt="" width="48" height="48">
+    <h2>Polygon</h2>
+    <p>38 articles</p>
+  </a>
+
+  <a href="/screenrant.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=screenrant.com&sz=64" alt="" width="48" height="48">
+    <h2>ScreenRant</h2>
+    <p>132 articles</p>
+  </a>
+
+  <a href="/the-direct.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=thedirect.com&sz=64" alt="" width="48" height="48">
+    <h2>The Direct</h2>
+    <p>16 articles</p>
+  </a>
+
+</div>
+
+<div class="recent-section">
+<h3>Recent Articles</h3>
+
+<main>
+
+<a href="https://collider.com/batman-begins-michael-caine-alfred-best-quote/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2023/10/the-dark-knight-rises-2012-1.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Batman Begins' 'Why Do We Fall?' Remains Most Iconic Batman Movie Quote After 21 Years
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: 21 Years Later, No Batman Movie Has Ever Topped This Iconic Quote</div>
+      
+      
+      <div class="summary">Batman is a character who's been brought to life by different actors over the years, but no version has been as iconic as Christopher Nolan's.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/my-hero-academia-new-anime-movie-teaser/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2025/12/979d84a9-837f-43cc-a5a6-51bb644802b1.jpeg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            My Hero Academia Officially Returns With First Look at Brand-New Anime Movie
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Today's a great day to be a My Hero Academia fan. Over a year after the anime's final episode aired, a brand-new My Hero Academia theatrical movie was officially announced at Jump Festa 2027.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/dark-skies-tv-show-best-sci-fi-body-horror/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2025/12/a-man-being-attacked-by-alien-parasites-in-dark-skies.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            NBC's 'Dark Skies' Is a 19-Part Sci-Fi Thriller with Peak TV Body Horror
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: NBC’s Classic 19-Part Sci-Fi Thriller Features Peak TV Body Horror</div>
+      
+      
+      <div class="summary">One NBC sci-fi show from the ‘90s used its chilling premise to push the boundaries of small-screen scares, and scarred an entire generation of viewers in the process. The ‘90s were a fraught and frightening time for viewers who were tuning into the o&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/avengers-doomsday-movie-streaming-release-date-vod-disney-plus/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/doctor-doom-robert-downey-jr-in-avengers-doomsday.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            When Will 'Avengers: Doomsday' Come to Disney Plus Streaming, Blu-ray, and DVD?
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Robert Downey Jr. returns to the Marvel Cinematic Universe in Avengers: Doomsday, this time putting aside the Iron Man armor and donning the mask of Doctor Victor von Doom.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/playstation-plus-persona-5-royal-140-hour-rpg/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/06/niijima-s-palace-in-persona-5-royal.webp?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Persona 5 Royal Available Free on PlayStation Plus Extra and Premium
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: PlayStation Plus Gamers Can Claim A Free 140-Hour 10/10 JRPG Now</div>
+      
+      
+      <div class="summary">PlayStation Plus offers plenty of games that you can run through over the course of a weekend. With the holidays knocking on our doors, however, many of us might be looking to sink our teeth into a lengthy, grind-heavy RPG.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/a-discovery-of-witches-netflix-fantasy-epic-bestselling-trilogy-worldbuilding/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/teresa-palmer-in-a-discovery-of-witches.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            A Discovery of Witches: Netflix's 25-Episode Fantasy Epic Delivers Peak Worldbuilding
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Netflix’s 25-Episode Fantasy Epic Based On A Bestselling Trilogy Delivers Peak Worldbuilding</div>
+      
+      
+      <div class="summary">Netflix’s 25-episode fantasy epic based on a bestselling trilogy builds an immersive supernatural world through centuries of history and magical lore.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/jujutsu-kaisen-season-4-release-trailer/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/02/yuji-in-the-op-of-jujutsu-kaisen-the-culling-game-part-1.png?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Jujutsu Kaisen Season 4 Officially Confirms October 2027 Release With First Trailer
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Nearly a year after the announcement, Jujutsu Kaisen has finally confirmed when its fourth season will return. During the Jujutsu Kaisen Super Stage at Jump Festa 2027, held on Dec.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/jujutsu-kaisen-season-4-release-date-new-trailer/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/jujutsu-kaisen-season-4-trailer-still.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Jujutsu Kaisen Season 4 Drops Official Release Date And First Major Look
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Ever since Jujutsu Kaisen wrapped up the first half of the Culling Game in March 2026, MAPPA has been keeping fans in the dark about when the anime would return.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/sliders-syfy-series-deserves-modern-revival/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/04/sliders.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Sliders: Syfy's 88-Episode Multiverse Series Deserves a Modern Revival
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Syfy's 88-Episode Multiverse Series Deserves A Modern Revival</div>
+      
+      
+      <div class="summary">A sci-fi series that arrived too early to do justice to its killer premise, one SyFy series from the ‘90s now badly needs a revival to explore its fictional universe, or rather universes, in more detail.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/lord-of-the-rings-legolas-prequel-game-fan-reactions/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/screenshot-2026-12-14-235420-v1.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Lord Of The Rings Legolas Prequel Game Has Fans Seriously Excited
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The Game Awards were very successful this time around, and those who tuned in were generally in agreement that it was one of the best years we've had to date in terms of announcements and reveals.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/wheel-of-time-2027-return-war-of-dragon-psa/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/10/war-of-the-dragon-witch-in-white-with-hand-up.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Wheel of Time Board Game 'War of the Dragon' Releasing in 2027
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Wheel Of Time Will Officially Return In 2027's War Of The Dragon</div>
+      
+      
+      <div class="summary">Robert Jordan's Wheel of Time series is still one of the best fantasy series of all-time, and it remains hugely popular with a legion of fans as a result.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/from-the-earth-to-the-moon-tom-hanks-bryan-cranston-hbo-perfect-space-series/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/tom-hanks-from-earth-to-the-moon.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            From the Earth to the Moon: Tom Hanks & Bryan Cranston's HBO Space Epic
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Tom Hanks & Bryan Cranston’s 12-Episode HBO Space Epic Is Perfect From Start To Finish</div>
+      
+      
+      <div class="summary">Tom Hanks and Bryan Cranston’s 12-episode HBO space epic brings the rich history of NASA’s Apollo program to life through exceptional storytelling.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/tales-from-the-crypt-horror-masterpiece-must-watch/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/joe-pesci-kristen-amber-citron-and-jacqueline-alexandra-citron-in-the-tales-from-the-crypt-episode-split-personality.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            All 93 Episodes of HBO's 'Tales from the Crypt' Are Worth Watching
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: All 93 Episodes Of HBO’s R-Rated Horror Masterpiece Are Worth Watching</div>
+      
+      
+      <div class="summary">In recent years, HBO has delivered us horror masterpieces such as The Last of Us and Stephen King’s The Outsider, but the premium TV network’s history in the genre stretches all the way back to the 1980s.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/dungeon-crawler-carl-mobs-mordecai-expansion-release-psa/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/10/mobs-of-mordecai-1.avif?q=70&fit=crop&w=825&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Dungeon Crawler Carl: Mobs of Mordecai Miniature Set Available for Pre-Order
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Dungeon Crawler Carl: Mobs Of Mordecai Officially Available Now</div>
+      
+      
+      <div class="summary">With the ninth Dungeon Crawler Carl novel on the horizon, fans of the best-selling LitRPG are getting caught up with the adventures of titular Carl and his ex-girlfriend's cat, Princess Donut, as they conquer the World Dungeon as part of an intergala&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/fallout-unity-remake-original-game-fan-made/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/07/vault_boy-1.avif?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Fallout Unity Is A New Remake Of The Very First Fallout Game
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">With how busy Bethesda is, it's hard to believe they're going to get to any Elder Scrolls remakes anytime soon, much less Fallout.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://thedirect.com/article/netflix-willy-wonka-charlie-vs-the-chocolate-factory-movie-roald-dahl" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://images.thedirect.com/media/article_full/willy-wonka.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">The Direct</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            "Roald Dahl Wouldn't Like This": Willy Wonka Fans Are Roasting Netflix Over Its New 'Charlie Vs. The Chocolate Factory' Movie
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">When Roald Dahl authored Charlie and the Chocolate Factory in 1964, he had a specific vision in mind, one that even the 1971 film starring Gene Wilder struggled to capture in his view. Over the years, Dahl's stories have been adapted in several featu&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://thedirect.com/article/visionquest-todd-stashwick-paladin-concept-art" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://images.thedirect.com/media/article_full/visionquest-paladin-costume.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">The Direct</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            New 'VisionQuest' Concept Art Proves Todd Stashwick's Paladin Almost Looked Way Cooler
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Though Marvel Television's VisionQuest largely focused on White Vision's (Paul Bettany) journey to accept his identity as the true Vision, the show also introduced several relatively obscure Marvel Comics characters to mainstream audiences.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://thedirect.com/article/fallout-season-3-lucy-dad-hank-maclean" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://images.thedirect.com/media/article_full/fallout-season-3-lucy.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">The Direct</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Fallout Season 3 Confirms 1 Major Change To Lucy's Dad Hank MacLean
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Fallout Season 3 will officially give Kyle MacLachlan's Hank MacLean a major change that could change the trajectory of his character arc in the upcoming episodes. Hank has seen his fair share of twists and turns in Fallout's first two seasons.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/elder-scrolls-winterhold-2027-release-window/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/a087f40dcc714a01dbc3293ccd58a513.avif?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The Elder Scrolls Online: Winterhold Expansion Officially Releases in 2027
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: The Elder Scrolls: Winterhold Officially Releases 2027</div>
+      
+      
+      <div class="summary">It is safe to say that fans of The Elder Scrolls franchise have been a bit tense in recent years as, despite it first being announced back in 2018 alongside a very brief teaser trailer, The Elder Scrolls VI has still not received a release date, or e&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/dune-part-3-trilogy-perfect-better-than-godfather/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/11/dune_-part-three.jpg?q=70&fit=contain&w=750&h=422&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Dune: Part Three Borrows from The Godfather to Perfect Its Trilogy Conclusion
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: This 3-Part Space Opera Is the Perfect ‘Godfather’ Replacement</div>
+      
+      
+      <div class="summary">Dune: Part Three is one of the big success stories of this month, bringing Denis Villeneuve’s trilogy to a breathtaking conclusion as it delights theater audiences across the world.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/batman-knightfall-part-1-dark-knight-hbo-max-streaming-hit-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/07/batman-knightfall-part-one.jpg?q=49&fit=contain&w=750&h=422&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Batman: Knightfall Part 1 Is a Near-Perfect Thriller on HBO Max
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Forget 'The Dark Knight,' HBO Max's Near-Perfect Thriller Is the Perfect Replacement</div>
+      
+      
+      <div class="summary">Streaming now on HBO Max is the first chapter of a long-awaited adaptation of one of the best, most seminal, and iconic Batman comic book storylines of all time: Batman: Knightfall - Part 1: Knightfall, the first of a three-part animated trilogy adap&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/jacob-t-marley-a-christmas-carol-companion-book/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/12/a-christmas-carol-1971-marley.jpg?q=49&fit=contain&w=750&h=422&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Jacob T. Marley Novel Retells A Christmas Carol from Marley's Perspective
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: This Novel Spin on ‘A Christmas Carol’ Shifts the Focus From Scrooge to Marley</div>
+      
+      
+      <div class="summary">With the holidays in full swing and nearly upon us, many are likely revisiting Charles Dickens' A Christmas Carol.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/house-of-dragon-daemon-rouge-prince-return/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/house-of-dragons-daemon.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Daemon Targaryen Returns as Playable Character in Game of Thrones: Dragonfire
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: House Of The Dragon's Daemon Targaryen Officially Returns In Dragonfire's The Rogue Prince</div>
+      
+      
+      <div class="summary">House of the Dragon has had a really interesting production schedule, and it hasn't really done it any favors. The first season kicked off near the tail-end of 2022, and managed to bring back fans from the brink following the disastrous final season &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/avengers-doomsday-best-x-men-cameos-ranked/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/doomsday-cyclops.avif?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            9 Returning X-Men Movie Characters in 'Avengers: Doomsday,' Ranked From Wasted to Worth the Wait
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Marvel movie fandom didn’t begin with the Marvel Cinematic Universe. Eight years before Iron Man, the first X-Men movie was a huge success in its own right, earning nearly $300 million (which was a big win at the time).</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/dune-3-scytale-robert-pattinson-explained/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/robert-pattinson-as-scytale-staring-sinisterly-in-dune-3.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Robert Pattinson's Scytale In Dune 3: Face-Changing Powers & His Full Plan Explained
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Warning! This post contains SPOILERS for Dune: Part Three Robert Pattinson's performance in Denis Villeneuve's Dune franchise provides one of the most disturbing and darkly compelling antagonists.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/taylor-sheridan-hell-or-high-water-sicario-streaming-hbo-max-january-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2024/10/hell-or-high-water-ben-foster-chris-pine.jpg?q=70&fit=crop&w=825&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Hell or High Water Is Taylor Sheridan's Masterpiece Western
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Forget 'Sicario,' Taylor Sheridan's Western Is a Masterpiece From Start to Finish</div>
+      
+      
+      <div class="summary">2015’s Sicario was a global hit that brought Hollywood’s attention to screenwriter Taylor Sheridan, the future TV maestro behind Yellowstone and Tulsa King. However, the film that followed it, 2016’s Hell or High Water, is the finest testament to his&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/warcraft-tv-series-skydance-xbox/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2025/06/durotan-looks-depressed-in-world-of-warcraft-2016.jpg?q=70&fit=crop&w=825&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Warcraft TV Series in Development from Fallout Team and Xbox
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Fallout Team Partners With Xbox to Adapt Another Iconic RPG Into a TV Series</div>
+      
+      
+      <div class="summary">The Warcraft feature film has been hailed as an underrated video game adaptation by fans, but it was never able to get a sequel. Now, it's been revealed that a new on-screen adaptation of the hit franchise is in the works, but this time for the small&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/avengers-doomsday-three-latverian-witches-actors-confirmed/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/doctor-doom-with-the-latverian-witches-in-avengers-doomsday.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Who Played Avengers: Doomsday's 3 Latverian Witches Finally Revealed
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">This article contains major spoilers for Avengers: Doomsday.The identities of the three Latverian Witches in Avengers: Doomsday have been revealed. Robert Downey Jr. finally returns to the Marvel Cinematic Universe, but he's not Tony Stark this time.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/zendaya-movies-2026-ranked/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/12/dune_-part-three-2026-11.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Every Zendaya Movie of 2026, Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">You probably need an introduction to Zendaya in 2026 about as much as you'd need an introduction to Robert Pattinson in the same year. Even if you're not the biggest movie person, you're likely aware that both have been in a ton of stuff.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/mindhunter-netflix-thriller-masterpiece-david-fincher-hard-binge/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2024/08/screenshot-2024-08-18-at-10-59-37-pm.jpg?q=70&fit=contain&w=750&h=422&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 19 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Mindhunter: Netflix's 2-Season Thriller Masterpiece Is Worth the Binge
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Netflix’s 2-Season Thriller Masterpiece Isn’t an Easy Binge, but It’s Worth Every Minute</div>
+      
+      
+      <div class="summary">For the foreseeable future, we likely won't hear the end of it from Mindhunter's devoted fanbase, and it's understandable, since Netflix's two-season crime thriller procedural deserved a third season — and more.</div>
+      
+    </div>
+  </div>
+</a>
+
+</main>
+
+
+<div class="pagination">
+  
+    
+      <a href="https://clickbust.cybr.fi/page/7.html">&laquo; Newer</a>
+    
+  
+
+  
+    
+      <a href="https://clickbust.cybr.fi/">1</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/2.html">2</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/3.html">3</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/4.html">4</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/5.html">5</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/6.html">6</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/7.html">7</a>
+    
+  
+    
+      <span class="current">8</span>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/9.html">9</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/10.html">10</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/11.html">11</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/12.html">12</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/13.html">13</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/14.html">14</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/15.html">15</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/16.html">16</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/17.html">17</a>
+    
+  
+
+  
+    <a href="https://clickbust.cybr.fi/page/9.html">Older &raquo;</a>
+  
+</div>
+
+
+</div>
+
+<footer>
+  <p>Powered by <a href="https://github.com/paulkoan/clickbust">Clickbust</a> · All articles link to original sources</p>
+</footer>
+</body>
+</html>

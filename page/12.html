@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clickbust — Rewritten Headlines</title>
+<meta name="description" content="Clickbait-free headlines from your favourite sites">
+<meta name="robots" content="index, follow">
+<meta name="google-site-verification" content="HrPazGiSD1g-kaGJxhzL6YpOUAYGMlK4_nvy_uz4QAo" />
+<link rel="icon" type="image/png" href="https://www.google.com/s2/favicons?domain=cybr.fi&sz=32">
+
+<!-- Google Discover / News meta -->
+<meta property="og:title" content="Clickbust — Rewritten Headlines">
+<meta property="og:description" content="Clickbait-free headlines from your favourite sites">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://clickbust.cybr.fi">
+<meta property="og:image" content="https://clickbust.cybr.fi/assets/og-default.svg">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="Clickbust — Rewritten Headlines" href="https://clickbust.cybr.fi/feed.xml">
+
+<!-- JSON-LD Site schema for Google Discover -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Clickbust \u2014 Rewritten Headlines",
+  "url": "https://clickbust.cybr.fi",
+  "description": "Clickbait-free headlines from your favourite sites",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Paul Murphy",
+    "url": "https://clickbust.cybr.fi",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://clickbust.cybr.fi/assets/og-default.svg"
+    }
+  },
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": "https://clickbust.cybr.fi?q={search_term_string}"
+    },
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #0f0f0f;
+    color: #e0e0e0;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  header {
+    text-align: center;
+    padding: 40px 0 30px;
+    border-bottom: 1px solid #1e1e2e;
+    margin-bottom: 30px;
+  }
+  header h1 { font-size: 1.8rem; color: #fff; margin-bottom: 8px; }
+  header p { color: #888; font-size: 0.9rem; }
+  .nav-links { margin-top: 12px; }
+  .nav-links a {
+    color: #7c5cfc;
+    text-decoration: none;
+    font-size: 0.85rem;
+    margin: 0 8px;
+  }
+  .nav-links a:hover { text-decoration: underline; }
+  .preferred-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    color: #7c5cfc;
+    border: 1px solid #3a3a5c;
+    padding: 10px 22px;
+    border-radius: 24px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .preferred-source:hover {
+    border-color: #7c5cfc;
+    background: rgba(124, 92, 252, 0.08);
+  }
+  .preferred-source .icon { font-size: 1rem; }
+  .preferred-source .hint {
+    display: block;
+    color: #666;
+    font-size: 0.7rem;
+    font-weight: 400;
+    margin-top: 1px;
+  }
+  .article-card {
+    display: block;
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+    border: 1px solid #2a2a4a;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    color: inherit;
+  }
+  .article-card:hover { border-color: #7c5cfc; }
+  .article-card .card-inner {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  .article-card .card-thumb {
+    flex-shrink: 0;
+    width: 160px;
+    height: 100px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #2a2a4a;
+  }
+  @media (max-width: 600px) {
+    .article-card .card-inner { flex-direction: column; }
+    .article-card .card-thumb { width: 100%; height: auto; aspect-ratio: 16/9; }
+  }
+  .article-card .card-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .article-card .card-body { flex: 1; min-width: 0; }
+  .article-card h2 { font-size: 1.15rem; margin-bottom: 8px; line-height: 1.4; }
+  .article-card h2 .clickable-title { color: #e0e0e0; }
+  .article-card p.meta {
+    color: #666;
+    font-size: 0.8rem;
+    margin-bottom: 8px;
+  }
+  .article-card p.meta .site-tag {
+    display: inline-block;
+    background: #2a2a4a;
+    padding: 2px 8px;
+    border-radius: 10px;
+    color: #aaa;
+    font-size: 0.75rem;
+  }
+  .article-card .summary {
+    color: #999;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .article-card .clickbait-badge {
+    display: inline-block;
+    background: #3a1a1a;
+    color: #ff6b6b;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-left: 6px;
+  }
+  .original-title {
+    color: #666;
+    font-size: 0.8rem;
+    text-decoration: line-through;
+    margin-top: 6px;
+  }
+  footer {
+    text-align: center;
+    padding: 30px 0;
+    color: #555;
+    font-size: 0.8rem;
+  }
+  footer a { color: #7c5cfc; text-decoration: none; }
+  .stats {
+    text-align: center;
+    color: #666;
+    font-size: 0.85rem;
+    margin-bottom: 20px;
+  }
+  .site-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+  .site-card {
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    border: 1px solid #2a2a4a;
+    text-align: center;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    display: block;
+    color: inherit;
+  }
+  .site-card:hover { border-color: #7c5cfc; }
+  .site-card img {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+  .site-card h2 { font-size: 1.2rem; color: #fff; margin-bottom: 4px; }
+  .site-card p { color: #888; font-size: 0.85rem; }
+  .recent-section h3 {
+    font-size: 1rem;
+    color: #888;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: 24px 0;
+    font-size: 0.85rem;
+  }
+  .pagination a, .pagination span {
+    padding: 6px 12px;
+    border-radius: 6px;
+    color: #7c5cfc;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .pagination a:hover { background: rgba(124, 92, 252, 0.1); }
+  .pagination .current {
+    background: #7c5cfc;
+    color: #fff;
+    font-weight: 600;
+  }
+  .pagination .disabled { color: #444; pointer-events: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Clickbust — Rewritten Headlines</h1>
+  <p>Clickbait-free headlines from your favourite sites</p>
+  <div class="nav-links">
+    <a href="https://clickbust.cybr.fi/notes/">Notes</a>
+    <a href="https://clickbust.cybr.fi/about.html">About</a>
+  </div>
+  <div style="margin-top: 16px;">
+    <a href="https://google.com/preferences/source?q=clickbust.cybr.fi" class="preferred-source" target="_blank" rel="noopener">
+      <span class="icon">+</span>
+      <span>
+        Add Clickbust as preferred source
+        <span class="hint">Follow clickbust.cybr.fi in Google Discover to get clickbait-free headlines</span>
+      </span>
+    </a>
+  </div>
+</header>
+
+<div class="stats">
+  30 articles shown · 500 total · 9 sites · Generated 2026-12-19 20:06 UTC
+</div>
+
+<div class="site-grid">
+
+  <a href="/bgr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.bgr.com&sz=64" alt="" width="48" height="48">
+    <h2>BGR</h2>
+    <p>30 articles</p>
+  </a>
+
+  <a href="/cbr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.cbr.com&sz=64" alt="" width="48" height="48">
+    <h2>CBR</h2>
+    <p>112 articles</p>
+  </a>
+
+  <a href="/collider.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=collider.com&sz=64" alt="" width="48" height="48">
+    <h2>Collider</h2>
+    <p>96 articles</p>
+  </a>
+
+  <a href="/giant-freakin-robot.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.giantfreakinrobot.com&sz=64" alt="" width="48" height="48">
+    <h2>Giant Freakin Robot</h2>
+    <p>8 articles</p>
+  </a>
+
+  <a href="/looper.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.looper.com&sz=64" alt="" width="48" height="48">
+    <h2>Looper</h2>
+    <p>17 articles</p>
+  </a>
+
+  <a href="/movieweb.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.movieweb.com&sz=64" alt="" width="48" height="48">
+    <h2>Movieweb</h2>
+    <p>51 articles</p>
+  </a>
+
+  <a href="/polygon.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.polygon.com&sz=64" alt="" width="48" height="48">
+    <h2>Polygon</h2>
+    <p>38 articles</p>
+  </a>
+
+  <a href="/screenrant.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=screenrant.com&sz=64" alt="" width="48" height="48">
+    <h2>ScreenRant</h2>
+    <p>132 articles</p>
+  </a>
+
+  <a href="/the-direct.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=thedirect.com&sz=64" alt="" width="48" height="48">
+    <h2>The Direct</h2>
+    <p>16 articles</p>
+  </a>
+
+</div>
+
+<div class="recent-section">
+<h3>Recent Articles</h3>
+
+<main>
+
+<a href="https://www.cbr.com/hamlet-trailer-powerhouse-animation/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/hamlet-powerhouse-animation.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Netflix's Castlevania Studio Unveils First Trailer for Dark Animated Hamlet Movie
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">William Shakepeare's Hamlet is getting a darker reimagining. The project utilizes 2D animation brought to life by Powerhouse Animation, the studio behind Netflix's Castlevania series.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/dune-part-three-josh-brolin-gurney-halleck-missing-explained-denis-villeneuve/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/paul-atreidest-giving-a-deathly-stare-in-dune-3.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Denis Villeneuve Explains Why Gurney Halleck Was Cut From Dune: Part Three
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Why Dune 3 Scrapped Major Original Character Return Clarified By Denis Villeneuve</div>
+      
+      
+      <div class="summary">Lisan Al-Gaib entered Dune: Part Three without a key supporter. With the third Dune installment marking the final one under Denis Villeueve's era, the acclaimed filmmaker concluded his trilogy with much of the cast returning, including Jason Momoa, Z&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/jennifers-body-stream-free-tubi-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/04/vv-1.jpg?q=49&fit=contain&w=1920&h=1080&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Jennifer's Body Is a Free Streaming Smash on Tubi
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Megan Fox's (Very) R-Rated 105-Minute Thriller Is a Free Streaming Smash</div>
+      
+      
+      <div class="summary">Before the recently announced sequel, Megan Fox's very R-rated sci-fi thriller is officially one of the biggest movies on free streaming.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/best-prime-video-movies-watch-weekend-december-19/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/09/brad-pitt-s-ladybug-looking-intensely-with-his-hair-flying-in-bullet-train.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            3 Best Movies To Watch On Prime Video This Weekend (December 19-20)
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Prime Video is the streaming service to go to this weekend for subscribers who are looking for action-packed releases with major stars and other recognizable faces.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/game-boy-classic-officially-returns-with-physical-release-after-32-years/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/10/hardest-game-boy-games-all-time.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Monster Max Returns With Physical Release After 32 Years
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Game Boy Classic Officially Returns With Physical Release After 32 Years</div>
+      
+      
+      <div class="summary">Retro gaming is better than ever, with classic games getting a new lease on life for an entirely new generation of gamers to enjoy.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.looper.com/2350527/why-avengers-doomsday-leaving-marvel-fans-furious/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.looper.com/img/gallery/why-avengers-doomsday-is-leaving-marvel-fans-furious/l-intro-1797610210.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Looper</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Avengers: Doomsday Criticized for Wasting Characters and Weak Script
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Why Avengers: Doomsday Is Leaving Marvel Fans Furious</div>
+      
+      
+      <div class="summary">Why Avengers: Doomsday Is Leaving Marvel Fans Furious Static Media Warning: this article contains spoilers for "Avengers: Doomsday" It's not just critics who have their knives out for "Avengers: Doomsday.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/mike-flanagan-midnight-mass-season-2-not-happening-good/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/riley-in-midnight-mass.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Mike Flanagan Shuts Down Midnight Mass Season 2 Possibility
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Mike Flanagan Shutting Down Season 2 Of His 5-Year-Old Netflix Hit Is Music To My Ears</div>
+      
+      
+      <div class="summary">Mike Flanagan is responsible for some of the best horror TV shows in recent years, and they are so good that the audience would like to see more of them, but Flanagan shutting down the possibility of a season 2 of one of his best shows is actually gr&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/greatest-single-player-rpgs-last-5-years-ranked/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/06/elden-ring-monster.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            10 Greatest Single-Player RPGs of the Last 5 Years, Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">While there are some great gaming experiences to be had with friends, many of the best games of all time have been single-player. In fact, the past five years brought some of the best video games of all time.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/avengers-doomsday-dune-part-3-box-office-record-regal/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/12/dune-3-florence-pugh-2.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Collider Readers' MCU Tier List: Every Marvel Movie Ranked
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: In Just 24 Hours, ‘Avengers: Doomsday’ and ‘Dune: Part 3’ Have Demolished Box Office Expectations</div>
+      
+      
+      <div class="summary">Collider readers' tiers MCU Tier List Iron Man Movies 2h 6m A billionaire arms dealer builds an armored suit to escape captivity and becomes Iron Man. 2,008; The Incredible Hulk Movies 1h 54m Bruce Banner hides in Brazil seeking a cure while the mili&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/kate-hudson-calamities-prime-video/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/article/ZtcxVcijgkPXKVExhPbzGu7wN3aQY5.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Kate Hudson to Lead Prime Video Crime Thriller 'Calamities'
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Kate Hudson Leads New Taylor Sheridan-Esque Crime Thriller From Prime Video</div>
+      
+      
+      <div class="summary">Kate Hudson is one of Hollywood's most recognizable stars. Having risen to prominence as Penny Lane in Almost Famous, the actress went on to star in a series of early-2000s rom-coms, including How to Lose a Guy in 10 Days, Bride Wars, and You, Me and&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/prime-video-series-binge-december-19-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/12/prime-video-logo.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            3 Unmissable Prime Video Series to Binge-Watch This Weekend (Dec 19-20)
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">When you're in need of a new TV binge, Prime Video is one of the best platforms to turn to. The streamer has no shortage of series to watch, with its offerings ranging from high fantasy and sci-fi epics to teen dramas and action thrillers.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/chainsaw-man-devil-crush-global-release/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/screenshot_1242x2208_01-1.png?q=49&fit=contain&w=1242&h=2208&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Chainsaw Man Devil Crush Brings Back Denji, Power & Makima for Global Release
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Chainsaw Man Officially Brings Back Denji, Power & Makima for New Global Release</div>
+      
+      
+      <div class="summary">Denji, Power and Makima are finally back in a brand-new Chainsaw Man release. Japanese entertainment company CyberAgent has officially announced Chainsaw Man Devil Crush, the first-ever mobile game based on the anime adaptation of Tatsuki Fujimoto's &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/stranger-things-the-first-shadow-one-month-away/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/stranger-things-the-first-shadow-tp-cover-full.jpg?q=70&fit=crop&w=702&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Stranger Things: The First Shadow Graphic Novel Arrives in One Month
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Stranger Things' Official Return Is Just One Month Away</div>
+      
+      
+      <div class="summary">Stranger Things fans can finally look forward to bringing home the series' underrated prequel story for the very first time, and it's barely a month away. Dark Horse Comics has officially revealed the full solicit for the upcoming Stranger Things: Th&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/best-movie-endings-open-to-interpretation/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/12/ex-machina-end-scene-ava.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            10 Best Movie Endings That Are Open to Interpretation
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Sometimes movies end with a “happily ever after.” Sometimes they cut off with a cliffhanger, leaving audiences on the edge of their seats. And sometimes they offer a finale that isn’t strictly final.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/unwatchable-netflix-shows-ranked/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2023/06/aaaabzfzymjgzb1ytwmyctlpvdzx9oxtxsyn2zvjewclnhmbfd99c27rbtqjobtyha3uupgp_te_asrgvtnyui81-asygupu4b1qt9wn.jpg?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The 10 Most Unwatchable Netflix Shows, Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Netflix has produced plenty of genuinely excellent shows over the years. From the award-winning House of Cards, charting the ruthless political maneuverings of Frank Underwood and his equally ambitious wife, Claire, to the widely acclaimed British pe&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/netflix-beef-season-3-casting-update-lee-sung-jin/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/sharedimages/2026/04/beef-poster.jpg?q=49&fit=contain&w=480&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Beef Season 3 Casting Underway, Creator Lee Sung Jin Confirms
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Netflix’s ‘White Lotus’ Replacement Officially Begins Casting for Season 3</div>
+      
+      
+      <div class="summary">This article covers a developing story. Continue to check back with us as we will be adding more information as it becomes available.Lee Sung Jin has been a hot commodity ever since serving up the first season of Beef on Netflix.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/best-prime-video-movies-watch-weekend-december-19-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/11/sandra-huller.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            3 Best Movies on Prime Video To Watch This Weekend (Dec 19-20)
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">In case you haven't heard, Avengers: Doomsday and Denis Villeneuve's Dune: Part Three have hit theaters and taken over the world.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/the-legend-of-vox-machina-r-rated-lotr/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/martin-freeman-as-bilbo-baggins-in-the-hobbit_-the-battle-of-the-five-armies.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Prime Video's The Legend of Vox Machina Is an R-Rated Fantasy Epic
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Prime Video's 48-Episode Dragon Series Is An R-Rated Lord Of The Rings</div>
+      
+      
+      <div class="summary">The Lord of the Rings set the bar when it comes to incredible fantasy storytelling, but Prime Video's more adult take on the genre has proven itself a worthy contender. Ever since J.R.R.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/the-man-with-the-bag-nielsen-ratings/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/11/the-man-with-the-bag.jpg?q=49&fit=contain&w=1920&h=1080&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The Man with the Bag Dominates Streaming With 1.1B Minutes Viewed in 1 Week
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Alan Ritchson's New Prime Video Action Movie Dominates Streaming With 1.1B Minutes Viewed in 1 Week</div>
+      
+      
+      <div class="summary">Arnold Schwarzenegger's long-awaited return to Christmas movies hasn't exactly been the holiday treat many were hoping for.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/the-man-with-the-bag-nielsen-ratings-update/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/11/the-man-with-the-bag.jpg?q=49&fit=contain&w=1920&h=1080&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The Man with the Bag: Alan Ritchson's Prime Video Action Movie Dominates With 1.14B Minutes in First Week
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Alan Ritchson's New Prime Video Action Movie Dominates Streaming With 1.1B Minutes Viewed in 1 Week</div>
+      
+      
+      <div class="summary">Alan Ritchson has had a major come-up in recent years as an action star, largely thanks to his leading role as Jack Reacher in Prime Video's action smash hit, Reacher.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/dune-trilogy-steelbook-library-case/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/dune-part-three-paul-atreides.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Dune Officially Returns in 2027 With Ultimate Trilogy Release
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Dune: Part Three opens in theaters today, but fans can already look forward to a new release in 2027. All three of Denis Villeneuve's Dune movies will be released in a definitive home media set. The Dune Trilogy — Steelbook Library Case is available &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/hugh-laurie-the-wanted-man-gangster-crime-tv-show-new-genre/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/hugh-laurie-as-felix-carmichael-in-the-wanted-man-on-apple-tv.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Hugh Laurie Stars as a Mob Boss in Apple TV's The Wanted Man
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Hugh Laurie Is Switching Genres With New Series In 2027</div>
+      
+      
+      <div class="summary">2027 will begin with celebrated character actor Hugh Laurie taking on a new genre on Apple TV. Having started out as a quick-witted comedy star on British sketch shows and period sitcoms, Laurie made his name in the United States portraying misanthro&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/best-new-prime-video-series-binge-watch-weekend-december-18-20-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/tv-binge-guide-19.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            3 Best New Prime Video Series To Binge-Watch This Weekend (December 18–20, 2026)
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The best Prime Video series to binge-watch this weekend, December 18–20, 2026, include a reality competition, a legal thriller, and a hit romantic drama.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/from-spinoff-series-netflix-mgm-report/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/untitled-design-14.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Netflix & MGM+ Reportedly Teaming Up For From Sequel Series
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">From is far from over. The sci-fi horror series From was created by John Griffin, and leads the charge alongside showrunner Jeff Pinkner and lead director Jack Bender.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/robert-eggers-a-christmas-carol-movie-status-confirmed/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2024/07/instar51433982.jpg?q=70&fit=contain&w=420&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Robert Eggers Says His A Christmas Carol Adaptation Is Not Happening
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Robert Eggers Confirms Fate Of Classic Charles Dickens Adaptation</div>
+      
+      
+      <div class="summary">Robert Eggers' take on A Christmas Carol​​​​​​ doesn't get the jolliest update. The horror icon has quite a list of gothic period pieces, including his most recent feature, Werwulf, which releases in theaters on Christmas Day.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.looper.com/2344600/dune-part-three-small-details/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.looper.com/img/gallery/small-details-you-missed-in-dune-part-three/l-intro-1797626917.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Looper</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Small Details You Missed In Dune: Part Three
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Small Details You Missed In Dune: Part Three VIDEO Contains spoilers for "Dune: Part Three" and the previous films "Dune: Part Three," the final entry in director Denis Villeneuve's trilogy of Frank Herbert adaptations, is finally here — and here at &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2343777/galaxy-s26-ultra-upgrade-worth-it/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/5-reasons-upgrading-to-the-galaxy-s26-ultra-is-worth-it/l-intro-1797014211.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            5 Reasons Upgrading To The Galaxy S26 Ultra Is Worth It
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">5 Reasons Upgrading To The Galaxy S26 Ultra Is Worth It tinhkhuong/Shutterstock The Galaxy S26 models are Samsung's most refined smartphone lineup to date, with the high-end Samsung Galaxy S26 Ultra earning especially high praise.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/lego-officially-reveals-new-free-168-piece-set-coming-december-23/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/06/lego-official-logo-in-red-white-black-and-yellow.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            LEGO Reveals Free Year of the Goat Set Coming December 23
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: LEGO Officially Reveals New Free 168-Piece Set Coming December 23</div>
+      
+      
+      <div class="summary">LEGO has just released information surrounding a new, 168-piece set that LEGO fans can get for free starting December 23.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/miraculous-tales-of-ladybug-cat-noir-season-7-episode-5-review/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/miraculous-s7-e5-p22.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            "Marinette Dupain-Cheng" Is an Action-Free Masterpiece Episode for Miraculous
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The world of Miraculous: Tales of Ladybug & Cat Noir has gone through some massive shake-ups over the course of Season 7 so far.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/dave-filoni-rule-anakin-skywalker-return-star-wars/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/anakin-skywalker-star-wars-ahsoka-red-lightsaber.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 18 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Star Wars Boss Dave Filoni Reveals His 1 Rule for Bringing Back Anakin Skywalker
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">This article covers a developing story. Continue to check back with us as we will be adding more information as it becomes available.Anakin Skywalker is back and active again in Star Wars… sort of.</div>
+      
+    </div>
+  </div>
+</a>
+
+</main>
+
+
+<div class="pagination">
+  
+    
+      <a href="https://clickbust.cybr.fi/page/11.html">&laquo; Newer</a>
+    
+  
+
+  
+    
+      <a href="https://clickbust.cybr.fi/">1</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/2.html">2</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/3.html">3</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/4.html">4</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/5.html">5</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/6.html">6</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/7.html">7</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/8.html">8</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/9.html">9</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/10.html">10</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/11.html">11</a>
+    
+  
+    
+      <span class="current">12</span>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/13.html">13</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/14.html">14</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/15.html">15</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/16.html">16</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/17.html">17</a>
+    
+  
+
+  
+    <a href="https://clickbust.cybr.fi/page/13.html">Older &raquo;</a>
+  
+</div>
+
+
+</div>
+
+<footer>
+  <p>Powered by <a href="https://github.com/paulkoan/clickbust">Clickbust</a> · All articles link to original sources</p>
+</footer>
+</body>
+</html>
