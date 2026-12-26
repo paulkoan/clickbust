@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clickbust — Rewritten Headlines</title>
+<meta name="description" content="Clickbait-free headlines from your favourite sites">
+<meta name="robots" content="index, follow">
+<meta name="google-site-verification" content="HrPazGiSD1g-kaGJxhzL6YpOUAYGMlK4_nvy_uz4QAo" />
+<link rel="icon" type="image/png" href="https://www.google.com/s2/favicons?domain=cybr.fi&sz=32">
+
+<!-- Google Discover / News meta -->
+<meta property="og:title" content="Clickbust — Rewritten Headlines">
+<meta property="og:description" content="Clickbait-free headlines from your favourite sites">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://clickbust.cybr.fi">
+<meta property="og:image" content="https://clickbust.cybr.fi/assets/og-default.svg">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="Clickbust — Rewritten Headlines" href="https://clickbust.cybr.fi/feed.xml">
+
+<!-- JSON-LD Site schema for Google Discover -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Clickbust \u2014 Rewritten Headlines",
+  "url": "https://clickbust.cybr.fi",
+  "description": "Clickbait-free headlines from your favourite sites",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Paul Murphy",
+    "url": "https://clickbust.cybr.fi",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://clickbust.cybr.fi/assets/og-default.svg"
+    }
+  },
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": "https://clickbust.cybr.fi?q={search_term_string}"
+    },
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #0f0f0f;
+    color: #e0e0e0;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  header {
+    text-align: center;
+    padding: 40px 0 30px;
+    border-bottom: 1px solid #1e1e2e;
+    margin-bottom: 30px;
+  }
+  header h1 { font-size: 1.8rem; color: #fff; margin-bottom: 8px; }
+  header p { color: #888; font-size: 0.9rem; }
+  .nav-links { margin-top: 12px; }
+  .nav-links a {
+    color: #7c5cfc;
+    text-decoration: none;
+    font-size: 0.85rem;
+    margin: 0 8px;
+  }
+  .nav-links a:hover { text-decoration: underline; }
+  .preferred-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    color: #7c5cfc;
+    border: 1px solid #3a3a5c;
+    padding: 10px 22px;
+    border-radius: 24px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .preferred-source:hover {
+    border-color: #7c5cfc;
+    background: rgba(124, 92, 252, 0.08);
+  }
+  .preferred-source .icon { font-size: 1rem; }
+  .preferred-source .hint {
+    display: block;
+    color: #666;
+    font-size: 0.7rem;
+    font-weight: 400;
+    margin-top: 1px;
+  }
+  .article-card {
+    display: block;
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+    border: 1px solid #2a2a4a;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    color: inherit;
+  }
+  .article-card:hover { border-color: #7c5cfc; }
+  .article-card .card-inner {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  .article-card .card-thumb {
+    flex-shrink: 0;
+    width: 160px;
+    height: 100px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #2a2a4a;
+  }
+  @media (max-width: 600px) {
+    .article-card .card-inner { flex-direction: column; }
+    .article-card .card-thumb { width: 100%; height: auto; aspect-ratio: 16/9; }
+  }
+  .article-card .card-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .article-card .card-body { flex: 1; min-width: 0; }
+  .article-card h2 { font-size: 1.15rem; margin-bottom: 8px; line-height: 1.4; }
+  .article-card h2 .clickable-title { color: #e0e0e0; }
+  .article-card p.meta {
+    color: #666;
+    font-size: 0.8rem;
+    margin-bottom: 8px;
+  }
+  .article-card p.meta .site-tag {
+    display: inline-block;
+    background: #2a2a4a;
+    padding: 2px 8px;
+    border-radius: 10px;
+    color: #aaa;
+    font-size: 0.75rem;
+  }
+  .article-card .summary {
+    color: #999;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .article-card .clickbait-badge {
+    display: inline-block;
+    background: #3a1a1a;
+    color: #ff6b6b;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-left: 6px;
+  }
+  .original-title {
+    color: #666;
+    font-size: 0.8rem;
+    text-decoration: line-through;
+    margin-top: 6px;
+  }
+  footer {
+    text-align: center;
+    padding: 30px 0;
+    color: #555;
+    font-size: 0.8rem;
+  }
+  footer a { color: #7c5cfc; text-decoration: none; }
+  .stats {
+    text-align: center;
+    color: #666;
+    font-size: 0.85rem;
+    margin-bottom: 20px;
+  }
+  .site-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+  .site-card {
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    border: 1px solid #2a2a4a;
+    text-align: center;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    display: block;
+    color: inherit;
+  }
+  .site-card:hover { border-color: #7c5cfc; }
+  .site-card img {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+  .site-card h2 { font-size: 1.2rem; color: #fff; margin-bottom: 4px; }
+  .site-card p { color: #888; font-size: 0.85rem; }
+  .recent-section h3 {
+    font-size: 1rem;
+    color: #888;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: 24px 0;
+    font-size: 0.85rem;
+  }
+  .pagination a, .pagination span {
+    padding: 6px 12px;
+    border-radius: 6px;
+    color: #7c5cfc;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .pagination a:hover { background: rgba(124, 92, 252, 0.1); }
+  .pagination .current {
+    background: #7c5cfc;
+    color: #fff;
+    font-weight: 600;
+  }
+  .pagination .disabled { color: #444; pointer-events: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Clickbust — Rewritten Headlines</h1>
+  <p>Clickbait-free headlines from your favourite sites</p>
+  <div class="nav-links">
+    <a href="https://clickbust.cybr.fi/notes/">Notes</a>
+    <a href="https://clickbust.cybr.fi/about.html">About</a>
+  </div>
+  <div style="margin-top: 16px;">
+    <a href="https://google.com/preferences/source?q=clickbust.cybr.fi" class="preferred-source" target="_blank" rel="noopener">
+      <span class="icon">+</span>
+      <span>
+        Add Clickbust as preferred source
+        <span class="hint">Follow clickbust.cybr.fi in Google Discover to get clickbait-free headlines</span>
+      </span>
+    </a>
+  </div>
+</header>
+
+<div class="stats">
+  30 articles shown · 500 total · 9 sites · Generated 2026-12-26 22:04 UTC
+</div>
+
+<div class="site-grid">
+
+  <a href="/bgr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.bgr.com&sz=64" alt="" width="48" height="48">
+    <h2>BGR</h2>
+    <p>28 articles</p>
+  </a>
+
+  <a href="/cbr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.cbr.com&sz=64" alt="" width="48" height="48">
+    <h2>CBR</h2>
+    <p>108 articles</p>
+  </a>
+
+  <a href="/collider.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=collider.com&sz=64" alt="" width="48" height="48">
+    <h2>Collider</h2>
+    <p>112 articles</p>
+  </a>
+
+  <a href="/giant-freakin-robot.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.giantfreakinrobot.com&sz=64" alt="" width="48" height="48">
+    <h2>Giant Freakin Robot</h2>
+    <p>7 articles</p>
+  </a>
+
+  <a href="/looper.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.looper.com&sz=64" alt="" width="48" height="48">
+    <h2>Looper</h2>
+    <p>8 articles</p>
+  </a>
+
+  <a href="/movieweb.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.movieweb.com&sz=64" alt="" width="48" height="48">
+    <h2>Movieweb</h2>
+    <p>58 articles</p>
+  </a>
+
+  <a href="/polygon.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.polygon.com&sz=64" alt="" width="48" height="48">
+    <h2>Polygon</h2>
+    <p>40 articles</p>
+  </a>
+
+  <a href="/screenrant.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=screenrant.com&sz=64" alt="" width="48" height="48">
+    <h2>ScreenRant</h2>
+    <p>129 articles</p>
+  </a>
+
+  <a href="/the-direct.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=thedirect.com&sz=64" alt="" width="48" height="48">
+    <h2>The Direct</h2>
+    <p>10 articles</p>
+  </a>
+
+</div>
+
+<div class="recent-section">
+<h3>Recent Articles</h3>
+
+<main>
+
+<a href="https://movieweb.com/blakes-7-season-3-blu-ray-release/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/12/blakes-7-season-3-blu-ray.jpg?q=70&fit=crop&w=825&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Blake's 7 Series 3 Gets Blu-ray Release with Updated Effects
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: 45 Years Later, the 13-Episode Anti-'Star Trek' Sci-Fi Series Sets New Release With Updated Effects</div>
+      
+      
+      <div class="summary">Long before gritty prestige space operas became the norm, British television flipped Gene Roddenberry's vision of the future on its head.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/star-city-streaming-recommendation/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/07/star-city.jpg?q=49&fit=contain&w=1920&h=1080&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Star City: Apple TV's For All Mankind Spin-off Works as a Standalone
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Apple TV's New Sci-Fi Spin-off Is So Good, It Works Even Without the Original Series</div>
+      
+      
+      <div class="summary">A spin-off series can often be difficult to follow without foreknowledge of the original show, and that can be even more true when there are heaps of pre-established sci-fi lore to also account for. However, one Apple TV project subverts both of thes&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/wuthering-heights-margot-robbie-2026-most-popular-movies/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2025/11/img_2025-11-13-214221.png?q=49&fit=contain&w=1920&h=1080&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Margot Robbie's Wuthering Heights Named One of 2026's Biggest Films
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Margot Robbie's (Very) R-Rated Adaptation of 179-Year-Old Classic Is Named One of 2026's Biggest Films</div>
+      
+      
+      <div class="summary">Audiences turned out in massive numbers this year for heavy-hitters like Spider-Man: Brand New Day, The Odyssey, and The Super Mario Galaxy Movie – pushing the global box office toward one of its biggest in recent memory. However, ticket sales only t&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/fantasy-movies-aged-poorly-list/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2025/11/the-cyclops-in-krull.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            5 Classic Fantasy Movies That Have Aged Like Milk
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Nostalgia is a powerful filter, and it flatters movies that never deserved it. These classic fantasy movies span 1982 to 2000, and each carried a promise of magic, monsters, or adventure that the decades have quietly curdled.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/jumanji-open-world-rotten-tomatoes-score/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/11/jumanji-open-world-jack-black-dwayne-johnson-karen-gillan-kevin-hart.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Dwayne Johnson’s Final Jumanji Movie Debuts to Franchise-Low Rotten Tomatoes Score
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The critics have spoken. Reviews for Jumanji: Open World have dropped, revealing what reviewers think of the final installment of the modern reboot.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2353579/best-buy-open-box-electronics-save-hundreds/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/4-best-buy-open-box-electronics-that-could-save-you-hundreds/l-intro-1797900916.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            4 Best Buy Open-Box Electronics That Could Save You Hundreds
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">4 Best Buy Open-Box Electronics That Could Save You Hundreds Michael M. Santiago/Getty Images We may receive a commission on purchases made from links. When you're looking for a decent deal on electronics, it's worth checking what's available in Best&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/best-thriller-audiobooks-listen-now/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/11/rebecca-book-cover.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            3 Best Thriller Audiobooks To Listen to Right Now
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Audiobooks are a favorite of many, for good reason. Many times, you want to enjoy a great book but find yourself without sufficient time to actually sit down and flip through the pages.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/best-nintendo-switch-2-games-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/best-switch-2-of-2026.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            10 Best Nintendo Switch 2 Games Of 2026
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">2026 was a banner year for the Nintendo Switch 2. The handheld console, originally released in the summer of 2025, celebrated its first anniversary this year. Meanwhile, the console's library, often critiqued in its first year for lacking major exclu&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/harry-potter-movie-franchise-streaming-success-hbo-max-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/10/harry-potter-2-1-1.avif?q=49&fit=contain&w=1400&h=700&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            HBO Max's Harry Potter Reboot Tops Streaming Charts
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: HBO Max Crowns Harry Potter King of Streaming Following New Reboot</div>
+      
+      
+      <div class="summary">HBO's Harry Potter reboot has finally arrived. While every Christmas is magical for Potterheads, this year was extra special. We officially returned to Hogwarts with a new golden trio, 90s nostalgia, and a hell lot of magic.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/about-time-best-21st-century-time-travel-movie-leave-netflix-january-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/07/about-time.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            About Time Leaving Netflix Next Week: Watch The 2013 Time Travel Romance Before It's Gone
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: One Of The Best Time Travel Movies Of The 21st Century Is Being Removed From Netflix Next Week</div>
+      
+      
+      <div class="summary">One of the greatest time travel movies of the 21st century is getting removed from Netflix next week, giving viewers a small window to watch it. Time travel movies are hit or miss when it comes to their use of the concept, as it's always fickle to be&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/alan-ritchson-smallville-aquaman-stronger-than-batman/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2024/09/smallville-aguaman-alan-ritchson-1.png?q=70&fit=crop&w=825&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Alan Ritchson Played Aquaman In Smallville, A DC Character More Powerful Than Batman
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Alan Ritchson's First DC Universe Character Is Far More Powerful Than Batman</div>
+      
+      
+      <div class="summary">Though he's often fan-cast as Batman, Alan Ritchson has already played a character from DC Comics, and that character was actually far stronger than Bruce Wayne. Thanks in part to his spectacular work on Reacher, Alan Ritchson has recently become a f&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/everybody-loves-raymond-ray-romano-favorite-episode-talk-to-your-daughter/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2025/06/everybody-loves-raymond-full-cast.jpg?q=70&fit=crop&w=825&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Ray Romano's Favorite 'Everybody Loves Raymond' Episode Is Season 6's 'Talk to Your Daughter'
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Ray Romano's Favorite Everybody Loves Raymond Episode Is the Best 22 Minutes in Sitcom History</div>
+      
+      
+      <div class="summary">Thirty years later, Everybody Loves Raymond is still one of the most relatable sitcoms to ever air on television. Ray Romano became a household name playing Ray Barone as the show chronicled the lives of an Italian-American family and the dysfunction&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/best-space-opera-movies/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/11/dune_-part-two-2024-4.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            We Officially Ranked the 10 Best Space Opera Movies of All Time
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">We often seek science fiction as a means to escape that also has a tinge of intellect behind it. That’s found in the science the films are rooted in. But if you’re not looking for a tangible space movie, the space opera subgenre offers the sci-fi you&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/video/the-scene-that-made-them-all-stop/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/the-scene-that-made-them-all-stop.png?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Jimmie Yamaguchi Discusses the Most Impactful Scene in Fire Emblem: Fortune's Weave
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: The scene that made them all STOP</div>
+      
+      
+      <div class="summary">Which Fire Emblem: Fortune's Weave scene is Jimmie Yamaguchi talking about? By Read Story Interested in seeing more? Browse Our Content window.websiteUser = null; window.batchSize = 26; window.childBatchSize = 6; window.allowNewComments = true window&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.looper.com/2355528/avengers-doomsday-marvel-worst-post-credits-scene-reasons/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.looper.com/img/gallery/5-reasons-why-avengers-doomsday-has-the-worst-marvel-post-credit-scene/l-intro-1798046832.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Looper</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            5 Reasons Why Avengers: Doomsday Has The Worst Marvel Post-Credit Scene
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">5 Reasons Why Avengers: Doomsday Has The Worst Marvel Post-Credit Scene Static Media Note: Spoilers for "Avengers: Doomsday" ahead Among the things people expect in every Marvel movie is a post-credits scene.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/marvel-most-important-xmen-story-midnight-march/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/11/cyclops-screaming-in-x-men-midnight.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Midnight X-Men #6: The 'Red Issue' Drops March 31st, 2027
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Marvel's Most Important X-Men Story Of 2027 Drops March 31st</div>
+      
+      
+      <div class="summary">X-Men has been one of the most important comic book franchises for decades. It has plenty of classic stories that still hold up years after they were released. On top of that, it seems like the best creators always show up to make sure that Marvel’s &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/the-rookie-north-fixing-problem-feds-spin-off/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/12/the-rookie-north-jay-ellis-and-janet-montgomery.jpg?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            'The Rookie's Newest Spin-Off Is Officially Fixing a Major Problem in the Franchise
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The Rookie returns in just a few weeks for its much-anticipated ninth season. However, the show won't be arriving alone on January 6. The Rookie Season 9 will be accompanied by a brand-new franchise spin-off, The Rookie: North.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/best-winter-horror-book-recommendations/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/06/two-men-stand-in-an-icy-environment-in-the-terror.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            10 Best Winter Horror Books
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Frozen landscapes make the perfect backdrop for horror, and the ten best winter horror books tap into this eeriness while telling unforgettable stories.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/batman-eraser-return-theory/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/batman-and-robin-year-one-dynamic-duos-7-cover.jpg?q=49&fit=crop&w=750&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            DC's Batman And Robin: Year One — Dynamic Duos #7 May Bring Back The Eraser
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: After 60 Years, DC Has One Last Chance To Modernize Classic Batman Villain</div>
+      
+      
+      <div class="summary">Batman’s popularity for nearly 90 years has resulted in him boasting just as impressive a rogues' gallery. While these villains are populated all over the world, most of them remain congregated in Gotham City, which is notorious for its crime and cor&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/2026-movies-destined-to-become-cult-classics/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/04/matt-hagen-s-face-melting-in-clayface-trailer.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            8 Movies From 2026 That Could Become Future Cult Classics, Including Clayface
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Many of 2026's best and most fascinating movies weren't its biggest box office hits, meaning the year has a lot of films that seem destined to become cult classics as a result.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/hogwarts-legacy-2027-replacement-witchbrook-confirmed/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/sharedimages/2025/03/witchbrook-tag-page-cover-art.jpg?q=49&fit=contain&w=480&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Witchbrook: The Hogwarts Legacy Alternative Releases In 2027
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Hogwarts Legacy Replacement Releases In 2027</div>
+      
+      
+      <div class="summary">Hogwarts Legacy proved to be the ultimate Hogwarts simulator when it launched back in 2023. While not without its flaws, the game successfully brought the titular school to our monitors, delivering stunning visuals and one of the best interior spaces&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/avengers-doomsday-director-low-critic-score-response/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/steve-rogers-holding-mjolnir-in-avengers-doomsday.avif?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            'Avengers: Doomsday' Directors Shrugs Off Low Critic Score
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Avengers: Doomsday has had quite the time at the cinema. With the film breaking box office records during its debut, the critical response to the latest Avengers movie has been the lowest in Marvel Cinematic Universe history.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/veera-visai-games-interview/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/veera-kids-attacking.jpg?q=70&fit=crop&w=1300&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Visai Games Reveals Veera, a Perspective-Swapping Game About Kids Who Kill God
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: ‘We Just Killed God…’: Inside the Development of 2026’s Most Exciting Game Reveal</div>
+      
+      
+      <div class="summary">It’s not often that a preshow announcement nearly steals the show at The Game Awards, but that’s what happened at this year’s ceremony thanks to Veera.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/the-girlfriend-streaming-recommendation/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/sharedimages/2025/09/the-girlfriend-official-poster.jpg?q=49&fit=contain&w=480&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Review: Prime Video's 'The Girlfriend' Is a Flawless Six-Episode Thriller Miniseries
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Prime Video’s (Very) R-Rated Mystery Thriller Is Perfect From Start to Finish</div>
+      
+      
+      <div class="summary">Maintaining a healthy and happy long-term relationship is a goal for many, but it doesn't make for riveting television.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/jennifers-body-amanda-seyfried-streaming-free-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/04/amanda-seyfried-and-megan-fox-in-jennifer-s-body.jpg?q=49&fit=contain&w=1920&h=1080&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Amanda Seyfried's 'Jennifer's Body' Leaving Free Streaming Ahead of Sequel
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Amanda Seyfried's (Very) R-Rated 103-Minute Thriller Is Being Cut From Free Streaming Ahead of Sequel</div>
+      
+      
+      <div class="summary">Megan Fox became one of the most recognizable stars on the planet in 2007 thanks to her breakout performance in Transformers, but it's a supernatural thriller that she starred in with Amanda Seyfried in 2009 which went on to become one of her most ic&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/dune-franchise-streaming-success-hbo-max-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/12/dune-3-denis-villeneueve-timothee-chalamet.jpg?q=49&fit=contain&w=2800&h=1575&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Dune: Part Three Dominates Box Office with $181M Opening
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Dune Takes Over HBO Max as Anya Taylor-Joy’s Sequel Dominates Theaters</div>
+      
+      
+      <div class="summary">Christmas came early this year for big-budget blockbuster fans. Avengers: Doomsday and Dune: Part Three were released on the same day to create a 'Dunesday' double feature, and neither disappointed.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/mr-irrelevant-david-corenswet-isabel-may-interview/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/06/copy-of-collider-template-25.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            David Corenswet Says James Gunn's Man of Tomorrow Script Takes Bigger Risks Than Superman
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: David Corenswet Officially Confirms James Gunn’s ‘Man of Tomorrow’ Script Is Even Better Than ‘Superman’</div>
+      
+      
+      <div class="summary">Summary Collider's Steve Weintraub talks with David Corenswet and Isabel May for Mr. Irrelevant. The stars share how John Tuggle's story inspired them off-set. Corenswet says Man of Tomorrow takes bigger risks, and May discusses joining the John Wick&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/peanuts-comic-franklin-grampa-aging/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2025/05/the-peanuts-are-disheartened-during-sally-s-first-baseball-game.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            36 Years Later, This Peanuts Comic About Aging Feels More Relevant Than Ever
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">What keeps the Peanuts franchise so beloved long after the end of the comic strip that started it all is not just the endearing holiday TV specials or even the enduring popularity of Snoopy. It is the surprisingly insightful colloquialisms of Charlie&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/best-modern-fantasy-books-better-than-harry-potter-list/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/08/harryandsnitch_hp.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            8 Modern Fantasy Books Better Than Harry Potter
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Harry Potter is rightfully one of the most popular modern fantasy series, and the new screen adaptation will delight a whole new generation of readers while satisfying longtime fans.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/keanu-reeves-constantine-supernatural-fantasy-reappraisal/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2025/10/constantine-keanu-reeves.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Keanu Reeves' 2005 Supernatural Fantasy 'Constantine' Is a Masterpiece 21 Years Later
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Keanu Reeves' Forgotten Supernatural Fantasy on HBO Max Is a Masterpiece 21 Years Later</div>
+      
+      
+      <div class="summary">In Francis Lawrence's 2005 supernatural fantasy Constantine, Keanu Reeves plays a chain-smoking occult detective caught between Heaven and Hell, where angels, demons and ancient religious relics are part of an uneasy cosmic arrangement.</div>
+      
+    </div>
+  </div>
+</a>
+
+</main>
+
+
+<div class="pagination">
+  
+    
+      <a href="https://clickbust.cybr.fi/page/6.html">&laquo; Newer</a>
+    
+  
+
+  
+    
+      <a href="https://clickbust.cybr.fi/">1</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/2.html">2</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/3.html">3</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/4.html">4</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/5.html">5</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/6.html">6</a>
+    
+  
+    
+      <span class="current">7</span>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/8.html">8</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/9.html">9</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/10.html">10</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/11.html">11</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/12.html">12</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/13.html">13</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/14.html">14</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/15.html">15</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/16.html">16</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/17.html">17</a>
+    
+  
+
+  
+    <a href="https://clickbust.cybr.fi/page/8.html">Older &raquo;</a>
+  
+</div>
+
+
+</div>
+
+<footer>
+  <p>Powered by <a href="https://github.com/paulkoan/clickbust">Clickbust</a> · All articles link to original sources</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clickbust — Rewritten Headlines</title>
+<meta name="description" content="Clickbait-free headlines from your favourite sites">
+<meta name="robots" content="index, follow">
+<meta name="google-site-verification" content="HrPazGiSD1g-kaGJxhzL6YpOUAYGMlK4_nvy_uz4QAo" />
+<link rel="icon" type="image/png" href="https://www.google.com/s2/favicons?domain=cybr.fi&sz=32">
+
+<!-- Google Discover / News meta -->
+<meta property="og:title" content="Clickbust — Rewritten Headlines">
+<meta property="og:description" content="Clickbait-free headlines from your favourite sites">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://clickbust.cybr.fi">
+<meta property="og:image" content="https://clickbust.cybr.fi/assets/og-default.svg">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="Clickbust — Rewritten Headlines" href="https://clickbust.cybr.fi/feed.xml">
+
+<!-- JSON-LD Site schema for Google Discover -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Clickbust \u2014 Rewritten Headlines",
+  "url": "https://clickbust.cybr.fi",
+  "description": "Clickbait-free headlines from your favourite sites",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Paul Murphy",
+    "url": "https://clickbust.cybr.fi",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://clickbust.cybr.fi/assets/og-default.svg"
+    }
+  },
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": "https://clickbust.cybr.fi?q={search_term_string}"
+    },
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #0f0f0f;
+    color: #e0e0e0;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  header {
+    text-align: center;
+    padding: 40px 0 30px;
+    border-bottom: 1px solid #1e1e2e;
+    margin-bottom: 30px;
+  }
+  header h1 { font-size: 1.8rem; color: #fff; margin-bottom: 8px; }
+  header p { color: #888; font-size: 0.9rem; }
+  .nav-links { margin-top: 12px; }
+  .nav-links a {
+    color: #7c5cfc;
+    text-decoration: none;
+    font-size: 0.85rem;
+    margin: 0 8px;
+  }
+  .nav-links a:hover { text-decoration: underline; }
+  .preferred-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    color: #7c5cfc;
+    border: 1px solid #3a3a5c;
+    padding: 10px 22px;
+    border-radius: 24px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .preferred-source:hover {
+    border-color: #7c5cfc;
+    background: rgba(124, 92, 252, 0.08);
+  }
+  .preferred-source .icon { font-size: 1rem; }
+  .preferred-source .hint {
+    display: block;
+    color: #666;
+    font-size: 0.7rem;
+    font-weight: 400;
+    margin-top: 1px;
+  }
+  .article-card {
+    display: block;
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+    border: 1px solid #2a2a4a;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    color: inherit;
+  }
+  .article-card:hover { border-color: #7c5cfc; }
+  .article-card .card-inner {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  .article-card .card-thumb {
+    flex-shrink: 0;
+    width: 160px;
+    height: 100px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #2a2a4a;
+  }
+  @media (max-width: 600px) {
+    .article-card .card-inner { flex-direction: column; }
+    .article-card .card-thumb { width: 100%; height: auto; aspect-ratio: 16/9; }
+  }
+  .article-card .card-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .article-card .card-body { flex: 1; min-width: 0; }
+  .article-card h2 { font-size: 1.15rem; margin-bottom: 8px; line-height: 1.4; }
+  .article-card h2 .clickable-title { color: #e0e0e0; }
+  .article-card p.meta {
+    color: #666;
+    font-size: 0.8rem;
+    margin-bottom: 8px;
+  }
+  .article-card p.meta .site-tag {
+    display: inline-block;
+    background: #2a2a4a;
+    padding: 2px 8px;
+    border-radius: 10px;
+    color: #aaa;
+    font-size: 0.75rem;
+  }
+  .article-card .summary {
+    color: #999;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .article-card .clickbait-badge {
+    display: inline-block;
+    background: #3a1a1a;
+    color: #ff6b6b;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-left: 6px;
+  }
+  .original-title {
+    color: #666;
+    font-size: 0.8rem;
+    text-decoration: line-through;
+    margin-top: 6px;
+  }
+  footer {
+    text-align: center;
+    padding: 30px 0;
+    color: #555;
+    font-size: 0.8rem;
+  }
+  footer a { color: #7c5cfc; text-decoration: none; }
+  .stats {
+    text-align: center;
+    color: #666;
+    font-size: 0.85rem;
+    margin-bottom: 20px;
+  }
+  .site-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+  .site-card {
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    border: 1px solid #2a2a4a;
+    text-align: center;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    display: block;
+    color: inherit;
+  }
+  .site-card:hover { border-color: #7c5cfc; }
+  .site-card img {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+  .site-card h2 { font-size: 1.2rem; color: #fff; margin-bottom: 4px; }
+  .site-card p { color: #888; font-size: 0.85rem; }
+  .recent-section h3 {
+    font-size: 1rem;
+    color: #888;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: 24px 0;
+    font-size: 0.85rem;
+  }
+  .pagination a, .pagination span {
+    padding: 6px 12px;
+    border-radius: 6px;
+    color: #7c5cfc;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .pagination a:hover { background: rgba(124, 92, 252, 0.1); }
+  .pagination .current {
+    background: #7c5cfc;
+    color: #fff;
+    font-weight: 600;
+  }
+  .pagination .disabled { color: #444; pointer-events: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Clickbust — Rewritten Headlines</h1>
+  <p>Clickbait-free headlines from your favourite sites</p>
+  <div class="nav-links">
+    <a href="https://clickbust.cybr.fi/notes/">Notes</a>
+    <a href="https://clickbust.cybr.fi/about.html">About</a>
+  </div>
+  <div style="margin-top: 16px;">
+    <a href="https://google.com/preferences/source?q=clickbust.cybr.fi" class="preferred-source" target="_blank" rel="noopener">
+      <span class="icon">+</span>
+      <span>
+        Add Clickbust as preferred source
+        <span class="hint">Follow clickbust.cybr.fi in Google Discover to get clickbait-free headlines</span>
+      </span>
+    </a>
+  </div>
+</header>
+
+<div class="stats">
+  30 articles shown · 500 total · 9 sites · Generated 2026-12-26 22:04 UTC
+</div>
+
+<div class="site-grid">
+
+  <a href="/bgr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.bgr.com&sz=64" alt="" width="48" height="48">
+    <h2>BGR</h2>
+    <p>28 articles</p>
+  </a>
+
+  <a href="/cbr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.cbr.com&sz=64" alt="" width="48" height="48">
+    <h2>CBR</h2>
+    <p>108 articles</p>
+  </a>
+
+  <a href="/collider.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=collider.com&sz=64" alt="" width="48" height="48">
+    <h2>Collider</h2>
+    <p>112 articles</p>
+  </a>
+
+  <a href="/giant-freakin-robot.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.giantfreakinrobot.com&sz=64" alt="" width="48" height="48">
+    <h2>Giant Freakin Robot</h2>
+    <p>7 articles</p>
+  </a>
+
+  <a href="/looper.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.looper.com&sz=64" alt="" width="48" height="48">
+    <h2>Looper</h2>
+    <p>8 articles</p>
+  </a>
+
+  <a href="/movieweb.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.movieweb.com&sz=64" alt="" width="48" height="48">
+    <h2>Movieweb</h2>
+    <p>58 articles</p>
+  </a>
+
+  <a href="/polygon.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.polygon.com&sz=64" alt="" width="48" height="48">
+    <h2>Polygon</h2>
+    <p>40 articles</p>
+  </a>
+
+  <a href="/screenrant.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=screenrant.com&sz=64" alt="" width="48" height="48">
+    <h2>ScreenRant</h2>
+    <p>129 articles</p>
+  </a>
+
+  <a href="/the-direct.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=thedirect.com&sz=64" alt="" width="48" height="48">
+    <h2>The Direct</h2>
+    <p>10 articles</p>
+  </a>
+
+</div>
+
+<div class="recent-section">
+<h3>Recent Articles</h3>
+
+<main>
+
+<a href="https://www.giantfreakinrobot.com/ent/star-trek-christopher-walken-canceled-trilogy.html" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.giantfreakinrobot.com/wp-content/uploads/2023/12/balanceofterror.png" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Giant Freakin Robot</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The Star Trek Trilogy We Almost Got Instead Of The Reboot
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">By Chris Snellgrove | Published 21 minutes ago We arguably wouldn’t have the current explosion of Star Trek content if not for the success of the reboot trilogy kicked off by director J.J. Abrams.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/the-murder-of-jonbenet-ramsey-netflix-nielsen-ratings-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/12/the-murder-of-jonbenet-ramsey-1.jpg?q=49&fit=contain&w=1920&h=1080&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Netflix's 'The Murder of JonBenét Ramsey' Earns 960 Million Minutes in First 4 Days
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Netflix’s New 6-Episode Thriller Series Hits Nearly a Billion Minutes Viewed in Less Than 1 Week</div>
+      
+      
+      <div class="summary">December is a big month for streaming platforms. As audiences settle into their festive winter hiatus, escaping to some of television's most gripping stories is a common pastime — and Netflix, in particular, a frequent content provider. We saw Netfli&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/jason-sudeikis-angry-birds-movie-3-box-office-opening-weekend-domestic-result/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/sharedimages/2026/12/the-angry-birds-movie-3-poster.jpg?q=49&fit=contain&w=480&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The Angry Birds Movie 3 Set to Break Jason Sudeikis' 10-Year Box Office Record
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: New Jason Sudeikis Comedy Movie Set To Break 10-Year Box Office Record</div>
+      
+      
+      <div class="summary">The Angry Birds Movie 3 is flying high with a major box office record. 2026's The Angry Birds Movie 3 is an animated sequel that marks the third installment in the film franchise adapting the popular Angry Birds mobile game.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/deadpool-wolverine-new-streetwear-designs-marvel-comics/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/deadpool-and-wolverine-fight-together-in-x-men-art-by-david-nakayama.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Marvel Drops New Deadpool And Wolverine Streetwear Designs That Are Peak Perfection
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Marvel replaces Deadpool and Wolverine's classic costumes with modern versions of their signature superhero attire. Wade Wilson wasn't created with Wolverine in mind, having debuted in 1991’s The New Mutants #98 purely as a wisecracking mercenary hir&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/disney-hexed-box-office-theater-removal-week-5/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/sharedimages/2026/11/hexed-poster.jpg?q=49&fit=contain&w=480&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Hexed: Disney's $200M Animated Flop Loses 800 Theaters After Dropping Off Top 5
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Disney's $200 Million Flop Removed From 800 Theaters After Dropping Off Top 5 Chart</div>
+      
+      
+      <div class="summary">Hexed is playing on fewer screens than ever. 2026's Hexed is a new original movie from Walt Disney Animation Studios that follows a young woman (Hailee Steinfeld) who discovers that she has magical powers and travels to the mystical land of Hexe.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/jk-rowling-jabs-the-harry-potter-movies-while-praising-hbos-new-reboot/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/08/dominic-mclaughlin_0.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            J.K. Rowling Takes a Subtle Jab at the 'Harry Potter' Movies While Praising HBO’s New Reboot
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">HBO premiered its new Harry Potter series on Christmas Day with a bit of a mixed response online. Certain fans praised the show for being book accurate, others thought the series lost the magic that the films had, and controversial author J.K.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/miniseries-under-8-episodes/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/09/chris-evans-defending-jacob-1.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            10 Apple TV Miniseries With Less Than 8 Episodes You Can Binge In a Weekend
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Apple TV may have arrived in the streaming wars after Netflix, Hulu, and Prime Video had already established themselves, but it hasn't taken long for the service to find its footing.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/netflix-the-countess-of-monte-cristo-premiere-date-january-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/09/netflix-logo.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Netflix's 'The Countess of Monte Cristo' Adaptation Premieres January 2027
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Netflix’s ‘The Count of Monte Cristo’ Remake Officially Premieres in January 2027</div>
+      
+      
+      <div class="summary">Over the past few years, Netflix has demonstrated a knack for reimagining classics, most recently with Pride and Prejudice and East of Eden.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/dungeons-and-dragons-total-party-killers-villain-hero-quote/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/06/dark-horse-dnd-comic-book-total-party-killers-hero.webp?q=70&fit=crop&w=800&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Dungeons & Dragons: Total Party Killers Quote Delivers Hard Truth About Morality
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Dungeons & Dragons' Bold Comics Quote Delivers A Hard Truth About Morality</div>
+      
+      
+      <div class="summary">Across the ever-sprawling Dungeons & Dragons universes, there's endless wisdom to be found. From the original tabletop roleplaying game to a campaign-inspired comic book series, the franchise may offer keen insight into humanity, even as it remains w&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/george-rr-martin-the-goblin-emperor-recommendation/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/10/kit-harington-as-jon-snow-in-game-of-thrones.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            George R.R. Martin Recommends The Goblin Emperor to Fans
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Fans of George R.R. Martin’s A Song of Ice and Fire series have been waiting for the next installment ever since A Dance with Dragons came out fifteen years ago.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/hbo-miniseries-aged-fine-wine/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2024/11/kathryn-hahn-mrs-fletcher-classroom-1-1.jpeg?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            8 HBO Miniseries That Have Aged Like Fine Wine
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Since the late 1990s, HBO has been producing quality shows, including miniseries. They are often heavy, sometimes dark, and also thought-provoking. While not every show has aged well, many HBO miniseries have aged like fine wine.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/most-immersive-open-world-games-ranked/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2017/05/red-dead-redemption-2-images-5.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The 6 Most Immersive Open Worlds in Gaming, Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Video games are the perfect medium to escape into, letting players get lost in gripping narratives from titles such as God of War or experience the engaging puzzles in a game such as The Legend of Zelda: Ocarina of Time.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/shelter-prime-video-nielsen-ratings-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/12/14995665.jpg?q=49&fit=contain&w=1920&h=1080&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Jason Statham's 'Shelter' Scores 604 Million Minutes on Prime Video
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Jason Statham's "John Wick Meets Man on Fire" Action Thriller Scores 604M Minutes on Prime Video</div>
+      
+      
+      <div class="summary">There's something comforting about watching Jason Statham ruin a bad guy's day. His movies rarely demand much patience, and audiences know exactly what they're getting: a reluctant hero and an army of disposable villains who somehow believe they stan&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/wednesday-season-3-release-window/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/08/wednesday-addams-in-front-of-spiderweb-window-from-wednesday.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Wednesday Season 3 Release Window Confirmed by Netflix Alongside 19 Series Returning in 2027
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">2027 is looking to be a big year for Netflix, with some of their most popular shows returning for a new season. Among them is Season 3 of Wednesday. Netflix released a 2027 teaser video on Christmas, featuring some of the shows returning in 2027.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/netflix-gifted-december-2026-nielsen-ranking/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2024/09/gifted-1.jpg?q=49&fit=contain&w=1920&h=1080&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Chris Evans and Mckenna Grace's 'Gifted' Hits 425 Million Minutes on Netflix
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Chris Evans & Mckenna Grace’s Forgotten Film Hits 425 Million Minutes Viewed on Netflix</div>
+      
+      
+      <div class="summary">McKenna Grace has been in the limelight since childhood, but following the massive box-office success of The Hunger Games: Sunrise on the Reaping, her earlier films are experiencing a well-deserved resurgence, reaching audiences who may have overlook&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/charlize-theron-atomic-blonde-streaming-netflix-january-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2022/05/Atomic-Blonde-Charlize-Theron.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Atomic Blonde Starring Charlize Theron Hits Netflix January 1, 2027
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Charlize Theron’s ‘John Wick’ Replacement Hits Netflix in Very Early 2027</div>
+      
+      
+      <div class="summary">Get ready for a cold winter with one of the hottest Cold War spy thrillers of the century. Atomic Blonde exploded into theaters in 2017, and now you'll be able to intercept and analyze it at its new streaming home. The Charlize Theron actioner is hea&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/parks-and-rec-meet-n-greet-ron-swanson-best-line/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/nick-offerman-ponders-things-as-ron-swanson-while-holding-a-sandwich-in-parks-and-rec.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            In Just 5 Words, Parks & Rec Delivered the Most Legendary Sitcom Line Thanks to Ron Swanson
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The seven-season NBC sitcom Parks and Recreation spawned many memorable lines throughout its run. Parks and Rec features a plethora of intriguing public-service characters, including the main protagonist, Leslie Knope (Amy Poehler).</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/best-animated-shows-2026-ranked/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/06/invincible-season-4-grand-regent-thragg.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            10 Best Animated Shows of 2026, Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Animation has come a long way, evolving from a medium that was exclusively for kids into something that all ages can enjoy, from darker stories to spectacles of action.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.looper.com/2331011/harry-potter-child-stars-grown-up-careers/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.looper.com/img/gallery/5-harry-potter-child-stars-who-grew-up-to-have-surprising-careers/l-intro-1796057403.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Looper</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            5 Harry Potter Child Stars Who Grew Up To Have Surprising Careers
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">5 Harry Potter Child Stars Who Grew Up To Have Surprising Careers Static Media Millions of Potterheads from around the world have grown up alongside the child stars of the "Harry Potter" film franchise, packing theaters to see the story of The Boy Wh&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2350670/dont-rely-on-lg-tv-speakers-use-it-with-soundbar/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/dont-rely-on-your-lg-tvs-speakers-heres-how-to-use-it-with-a-soundbar-simultaneously/l-intro-1797615339.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Don't Rely On Your LG TV's Speakers - Here's How To Use It With A Soundbar Simultaneously
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Don't Rely On Your LG TV's Speakers - Here's How To Use It With A Soundbar Simultaneously Wongsakorn 2468/Shutterstock While shopping for brand-new televisions, the average buyer often prioritizes dazzling visuals and stimulating colors over sound.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/masterpiece-rpgs-like-final-fantasy-ix-but-better/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/final-fantasy-xi-anniversary-edition-key-art.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            5 Masterpiece RPGs Like Final Fantasy IX, But Better
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Final Fantasy IX is the best PS1 installment of the venerable RPG franchise. It returned the series to its medieval fantasy roots after the previous installments veered toward sci-fi elements, if not outright cyberpunk.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/netflix-mystery-miniseries-watch-one-sitting/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/11/bodyguard.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            5 Netflix Mystery Miniseries You Can Watch in One Sitting
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Netflix has found great success in the miniseries format, which has become increasingly popular as the medium expands.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/a-knights-tale-heath-ledger-netflix/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/knightstale.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Heath Ledger's A Knight's Tale Returns to Netflix
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Heath Ledger’s 132-Minute Medieval Adventure Is Officially Back on Netflix</div>
+      
+      
+      <div class="summary">A medieval adventure about jousting starring an up-and-coming Australian actor and featuring a soundtrack heavy on classic rock wasn't exactly an easy sell in 2001. Trailers for A Knight's Tale featured the words “He Will Rock You” flashing across th&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/calvin-hobbes-quote-war/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/11/calvin-and-hobbes.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            ’Calvin and Hobbes’s Unforgettable Quote on War Is Still Unbeaten After 40 Years
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Bill Watterson's Calvin and Hobbes was about much more than just the adventures of a six-year-old boy and his best friend who happened to be a tiger.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/star-wars-ahsoka-escape-from-thrawn-dave-filoni-season-2/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/11/75960621174600211.jpg?q=70&fit=crop&w=296&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Star Wars: Ahsoka – Escape From Thrawn Comic Fills Gap Before Season 2
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Dave Filoni Is Filling In a Major ‘Ahsoka’ Gap Just in Time for Season 2</div>
+      
+      
+      <div class="summary">When Ezra Bridger finally sees Hera Syndulla again in the Ahsoka Season 1 finale, she gets the surprise of her life.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/frank-miller-created-the-perfect-origin-story-for-batman/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2025/11/batman-year-one-cover-art-from-frank-miller.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            How Frank Miller Created Batman's Perfect Origin Story
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">There is no denying that Batman has one of the most iconic origin stories in the history of superhero media, to the point that it is surprising that his Golden Age backstory is not that different from what newer generations are used to.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/marvel-superior-iron-man-explained/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2019/08/3.-Endo-sym-Armor.jpg?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Who Is Superior Iron Man? Tony Stark's Evil Variant, Explained
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">When it comes to Iron Man, countless variables and elements make the character of Tony Stark very compelling, especially across the pages of Marvel Comics. People tend to only give the character attention when it comes to the Marvel Cinematic Univers&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/harry-potter-and-the-philosophers-stone-hbo-max-success-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/sharedimages/2026/12/harry-potter-poster.jpg?q=49&fit=contain&w=480&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Harry Potter Series Becomes Most-Watched HBO Show on Streaming in Just 1 Day
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Forget Game of Thrones, HBO's New Fantasy Series Is the Most-Watched Show on Streaming in Just 1 Day</div>
+      
+      
+      <div class="summary">HBO is synonymous with prestige television, and Game of Thrones was among its biggest and most popular shows of all time. That might soon be replaced with the new Harry Potter adaptation.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/studio-ghibli-my-neighbor-totoro-lego-ideas-1k-milestone/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/studio-ghibli-s-842-piece-my-neighbor-totoro-lego-achieves-major-milestone.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Studio Ghibli's 842-Piece My Neighbor Totoro LEGO Achieves Major Milestone
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The latest LEGO concept based on Studio Ghibli's My Neighbor Totoro has reached its first major milestone within two weeks of being uploaded to the platform, inching closer to becoming a reality.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/russell-crowe-master-and-commander-disney-plus-war-thriller/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2024/10/master-and-commander-the-far-side-of-the-world.jpg?q=49&fit=contain&w=2600&h=1300&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Master and Commander: The Far Side of the World Deserves Another Look on Disney+ This Weekend
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Russell Crowe's 138-Minute War Thriller Deserves Another Look on Disney+ This Weekend</div>
+      
+      
+      <div class="summary">Russell Crowe has been in a lot over the years, or more accurately, over the decades now. Romper Stomper is the role that first got him some attention, and that was way back in 1992, but much more recognition followed with L.A. Confidential half a de&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+</main>
+
+
+<div class="pagination">
+  
+    
+      <a href="https://clickbust.cybr.fi/page/2.html">&laquo; Newer</a>
+    
+  
+
+  
+    
+      <a href="https://clickbust.cybr.fi/">1</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/2.html">2</a>
+    
+  
+    
+      <span class="current">3</span>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/4.html">4</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/5.html">5</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/6.html">6</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/7.html">7</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/8.html">8</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/9.html">9</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/10.html">10</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/11.html">11</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/12.html">12</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/13.html">13</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/14.html">14</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/15.html">15</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/16.html">16</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/17.html">17</a>
+    
+  
+
+  
+    <a href="https://clickbust.cybr.fi/page/4.html">Older &raquo;</a>
+  
+</div>
+
+
+</div>
+
+<footer>
+  <p>Powered by <a href="https://github.com/paulkoan/clickbust">Clickbust</a> · All articles link to original sources</p>
+</footer>
+</body>
+</html>

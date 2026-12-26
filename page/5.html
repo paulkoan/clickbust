@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clickbust — Rewritten Headlines</title>
+<meta name="description" content="Clickbait-free headlines from your favourite sites">
+<meta name="robots" content="index, follow">
+<meta name="google-site-verification" content="HrPazGiSD1g-kaGJxhzL6YpOUAYGMlK4_nvy_uz4QAo" />
+<link rel="icon" type="image/png" href="https://www.google.com/s2/favicons?domain=cybr.fi&sz=32">
+
+<!-- Google Discover / News meta -->
+<meta property="og:title" content="Clickbust — Rewritten Headlines">
+<meta property="og:description" content="Clickbait-free headlines from your favourite sites">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://clickbust.cybr.fi">
+<meta property="og:image" content="https://clickbust.cybr.fi/assets/og-default.svg">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="Clickbust — Rewritten Headlines" href="https://clickbust.cybr.fi/feed.xml">
+
+<!-- JSON-LD Site schema for Google Discover -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Clickbust \u2014 Rewritten Headlines",
+  "url": "https://clickbust.cybr.fi",
+  "description": "Clickbait-free headlines from your favourite sites",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Paul Murphy",
+    "url": "https://clickbust.cybr.fi",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://clickbust.cybr.fi/assets/og-default.svg"
+    }
+  },
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": "https://clickbust.cybr.fi?q={search_term_string}"
+    },
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #0f0f0f;
+    color: #e0e0e0;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  header {
+    text-align: center;
+    padding: 40px 0 30px;
+    border-bottom: 1px solid #1e1e2e;
+    margin-bottom: 30px;
+  }
+  header h1 { font-size: 1.8rem; color: #fff; margin-bottom: 8px; }
+  header p { color: #888; font-size: 0.9rem; }
+  .nav-links { margin-top: 12px; }
+  .nav-links a {
+    color: #7c5cfc;
+    text-decoration: none;
+    font-size: 0.85rem;
+    margin: 0 8px;
+  }
+  .nav-links a:hover { text-decoration: underline; }
+  .preferred-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    color: #7c5cfc;
+    border: 1px solid #3a3a5c;
+    padding: 10px 22px;
+    border-radius: 24px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .preferred-source:hover {
+    border-color: #7c5cfc;
+    background: rgba(124, 92, 252, 0.08);
+  }
+  .preferred-source .icon { font-size: 1rem; }
+  .preferred-source .hint {
+    display: block;
+    color: #666;
+    font-size: 0.7rem;
+    font-weight: 400;
+    margin-top: 1px;
+  }
+  .article-card {
+    display: block;
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+    border: 1px solid #2a2a4a;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    color: inherit;
+  }
+  .article-card:hover { border-color: #7c5cfc; }
+  .article-card .card-inner {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  .article-card .card-thumb {
+    flex-shrink: 0;
+    width: 160px;
+    height: 100px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #2a2a4a;
+  }
+  @media (max-width: 600px) {
+    .article-card .card-inner { flex-direction: column; }
+    .article-card .card-thumb { width: 100%; height: auto; aspect-ratio: 16/9; }
+  }
+  .article-card .card-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .article-card .card-body { flex: 1; min-width: 0; }
+  .article-card h2 { font-size: 1.15rem; margin-bottom: 8px; line-height: 1.4; }
+  .article-card h2 .clickable-title { color: #e0e0e0; }
+  .article-card p.meta {
+    color: #666;
+    font-size: 0.8rem;
+    margin-bottom: 8px;
+  }
+  .article-card p.meta .site-tag {
+    display: inline-block;
+    background: #2a2a4a;
+    padding: 2px 8px;
+    border-radius: 10px;
+    color: #aaa;
+    font-size: 0.75rem;
+  }
+  .article-card .summary {
+    color: #999;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .article-card .clickbait-badge {
+    display: inline-block;
+    background: #3a1a1a;
+    color: #ff6b6b;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-left: 6px;
+  }
+  .original-title {
+    color: #666;
+    font-size: 0.8rem;
+    text-decoration: line-through;
+    margin-top: 6px;
+  }
+  footer {
+    text-align: center;
+    padding: 30px 0;
+    color: #555;
+    font-size: 0.8rem;
+  }
+  footer a { color: #7c5cfc; text-decoration: none; }
+  .stats {
+    text-align: center;
+    color: #666;
+    font-size: 0.85rem;
+    margin-bottom: 20px;
+  }
+  .site-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+  .site-card {
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    border: 1px solid #2a2a4a;
+    text-align: center;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    display: block;
+    color: inherit;
+  }
+  .site-card:hover { border-color: #7c5cfc; }
+  .site-card img {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+  .site-card h2 { font-size: 1.2rem; color: #fff; margin-bottom: 4px; }
+  .site-card p { color: #888; font-size: 0.85rem; }
+  .recent-section h3 {
+    font-size: 1rem;
+    color: #888;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: 24px 0;
+    font-size: 0.85rem;
+  }
+  .pagination a, .pagination span {
+    padding: 6px 12px;
+    border-radius: 6px;
+    color: #7c5cfc;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .pagination a:hover { background: rgba(124, 92, 252, 0.1); }
+  .pagination .current {
+    background: #7c5cfc;
+    color: #fff;
+    font-weight: 600;
+  }
+  .pagination .disabled { color: #444; pointer-events: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Clickbust — Rewritten Headlines</h1>
+  <p>Clickbait-free headlines from your favourite sites</p>
+  <div class="nav-links">
+    <a href="https://clickbust.cybr.fi/notes/">Notes</a>
+    <a href="https://clickbust.cybr.fi/about.html">About</a>
+  </div>
+  <div style="margin-top: 16px;">
+    <a href="https://google.com/preferences/source?q=clickbust.cybr.fi" class="preferred-source" target="_blank" rel="noopener">
+      <span class="icon">+</span>
+      <span>
+        Add Clickbust as preferred source
+        <span class="hint">Follow clickbust.cybr.fi in Google Discover to get clickbait-free headlines</span>
+      </span>
+    </a>
+  </div>
+</header>
+
+<div class="stats">
+  30 articles shown · 500 total · 9 sites · Generated 2026-12-26 22:04 UTC
+</div>
+
+<div class="site-grid">
+
+  <a href="/bgr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.bgr.com&sz=64" alt="" width="48" height="48">
+    <h2>BGR</h2>
+    <p>28 articles</p>
+  </a>
+
+  <a href="/cbr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.cbr.com&sz=64" alt="" width="48" height="48">
+    <h2>CBR</h2>
+    <p>108 articles</p>
+  </a>
+
+  <a href="/collider.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=collider.com&sz=64" alt="" width="48" height="48">
+    <h2>Collider</h2>
+    <p>112 articles</p>
+  </a>
+
+  <a href="/giant-freakin-robot.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.giantfreakinrobot.com&sz=64" alt="" width="48" height="48">
+    <h2>Giant Freakin Robot</h2>
+    <p>7 articles</p>
+  </a>
+
+  <a href="/looper.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.looper.com&sz=64" alt="" width="48" height="48">
+    <h2>Looper</h2>
+    <p>8 articles</p>
+  </a>
+
+  <a href="/movieweb.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.movieweb.com&sz=64" alt="" width="48" height="48">
+    <h2>Movieweb</h2>
+    <p>58 articles</p>
+  </a>
+
+  <a href="/polygon.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.polygon.com&sz=64" alt="" width="48" height="48">
+    <h2>Polygon</h2>
+    <p>40 articles</p>
+  </a>
+
+  <a href="/screenrant.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=screenrant.com&sz=64" alt="" width="48" height="48">
+    <h2>ScreenRant</h2>
+    <p>129 articles</p>
+  </a>
+
+  <a href="/the-direct.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=thedirect.com&sz=64" alt="" width="48" height="48">
+    <h2>The Direct</h2>
+    <p>10 articles</p>
+  </a>
+
+</div>
+
+<div class="recent-section">
+<h3>Recent Articles</h3>
+
+<main>
+
+<a href="https://www.bgr.com/2354329/audio-systems-buy-instead-lg-sound-suite-h7-soundbar/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/4-audio-systems-to-buy-instead-of-the-lg-sound-suite-h7-soundbar/l-intro-1797962780.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            4 Audio Systems To Buy Instead Of The LG Sound Suite H7 Soundbar
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">4 Audio Systems To Buy Instead Of The LG Sound Suite H7 Soundbar We may receive a commission on purchases made from links. It's amazing the level of audio immersion that today's premium soundbars are capable of.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/low-commitment-jrpgs/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/08/chained-echoes-key-art-cropped.png?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            8 Must-Play JRPGs For People With Real-Life Schedules
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">It’s 9:15 on a Wednesday night. The dishes are done. You have about 45 minutes before bed, and you’re a JRPG fan (or you were, when you had more time).</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/jk-rowling-hbo-harry-potter-review-original-movies-shade/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/dominic-mclaughlin-as-harry-in-his-bedroom-next-to-hedwig-in-harry-potter-season-1.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            J.K. Rowling Praises HBO's 'Harry Potter' Adaptation, Criticizes Original Films
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: J.K. Rowling Hypes Up HBO's Harry Potter & Shades Original Movies: 'This Time, We Did it Right'</div>
+      
+      
+      <div class="summary">J.K. Rowling has previously shared her stamp of approval for HBO's new Harry Potter adaptation. Following the two-episode premiere, she hyped it up again. Rowling has already praised the new television series as an accurate adaptation and revealed sh&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/007-first-light-development-overhaul/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/05/007-first-light-cast-cameos-patrick-gibson.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            007 First Light Underwent A Major Late-Development Overhaul After Disappointing Feedback
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">IO Interactive released 007 First Light to positive reviews in May and even went on to snag a Game of the Year nomination at The Game Awards 2026.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/ben-stiller-focker-in-law-removed-from-2000-theaters-digital-release-date/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/11/focker-in-law-ben-stiller-ariana-grande.jpg?q=49&fit=contain&w=2800&h=1575&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Focker In-Law Officially Sets Digital Release Date After Losing 2,000+ Theaters
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Removed From 2,000+ Theaters, Ben Stiller’s Comedy Return Officially Sets Digital Release Date</div>
+      
+      
+      <div class="summary">After debuting in theaters during the crowded Thanksgiving week, a star-studded comedy is gearing up for a home-video release.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/avengers-incursions-marvel-secret-wars-comic-release-date/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/12/steve-rogers-in-green-aura-room.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            MCU Tier List: All Marvel Movies Ranked
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Marvel Officially Announces New ‘Avengers: Doomsday’ Companion Release</div>
+      
+      
+      <div class="summary">Collider readers' tiers MCU Tier List Iron Man Movies 2h 6m A billionaire arms dealer builds an armored suit to escape captivity and becomes Iron Man. 2,008; The Incredible Hulk Movies 1h 54m Bruce Banner hides in Brazil seeking a cure while the mili&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2354743/immersive-galaxy-buds-features-watching-movies/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/try-these-immersive-galaxy-buds-features-made-for-watching-movies/l-intro-1797975176.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Try These Immersive Galaxy Buds Features Made For Watching Movies
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Try These Immersive Galaxy Buds Features Made For Watching Movies Dia Dipasupil/Getty Images It may not be obvious, but your Samsung Galaxy Buds include features that can make watching movies much more immersive — namely, 360 audio and Auracast.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/strongest-gundam-mobile-suits-1990s-ranked/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2025/11/gundam-turn-a-from-turn-a-gundam.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            5 Strongest Gundam Mobile Suits From the 1990s, Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">In the world of Gundam, change is the one thing that's always been consistent. It's not always obvious who the good guys or bad guys are, and that was more true than ever during the '90s.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/yellowjackets-season-4-tawny-cypress-rewatch-clues/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/11/yellowjackets-season-4-taissa-shauna-misty.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Yellowjackets Star Tawny Cypress Explains Why the Show Deserves a Rewatch After the Series Ends
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The following contains spoilers Yellowjackets Season 4, Episode 6, "Other Ty," now airing on Paramount+ for Premium subscribers. Over four seasons, Yellowjackets has raised questions about the true nature of the wilderness and the psychological desce&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.giantfreakinrobot.com/ent/emilia-clarke-crime-thriller-above-suspicion.html" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.giantfreakinrobot.com/wp-content/uploads/2023/09/emilia-clarke-Above-Suspicion-900x508.png" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Giant Freakin Robot</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Emilia Clarke's Above Suspicion on Prime Video Is Based on a Real Murder
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: The Emilia Clarke Crime Thriller On Prime Video Based On A Real Murder</div>
+      
+      
+      <div class="summary">By Steven Nelson | Published 22 minutes ago Prepare yourself for a gripping voyage into the murky depths of crime and betrayal as you stream Above Suspicion on Prime Video, featuring the stellar Emilia Clarke, known for her iconic role as Daenerys Ta&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/avengers-secret-wars-battleworld-domains-map/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/battleworld-map-secret-wars-2015-1.jpg?q=70&fit=crop&w=825&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            7 Marvel Universes That Could Appear in 'Avengers: Secret Wars'
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: 7 Marvel Universes That Could Make ‘Avengers: Secret Wars’ the MCU’s Wildest Movie Yet</div>
+      
+      
+      <div class="summary">Back in 2015, Jonathan Hickman and Esad Ribic destroyed not just one Marvel Universe but every one of them.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/super-mario-galaxy-movie-2026-most-popular-movies/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/12/mario-in-the-super-mario-galaxy-movie.jpg?q=49&fit=crop&w=875&h=540&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Anya Taylor-Joy & Chris Pratt's The Super Mario Galaxy Movie Is One of the Most Popular Movies of the Year
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Anya Taylor-Joy & Chris Pratt's Fantasy Action Epic Is One of the Most Popular Movies of the Year</div>
+      
+      
+      <div class="summary">Over the past decade, Chris Pratt has become one of Hollywood's most bankable leading men, anchoring massive franchises such as Guardians of the Galaxy and Jurassic World.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/landman-billy-bob-thornton-best-quotes/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/12/billy-bob-thornton-in-landman-1.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            ‘Landman’: Billy Bob Thornton’s 10 Best Quotes That Live Rent-Free In Our Heads
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Billy Bob Thornton has built a career on playing men who talk slowly and carry a lot of weight, and Paramount+’s Landman gives him one of his best showcases yet.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/reacher-tv-fight-scenes-gold-standard/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/alan-ritchson-with-his-hands-behind-his-head-in-reacher.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            It Took Reacher Less Than 1 Minute to Set a New Gold Standard for TV Fight Scenes
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Lee Child's Jack Reacher novel series has been adapted twice, with the Jack Reacher movies starring Tom Cruise as the titular hero.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/alicia-vikander-sci-fi-ex-machina-hbo-max-streaming-january-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2025/09/ex-machina-1.PNG?q=70&fit=crop&w=825&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Alicia Vikander's 'Ex Machina' Arrives on HBO Max in January 2027
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Alicia Vikander's 108-Minute M3GAN Replacement Is Heading to HBO Max</div>
+      
+      
+      <div class="summary">Alicia Vikander's cerebral sci-fi thriller that's perfect for fans of M3GAN will soon be making its way to HBO Max. Ex Machina heads to its new streaming home at the start of 2027.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/pokemon-winds-waves-gameplay-leak-confirmed/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/pok-mon-30th-anniversary-_evergreen_-music-video-still-2.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Pokémon Winds & Waves Gameplay Has Leaked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Pokémon fans have spent much of 2026 knowing what their next starter Pokémon will look like, but very little about how they’ll actually be battling with them. Thankfully, an unexpected Christmas leak has given us something to work with.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/avengers-secret-wars-cameos-christmas-2026-tease/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/avengers-doomsday-doctor-doom.jpeg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Did Robert Downey Jr. Just Tease A Bunch Avengers: Secret Wars Cameos?
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Robert Downey Jr.'s Christmas Instagram post has Marvel fans speculating about potential Avengers: Secret Wars cameos. He posted a list featuring many MCU characters, including some who did not show up in Avengers: Doomsday.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2354061/gadgets-can-help-drivers-ditch-usb-cables/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/4-gadgets-that-can-help-drivers-ditch-their-usb-cables/l-intro-1797954020.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            4 Gadgets That Can Help Drivers Ditch Their USB Cables
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">4 Gadgets That Can Help Drivers Ditch Their USB Cables Panuwat Dangsungnoen/Getty Images We may receive a commission on purchases made from links. USB cables are everywhere these days, and our cars are no stranger to them.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/toy-story-5-jessie-emily-deleted-scene-right-choice/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/buzz-and-woody-in-toy-story-5.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Toy Story 5's Biggest Deleted Scene Is Great, But Cutting It Was The Right Call
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Beloved Disney franchise Toy Story returned with a brand-new addition, Toy Story 5, in 2026, but this newest installment signaled a major change.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/idris-elba-above-the-below-removed-from-800-thaters-digital-release-date/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/11/above-the-below-idris-elba.jpg?q=49&fit=contain&w=2800&h=1575&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Idris Elba's Sci-Fi Thriller 'Heads or Tails' Sets Digital Release Date After Limited Theatrical Run
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Idris Elba’s New Sci-Fi Thriller Officially Sets Digital Release Date After Leaving 800 Theaters</div>
+      
+      
+      <div class="summary">It's becoming increasingly common for movies to receive limited theatrical releases before they're released on PVOD. What sets these films apart from typical awards-season titles, which often spend their entire runs in limited release, is their short&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/syfys-3-part-twin-peaks-meets-from-miniseries-is-mandatory-viewing-for-mystery-fans/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/02/the-lost-room-s-main-cast-stand-and-sit-around-a-bedroom.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The Lost Room: Syfy's 3-Part Miniseries Is a Must-Watch for Mystery Fans
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Syfy's 3-Part 'Twin Peaks Meets From' Miniseries Is Mandatory Viewing For Mystery Fans</div>
+      
+      
+      <div class="summary">Mystery box TV shows, which feature odd settings and complex overarching mysteries that unfurl over the course of the series, have maintained a cult following dating as far back as the 1968 limited series The Prisoner.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/elden-ring-video-game-architecture-book-chapter-5-excerpt/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/videogame_architecture_96.jpg?q=49&fit=crop&w=1300&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            New Book on Video Game Architecture Explains Elden Ring's Open World Design
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: The Key To Elden Ring's Near-Perfect Open World Isn't What You Think</div>
+      
+      
+      <div class="summary">Fans remember games like Elden Ring primarily for their boss battles, but the bulk of the game isn't necessarily spent fighting for your life against an endless flurry of impossible behemoths.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/best-video-game-weirdos-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/biddy-blas.avif?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            2026’s Weirdest Little Guys in Video Games, Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">With 2026 drawing to a close, it’s a good time to reflect on all the great games the year has given us, from Grand Theft Auto 6 to Star Wars: Galactic Racer.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/danny-boyle-ink-netflix-release-date-january-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/11/ink-guy-pearce-jack-o-connell-2.jpg?q=49&fit=contain&w=2800&h=1575&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Netflix's 'Ink' Starring Jack O'Connell Sets January 8 Streaming Release
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: ‘A Quiet Place: Part 3’ Star’s New Netflix Movie Officially Sets Streaming Release</div>
+      
+      
+      <div class="summary">Netflix has positioned itself as a strong competitor in next year's Academy Awards by delivering several powerful stories for consideration when nominations are announced in January.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/best-thriller-movies-1990s/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2025/06/se7en-brad-pitt.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            We Officially Ranked the 8 Best Thriller Movies of the 1990s
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Every decade seems to be known for something specific in the world of cinema. The 1990s were notorious for blockbusters, but more specifically, the thriller.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/black-clover-final-season-announcement/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/videoframe_164042.png?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Black Clover Officially Confirms Its Final Season With New First Look
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Black Clover Season 2 is officially over, but Asta's journey is anything but. On Saturday, Dec. 26, 2026, the Black Clover Season 2 finale premiered on Crunchyroll. The 13-episode battle against the forces of the Spade Kingdom finally ended in victor&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/free-games-right-now-steam-epic-xbox-dec-25-jan-1/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/chorus/uploads/chorus_asset/file/22858605/Deathloop_LaunchScreenshots_3840x2160_01_Kick.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Free Games This Week: Deathloop on Epic and Amazon Luna's Lineup
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Every Free Game on Steam Right Now (Dec. 25-Jan. 1)</div>
+      
+      
+      <div class="summary">Every week, there are limited-time offers that allow players to enjoy games for free, whether as temporary or permanent additions to their digital libraries. Here's everything that frugal and curious gaming fans can enjoy between Dec. 4 and Dec.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/artificial-movie-true-story/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/10/andrew-garfield-as-sam-altman-smiling-enigmatically-in-artificial.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            How Artificial Balances Its Faithful Recreation Of Real Life With Some Unexpected Character Turns
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The following contains spoilers for ArtificialArtificial is based on true events, with the Luca Guadagnino-helmed film delving into the A.I. boom and zeroing in on the origins of OpenAI. The movie doesn't present itself as a dry recreation of history&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/artificial-intelligence-ai-content-rejection-increase-study/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/nintendoswitch2_professor_layton_and_the_new_world_of_steam_screenshot-4.png?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Study: Gamers Increasingly Reject AI-Generated Entertainment Content
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Gamers Are Increasingly Rejecting One of the Industry’s Biggest Trends</div>
+      
+      
+      <div class="summary">Artificial intelligence continues to evolve, becoming an increasingly prominent part of everyday life. The AI boom has also reached most fields of the entertainment industry, wreaking havoc.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2355884/vincent-donofrio-gretchen-mol-sci-fi-movie-deserved-more-respect-the-thirteenth-floor/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/vincent-donofrio-and-gretchen-mols-forgotten-sci-fi-movie-deserved-more-respect/intro-1798059745.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The Thirteenth Floor: Vincent D'Onofrio and Gretchen Mol's Underrated Sci-Fi Movie
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Vincent D'Onofrio And Gretchen Mol's Forgotten Sci-Fi Movie Deserved More Respect</div>
+      
+      
+      <div class="summary">Vincent D'Onofrio And Gretchen Mol's Forgotten Sci-Fi Movie Deserved More Respect Columbia Pictures When we think of sci-fi movies about simulated realities, "The Matrix" immediately springs to mind.</div>
+      
+    </div>
+  </div>
+</a>
+
+</main>
+
+
+<div class="pagination">
+  
+    
+      <a href="https://clickbust.cybr.fi/page/4.html">&laquo; Newer</a>
+    
+  
+
+  
+    
+      <a href="https://clickbust.cybr.fi/">1</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/2.html">2</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/3.html">3</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/4.html">4</a>
+    
+  
+    
+      <span class="current">5</span>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/6.html">6</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/7.html">7</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/8.html">8</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/9.html">9</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/10.html">10</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/11.html">11</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/12.html">12</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/13.html">13</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/14.html">14</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/15.html">15</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/16.html">16</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/17.html">17</a>
+    
+  
+
+  
+    <a href="https://clickbust.cybr.fi/page/6.html">Older &raquo;</a>
+  
+</div>
+
+
+</div>
+
+<footer>
+  <p>Powered by <a href="https://github.com/paulkoan/clickbust">Clickbust</a> · All articles link to original sources</p>
+</footer>
+</body>
+</html>

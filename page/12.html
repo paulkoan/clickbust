@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clickbust — Rewritten Headlines</title>
+<meta name="description" content="Clickbait-free headlines from your favourite sites">
+<meta name="robots" content="index, follow">
+<meta name="google-site-verification" content="HrPazGiSD1g-kaGJxhzL6YpOUAYGMlK4_nvy_uz4QAo" />
+<link rel="icon" type="image/png" href="https://www.google.com/s2/favicons?domain=cybr.fi&sz=32">
+
+<!-- Google Discover / News meta -->
+<meta property="og:title" content="Clickbust — Rewritten Headlines">
+<meta property="og:description" content="Clickbait-free headlines from your favourite sites">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://clickbust.cybr.fi">
+<meta property="og:image" content="https://clickbust.cybr.fi/assets/og-default.svg">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="Clickbust — Rewritten Headlines" href="https://clickbust.cybr.fi/feed.xml">
+
+<!-- JSON-LD Site schema for Google Discover -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Clickbust \u2014 Rewritten Headlines",
+  "url": "https://clickbust.cybr.fi",
+  "description": "Clickbait-free headlines from your favourite sites",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Paul Murphy",
+    "url": "https://clickbust.cybr.fi",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://clickbust.cybr.fi/assets/og-default.svg"
+    }
+  },
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": "https://clickbust.cybr.fi?q={search_term_string}"
+    },
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #0f0f0f;
+    color: #e0e0e0;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  header {
+    text-align: center;
+    padding: 40px 0 30px;
+    border-bottom: 1px solid #1e1e2e;
+    margin-bottom: 30px;
+  }
+  header h1 { font-size: 1.8rem; color: #fff; margin-bottom: 8px; }
+  header p { color: #888; font-size: 0.9rem; }
+  .nav-links { margin-top: 12px; }
+  .nav-links a {
+    color: #7c5cfc;
+    text-decoration: none;
+    font-size: 0.85rem;
+    margin: 0 8px;
+  }
+  .nav-links a:hover { text-decoration: underline; }
+  .preferred-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    color: #7c5cfc;
+    border: 1px solid #3a3a5c;
+    padding: 10px 22px;
+    border-radius: 24px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .preferred-source:hover {
+    border-color: #7c5cfc;
+    background: rgba(124, 92, 252, 0.08);
+  }
+  .preferred-source .icon { font-size: 1rem; }
+  .preferred-source .hint {
+    display: block;
+    color: #666;
+    font-size: 0.7rem;
+    font-weight: 400;
+    margin-top: 1px;
+  }
+  .article-card {
+    display: block;
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+    border: 1px solid #2a2a4a;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    color: inherit;
+  }
+  .article-card:hover { border-color: #7c5cfc; }
+  .article-card .card-inner {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  .article-card .card-thumb {
+    flex-shrink: 0;
+    width: 160px;
+    height: 100px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #2a2a4a;
+  }
+  @media (max-width: 600px) {
+    .article-card .card-inner { flex-direction: column; }
+    .article-card .card-thumb { width: 100%; height: auto; aspect-ratio: 16/9; }
+  }
+  .article-card .card-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .article-card .card-body { flex: 1; min-width: 0; }
+  .article-card h2 { font-size: 1.15rem; margin-bottom: 8px; line-height: 1.4; }
+  .article-card h2 .clickable-title { color: #e0e0e0; }
+  .article-card p.meta {
+    color: #666;
+    font-size: 0.8rem;
+    margin-bottom: 8px;
+  }
+  .article-card p.meta .site-tag {
+    display: inline-block;
+    background: #2a2a4a;
+    padding: 2px 8px;
+    border-radius: 10px;
+    color: #aaa;
+    font-size: 0.75rem;
+  }
+  .article-card .summary {
+    color: #999;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .article-card .clickbait-badge {
+    display: inline-block;
+    background: #3a1a1a;
+    color: #ff6b6b;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-left: 6px;
+  }
+  .original-title {
+    color: #666;
+    font-size: 0.8rem;
+    text-decoration: line-through;
+    margin-top: 6px;
+  }
+  footer {
+    text-align: center;
+    padding: 30px 0;
+    color: #555;
+    font-size: 0.8rem;
+  }
+  footer a { color: #7c5cfc; text-decoration: none; }
+  .stats {
+    text-align: center;
+    color: #666;
+    font-size: 0.85rem;
+    margin-bottom: 20px;
+  }
+  .site-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+  .site-card {
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    border: 1px solid #2a2a4a;
+    text-align: center;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    display: block;
+    color: inherit;
+  }
+  .site-card:hover { border-color: #7c5cfc; }
+  .site-card img {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+  .site-card h2 { font-size: 1.2rem; color: #fff; margin-bottom: 4px; }
+  .site-card p { color: #888; font-size: 0.85rem; }
+  .recent-section h3 {
+    font-size: 1rem;
+    color: #888;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: 24px 0;
+    font-size: 0.85rem;
+  }
+  .pagination a, .pagination span {
+    padding: 6px 12px;
+    border-radius: 6px;
+    color: #7c5cfc;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .pagination a:hover { background: rgba(124, 92, 252, 0.1); }
+  .pagination .current {
+    background: #7c5cfc;
+    color: #fff;
+    font-weight: 600;
+  }
+  .pagination .disabled { color: #444; pointer-events: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Clickbust — Rewritten Headlines</h1>
+  <p>Clickbait-free headlines from your favourite sites</p>
+  <div class="nav-links">
+    <a href="https://clickbust.cybr.fi/notes/">Notes</a>
+    <a href="https://clickbust.cybr.fi/about.html">About</a>
+  </div>
+  <div style="margin-top: 16px;">
+    <a href="https://google.com/preferences/source?q=clickbust.cybr.fi" class="preferred-source" target="_blank" rel="noopener">
+      <span class="icon">+</span>
+      <span>
+        Add Clickbust as preferred source
+        <span class="hint">Follow clickbust.cybr.fi in Google Discover to get clickbait-free headlines</span>
+      </span>
+    </a>
+  </div>
+</header>
+
+<div class="stats">
+  30 articles shown · 500 total · 9 sites · Generated 2026-12-26 22:04 UTC
+</div>
+
+<div class="site-grid">
+
+  <a href="/bgr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.bgr.com&sz=64" alt="" width="48" height="48">
+    <h2>BGR</h2>
+    <p>28 articles</p>
+  </a>
+
+  <a href="/cbr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.cbr.com&sz=64" alt="" width="48" height="48">
+    <h2>CBR</h2>
+    <p>108 articles</p>
+  </a>
+
+  <a href="/collider.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=collider.com&sz=64" alt="" width="48" height="48">
+    <h2>Collider</h2>
+    <p>112 articles</p>
+  </a>
+
+  <a href="/giant-freakin-robot.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.giantfreakinrobot.com&sz=64" alt="" width="48" height="48">
+    <h2>Giant Freakin Robot</h2>
+    <p>7 articles</p>
+  </a>
+
+  <a href="/looper.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.looper.com&sz=64" alt="" width="48" height="48">
+    <h2>Looper</h2>
+    <p>8 articles</p>
+  </a>
+
+  <a href="/movieweb.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.movieweb.com&sz=64" alt="" width="48" height="48">
+    <h2>Movieweb</h2>
+    <p>58 articles</p>
+  </a>
+
+  <a href="/polygon.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.polygon.com&sz=64" alt="" width="48" height="48">
+    <h2>Polygon</h2>
+    <p>40 articles</p>
+  </a>
+
+  <a href="/screenrant.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=screenrant.com&sz=64" alt="" width="48" height="48">
+    <h2>ScreenRant</h2>
+    <p>129 articles</p>
+  </a>
+
+  <a href="/the-direct.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=thedirect.com&sz=64" alt="" width="48" height="48">
+    <h2>The Direct</h2>
+    <p>10 articles</p>
+  </a>
+
+</div>
+
+<div class="recent-section">
+<h3>Recent Articles</h3>
+
+<main>
+
+<a href="https://www.bgr.com/2356390/avengers-doomsday-directors-response-runtime-rumors/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/avengers-doomsday-directors-respond-to-runtime-rumors-amid-fan-backlash/l-intro-1798139842.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Avengers: Doomsday Directors Respond To Runtime Rumors Amid Fan Backlash
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Avengers: Doomsday Directors Respond To Runtime Rumors Amid Fan Backlash With the movie coming in at around 150 minutes, Marvel fans may be left scratching their heads wondering why "Avengers: Doomsday" has roughly the same runtime as "Avengers: Infi&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/ben-afflecks-acclaimed-r-rated-heist-thriller-is-coming-to-paramount/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2023/01/745671a3ab5b7367d9cfe85b4ca2276b0dbc5aa71b8fa55c64c888e311a2ddcd-_ri_v_ttw_-cropped.jpg?q=70&fit=crop&w=825&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Ben Affleck's 'The Town' Joins Paramount+ on January 1
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Ben Affleck's Acclaimed R-Rated Heist Thriller Is Coming to Paramount+</div>
+      
+      
+      <div class="summary">Trying to figure out which of Ben Affleck's films is his best? Good luck with that endeavor, but it's more than fair to toss The Town toward, if not at the top of, that list.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/anya-taylor-joy-miniaturist-thrilling-miniseries-perfect-start-to-finish/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2025/02/miniaturist4-resized.jpeg?q=49&fit=contain&w=1800&h=900&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The Miniaturist: Anya Taylor-Joy's 3-Part Period Thriller Miniseries
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Anya Taylor-Joy’s 3-Part Thrilling Miniseries Is Perfect From Start to Finish</div>
+      
+      
+      <div class="summary">From Apple TV's Lucky to Dune: Part Three, 2026 has been quite the year for Anya Taylor-Joy. But her growing list of projects should hardly come as a surprise. The actress began building her career at just 16, eventually making her major film debut a&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/the-fifth-element-leaving-tubi-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/06/fifth-element-blue-alien.jpg?q=70&fit=crop&w=825&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The Fifth Element Leaving Tubi Free Streaming on Dec 31
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Bruce Willis’ Action Sci-Fi Cult Classic Is About to Disappear From Free Streaming</div>
+      
+      
+      <div class="summary">Some science fiction imagines the future as cold, gray, and very serious. Then there’s the kind with flying cars, neon-orange hair, a blue-skinned opera singer, and Bruce Willis trying to hang on to his cab while the universe hangs in the balance.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/leon-the-professional-leaving-streaming-free-tubi-january-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2023/02/leon-the-professional-160-1200-1200-675-675-crop-000000.jpg?q=70&fit=contain&w=750&h=422&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            'Léon: The Professional' Is Leaving Tubi Free Streaming on Jan. 1
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Forget 'John Wick,' The Best Assassin Action Thriller Is Being Cut From Free Streaming</div>
+      
+      
+      <div class="summary">Keanu Reeves' John Wick might be one of the most highly trained and deadly assassins in movie history, but imagine if he killed the bad guys with deadly precision while wearing a cool tiny beanie and circular sunglasses? It might sound strange, but t&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/the-lincoln-lawyer-season-5-netflix-release-date-resurrection-walk/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/sharedimages/2026/02/the-lincoln-lawyer-poster.jpg?q=49&fit=contain&w=480&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Bosch Replacement 'The Lincoln Lawyer' Returns for Final 10 Episodes in February
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Netflix’s ‘Bosch’ Replacement Officially Returns for Its Final 10 Episodes in February</div>
+      
+      
+      <div class="summary">Chris McPherson is a Senior News Writer at Collider, where he has covered the entertainment industry since 2022.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/one-last-shot-netflix-streaming-success-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/sharedimages/2026/09/one-last-shot-poster.jpg?q=49&fit=contain&w=480&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Dolph Lundgren's 'One Last Shot' Hits Netflix Top 5 in U.S.
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Dolph Lundgren's The Raid Meets Extraction Action Thriller With 100% RT Is a Netflix Hit</div>
+      
+      
+      <div class="summary">A new action movie starring Dolph Lundgren is dominating the Netflix charts this week. One Last Shot originally came out on Sep. 22, 2026, and it hit Netflix exactly three months later, on Dec. 22. Currently, One Last Shot is the No.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/biggest-upcoming-fantasy-books-2027-list/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/by-13.jpeg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Say Hello to the Next 5 Big Fantasy Books
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">As 2026 winds down and the new year approaches, many readers are keeping an eye out for the upcoming slate of books to be released in 2027. Every reader's wishlist and To-Be-Read pile will undoubtedly grow exponentially, but there are some books that&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/animal-crossing-meets-pokemon-sanctuary-of-small-things/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/sanctuary-of-small-things-key-art.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Sanctuary of Small Things: Free Cozy Game Blending Animal Crossing and Pokémon
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Animal Crossing Meets Pokémon in New Cozy Game You Can Try for Free</div>
+      
+      
+      <div class="summary">Fans of certain video game franchises often overlap. For example, the Pokémon and Animal Crossing franchises share a considerable portion of their fanbases. After all, both revolve around animals, albeit with varying degrees of interactivity.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/yu-yu-hakusho-burning-spirit-release/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/yu-yu-hakusho-burning-spirit-4.jpg?q=49&fit=contain&w=540&h=304&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Yu Yu Hakusho: Burning Spirit Mobile Game Features Original Story and Cast
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Yu Yu Hakusho Officially Returns With a Brand-New Story for Its Original '90s Anime Cast</div>
+      
+      
+      <div class="summary">Yu Yu Hakusho is reuniting Yusuke with other main characters from the original television anime, as they are set to feature in a brand-new story in the franchise's latest release. Per Anime! Anime!, Yu Yu Hakusho is getting a new smartphone game titl&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/anime-mentor-villain-turn-list/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/makima-chainsaw-man-1.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            5 Anime Series Where the Hero's Mentor Becomes the Villain
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Many of anime's greatest villains have an important connection to the hero, and in some cases, the villains are actually mentors who helped the main character on their journey.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/classic-spy-books-still-perfect-start-to-finish/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/12/the-day-of-the-jackal-season-2-first-look-eddie-redmayne-1.avif?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            8 Classic Spy Books That Are Still Perfect From Start to Finish
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">A train compartment can become a terrifying place when the passenger sitting opposite you has been introduced under three different names. Suddenly, every movement deserves scrutiny.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/unwatchable-thriller-shows-once-masterpieces/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2022/08/Clay-Jensen---13-Reasons-Why.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            5 Unwatchable Thriller Shows That Were Once Considered Masterpieces
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">It's a shame when a thriller show loses its adrenaline, especially when it was once a pop culture classic. Some shows have everything in their early seasons: an original premise, a well-written storyline, and characters you actually want to root for.&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/low-commitment-open-world-rpgs/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/chorus/uploads/chorus_asset/file/22138241/Immortals_Fenyx_Rising_beginners_guide.png?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            8 Must-Play Open-World RPGs for People With Real-Life Schedules
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Raise your hand if this has ever happened to you: A friend texts you a screenshot of a map with 400 icons on it and the message “you’re going to love this game.” You’re excited — the map is detailed, the game looks great, and you do love it…for about&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/star-trek-comics-secret-wars/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/star-trek-lore-war.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Star Trek Comics Gave The Franchise Its Own Version of Secret Wars
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">IDW Publishing’s line of Star Trek comics once gave the franchise its own version of Secret Wars. Like the Marvel Universe, Star Trek has a vast multiverse, and while it may not have been explored to the same extent as Marvel’s, it is still full of p&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/supernatural-best-episode-each-season/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/untitled-design-2026-12-06t234626-002.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Supernatural's Best Episode From Each Season
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">It is no easy feat to sustain an audience over 15 seasons, but Supernatural has not only kept its original passionate fanbase, but grown it.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/shrek-5-movie-box-office-franchise-toy-story/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/06/shrek-looks-stunned-in-shrek-5.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Shrek 5 Is Going To Put The DreamWorks Franchise Back Ahead Of Its Biggest Pixar Rival
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Shrek 5 has the potential to be one of the biggest films of next year, and its box office performance is all but assured to overtake its greatest Pixar rival.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/frank-miller-superhero-romance-quote-relevancy/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2022/08/948d95b654ef70d5e5cf1b2ae5cf16da.jpg?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            23 Years Later, This Frank Miller Quote About Superhero Romance Is Still True Today
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Superhero comics are stuffed with tropes, and romance is certainly one of them. Comics legend Frank Miller previously shared his thoughts on superheroes and romance.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/underrated-ps2-games-list/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/11/shadow-hearts-on-the-ps2.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            10 Lesser-Known PS2 Games That Deserve a Second Look
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">With more than 4,000 games released for the PlayStation 2, it's no surprise that some of its best titles flew under the radar. For every massive hit, like Final Fantasy 10, there was a hidden gem like Mana Khemia that never got the attention it deser&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/most-expensive-pokemon-cards-2026-worth-most-money/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/gengar-ascended-heroes-pokemon-tcg-closeup.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            10 Most Expensive Pokémon Cards of 2026
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The Pokémon Trading Card Game has had a great year. The popular card game released six excellent expansions in 2026, including an extra-special 30th Celebration pack, which included all-foil cards, a guaranteed special Pikachu card, and fan favorites&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/anime-series-over-100-episodes-perfect-no-notes/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/10/gintama-s-sadaharu-kagura-gintoki-and-shinpachi-walking-down-the-street.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Anime Series With Over 100 Episodes That Are 10/10, No Notes
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">For many people, deciding to watch a long-running anime can be daunting, considering that there are many such series that suffer from poor pacing and unnecessary filler. Successfully sustaining high-quality content for such extended periods is no eas&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/prime-video-shows-binge-december-26-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/09/reacher-season-4-agnez-mo-01.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            3 Elite Prime Video Series to Binge This Weekend (Dec 26-27)
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The rush of Christmas has come to an end, but there's still some time to relax before the new year begins. Across the Yuletide period, the world's biggest streaming sites have played host to countless festive movies and shows, with Prime Video no dif&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/netflix-southland-43-episode-crime-thriller-masterpiece-leaving-january-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2024/09/southland-poster.jpg?q=49&fit=contain&w=480&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Southland: The 43-Episode Crime Thriller Leaving Netflix on January 16, 2027
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Netflix’s 43-Episode Crime Thriller Masterpiece Is An S-Tier Binge Before It's Officially Removed</div>
+      
+      
+      <div class="summary">Netflix’s 43-episode crime thriller explores the realities of policing Los Angeles and is worth binging before it leaves on January 16, 2027.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/mayor-of-kingstown-taylor-sheridan-stream-paramount-plus-january-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/10/mayor-of-kingstown-5.jpg?q=49&fit=contain&w=750&h=422&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            'Mayor of Kingstown' Season 5 Premieres Jan. 15 on Paramount+
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Taylor Sheridan's Hit Crime Thriller Officially Returns for Final Season Next Month</div>
+      
+      
+      <div class="summary">2026 was, without question, one of Taylor Sheridan's most prolific years since he began his TV empire with the introduction of the Western drama Yellowstone on Paramount.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/wishlister-dec-25/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/c2135-climbing-wall.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            6 Upcoming Steam Games to Wishlist After Christmas
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">We’re a few weeks removed from The Game Awards, which means that we’ve had plenty of time to digest all the biggest announcements from the awards show. We’re heading into 2027 hungry for The Witcher 4, Star Wars: Knights of the Old Republic Remake, R&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/best-switch-2-games-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/11/zelda-ocarina-of-time-great-deku-tree-and-link.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The 25 Best Switch 2 Games
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">A year and a half in, the Switch 2's software lineup could scarcely be looking healthier. About the only games the console is lacking are a new 3D Mario platformer and an all-new Zelda.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.giantfreakinrobot.com/ent/bill-murray-pay-cut-changed-career.html" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.giantfreakinrobot.com/wp-content/uploads/2023/12/rushmore-bill-murray-career-1280.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Giant Freakin Robot</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Bill Murray Took $9,000 Salary for 'Rushmore' and Offered to Fund Helicopter Shot
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Bill Murray Took A Huge Pay Cut For The Movie That Changed His Career</div>
+      
+      
+      <div class="summary">Rushmore was the first outing that delivered on this promise, seeing Bill Murray as a resigned businessman suffering from existential dread, while still holding out hope that things could get better.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2353187/wrist-you-wear-your-smartwatch-messing-with-workout-data/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/the-wrist-you-wear-your-smartwatch-on-could-be-messing-with-your-workout-data/l-intro-1797884243.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The Wrist You Wear Your Smartwatch On Could Be Messing With Your Workout Data
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The Wrist You Wear Your Smartwatch On Could Be Messing With Your Workout Data Leopatrizi/Getty Images It might seem like there shouldn't be a correct wrist location to strap on a smartwatch.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/pride-and-prejudice-interpretations-ranked/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/12/death-comes-to-pemberley-matthew-rhys-1.jpeg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Every Major 'Pride and Prejudice' Interpretation, Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Another year, another Pride and Prejudice adaptation on a major streamer. Netflix has the latest with showrunner Dolly Alderton recruiting Emma Corrin, Jack Lowden, Olivia Colman, and more for her six-episode retelling of Jane Austen's most famous wo&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/utopia-sci-fi-series-hard-to-watch-but-worth-it/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/lee-in-the-uk-thriller-tv-show-utopia.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Utopia: The 12-Episode British Sci-Fi Thriller Is a Tough but Rewarding Binge
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: 12-Episode Sci-Fi Masterpiece Is Not An Easy Binge, But It's Worth Every Second</div>
+      
+      
+      <div class="summary">Although one cult British sci-fi series is a tough watch, this doesn’t make the series any less essential. A lot of great TV is also pretty hard to watch.</div>
+      
+    </div>
+  </div>
+</a>
+
+</main>
+
+
+<div class="pagination">
+  
+    
+      <a href="https://clickbust.cybr.fi/page/11.html">&laquo; Newer</a>
+    
+  
+
+  
+    
+      <a href="https://clickbust.cybr.fi/">1</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/2.html">2</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/3.html">3</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/4.html">4</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/5.html">5</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/6.html">6</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/7.html">7</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/8.html">8</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/9.html">9</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/10.html">10</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/11.html">11</a>
+    
+  
+    
+      <span class="current">12</span>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/13.html">13</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/14.html">14</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/15.html">15</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/16.html">16</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/17.html">17</a>
+    
+  
+
+  
+    <a href="https://clickbust.cybr.fi/page/13.html">Older &raquo;</a>
+  
+</div>
+
+
+</div>
+
+<footer>
+  <p>Powered by <a href="https://github.com/paulkoan/clickbust">Clickbust</a> · All articles link to original sources</p>
+</footer>
+</body>
+</html>

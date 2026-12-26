@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clickbust — Rewritten Headlines</title>
+<meta name="description" content="Clickbait-free headlines from your favourite sites">
+<meta name="robots" content="index, follow">
+<meta name="google-site-verification" content="HrPazGiSD1g-kaGJxhzL6YpOUAYGMlK4_nvy_uz4QAo" />
+<link rel="icon" type="image/png" href="https://www.google.com/s2/favicons?domain=cybr.fi&sz=32">
+
+<!-- Google Discover / News meta -->
+<meta property="og:title" content="Clickbust — Rewritten Headlines">
+<meta property="og:description" content="Clickbait-free headlines from your favourite sites">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://clickbust.cybr.fi">
+<meta property="og:image" content="https://clickbust.cybr.fi/assets/og-default.svg">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="Clickbust — Rewritten Headlines" href="https://clickbust.cybr.fi/feed.xml">
+
+<!-- JSON-LD Site schema for Google Discover -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Clickbust \u2014 Rewritten Headlines",
+  "url": "https://clickbust.cybr.fi",
+  "description": "Clickbait-free headlines from your favourite sites",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Paul Murphy",
+    "url": "https://clickbust.cybr.fi",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://clickbust.cybr.fi/assets/og-default.svg"
+    }
+  },
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": "https://clickbust.cybr.fi?q={search_term_string}"
+    },
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #0f0f0f;
+    color: #e0e0e0;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  header {
+    text-align: center;
+    padding: 40px 0 30px;
+    border-bottom: 1px solid #1e1e2e;
+    margin-bottom: 30px;
+  }
+  header h1 { font-size: 1.8rem; color: #fff; margin-bottom: 8px; }
+  header p { color: #888; font-size: 0.9rem; }
+  .nav-links { margin-top: 12px; }
+  .nav-links a {
+    color: #7c5cfc;
+    text-decoration: none;
+    font-size: 0.85rem;
+    margin: 0 8px;
+  }
+  .nav-links a:hover { text-decoration: underline; }
+  .preferred-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    color: #7c5cfc;
+    border: 1px solid #3a3a5c;
+    padding: 10px 22px;
+    border-radius: 24px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .preferred-source:hover {
+    border-color: #7c5cfc;
+    background: rgba(124, 92, 252, 0.08);
+  }
+  .preferred-source .icon { font-size: 1rem; }
+  .preferred-source .hint {
+    display: block;
+    color: #666;
+    font-size: 0.7rem;
+    font-weight: 400;
+    margin-top: 1px;
+  }
+  .article-card {
+    display: block;
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+    border: 1px solid #2a2a4a;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    color: inherit;
+  }
+  .article-card:hover { border-color: #7c5cfc; }
+  .article-card .card-inner {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  .article-card .card-thumb {
+    flex-shrink: 0;
+    width: 160px;
+    height: 100px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #2a2a4a;
+  }
+  @media (max-width: 600px) {
+    .article-card .card-inner { flex-direction: column; }
+    .article-card .card-thumb { width: 100%; height: auto; aspect-ratio: 16/9; }
+  }
+  .article-card .card-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .article-card .card-body { flex: 1; min-width: 0; }
+  .article-card h2 { font-size: 1.15rem; margin-bottom: 8px; line-height: 1.4; }
+  .article-card h2 .clickable-title { color: #e0e0e0; }
+  .article-card p.meta {
+    color: #666;
+    font-size: 0.8rem;
+    margin-bottom: 8px;
+  }
+  .article-card p.meta .site-tag {
+    display: inline-block;
+    background: #2a2a4a;
+    padding: 2px 8px;
+    border-radius: 10px;
+    color: #aaa;
+    font-size: 0.75rem;
+  }
+  .article-card .summary {
+    color: #999;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .article-card .clickbait-badge {
+    display: inline-block;
+    background: #3a1a1a;
+    color: #ff6b6b;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-left: 6px;
+  }
+  .original-title {
+    color: #666;
+    font-size: 0.8rem;
+    text-decoration: line-through;
+    margin-top: 6px;
+  }
+  footer {
+    text-align: center;
+    padding: 30px 0;
+    color: #555;
+    font-size: 0.8rem;
+  }
+  footer a { color: #7c5cfc; text-decoration: none; }
+  .stats {
+    text-align: center;
+    color: #666;
+    font-size: 0.85rem;
+    margin-bottom: 20px;
+  }
+  .site-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+  .site-card {
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    border: 1px solid #2a2a4a;
+    text-align: center;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    display: block;
+    color: inherit;
+  }
+  .site-card:hover { border-color: #7c5cfc; }
+  .site-card img {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+  .site-card h2 { font-size: 1.2rem; color: #fff; margin-bottom: 4px; }
+  .site-card p { color: #888; font-size: 0.85rem; }
+  .recent-section h3 {
+    font-size: 1rem;
+    color: #888;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: 24px 0;
+    font-size: 0.85rem;
+  }
+  .pagination a, .pagination span {
+    padding: 6px 12px;
+    border-radius: 6px;
+    color: #7c5cfc;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .pagination a:hover { background: rgba(124, 92, 252, 0.1); }
+  .pagination .current {
+    background: #7c5cfc;
+    color: #fff;
+    font-weight: 600;
+  }
+  .pagination .disabled { color: #444; pointer-events: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Clickbust — Rewritten Headlines</h1>
+  <p>Clickbait-free headlines from your favourite sites</p>
+  <div class="nav-links">
+    <a href="https://clickbust.cybr.fi/notes/">Notes</a>
+    <a href="https://clickbust.cybr.fi/about.html">About</a>
+  </div>
+  <div style="margin-top: 16px;">
+    <a href="https://google.com/preferences/source?q=clickbust.cybr.fi" class="preferred-source" target="_blank" rel="noopener">
+      <span class="icon">+</span>
+      <span>
+        Add Clickbust as preferred source
+        <span class="hint">Follow clickbust.cybr.fi in Google Discover to get clickbait-free headlines</span>
+      </span>
+    </a>
+  </div>
+</header>
+
+<div class="stats">
+  30 articles shown · 500 total · 9 sites · Generated 2026-12-26 22:04 UTC
+</div>
+
+<div class="site-grid">
+
+  <a href="/bgr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.bgr.com&sz=64" alt="" width="48" height="48">
+    <h2>BGR</h2>
+    <p>28 articles</p>
+  </a>
+
+  <a href="/cbr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.cbr.com&sz=64" alt="" width="48" height="48">
+    <h2>CBR</h2>
+    <p>108 articles</p>
+  </a>
+
+  <a href="/collider.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=collider.com&sz=64" alt="" width="48" height="48">
+    <h2>Collider</h2>
+    <p>112 articles</p>
+  </a>
+
+  <a href="/giant-freakin-robot.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.giantfreakinrobot.com&sz=64" alt="" width="48" height="48">
+    <h2>Giant Freakin Robot</h2>
+    <p>7 articles</p>
+  </a>
+
+  <a href="/looper.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.looper.com&sz=64" alt="" width="48" height="48">
+    <h2>Looper</h2>
+    <p>8 articles</p>
+  </a>
+
+  <a href="/movieweb.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.movieweb.com&sz=64" alt="" width="48" height="48">
+    <h2>Movieweb</h2>
+    <p>58 articles</p>
+  </a>
+
+  <a href="/polygon.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.polygon.com&sz=64" alt="" width="48" height="48">
+    <h2>Polygon</h2>
+    <p>40 articles</p>
+  </a>
+
+  <a href="/screenrant.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=screenrant.com&sz=64" alt="" width="48" height="48">
+    <h2>ScreenRant</h2>
+    <p>129 articles</p>
+  </a>
+
+  <a href="/the-direct.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=thedirect.com&sz=64" alt="" width="48" height="48">
+    <h2>The Direct</h2>
+    <p>10 articles</p>
+  </a>
+
+</div>
+
+<div class="recent-section">
+<h3>Recent Articles</h3>
+
+<main>
+
+<a href="https://www.cbr.com/strongest-kingdoms-before-lord-of-the-rings-list/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/04/witch-king.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            5 Strongest Kingdoms Before The Lord of the Rings, Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Peter Jackson's The Lord of the Rings film trilogy featured a wide array of mighty kingdoms, ranging from the noble Gondor to the Dark Lord Sauron's land of Mordor. Yet a major theme of the films and of J. R. R. Tolkien's The Lord of the Rings novel &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/margot-robbie-wuthering-heights-most-popular-movies-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/07/focus-margot-robbie.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Margot Robbie's R-Rated 'A Star Is Born' Remake Is One of 2026's Most Popular Movies
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Margot Robbie’s (Very) R-Rated Remake of a Romantic Classic Is One of 2026's Most Popular Movies</div>
+      
+      
+      <div class="summary">Chris McPherson is a Senior News Writer at Collider, where he has covered the entertainment industry since 2022.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/scarlett-johansson-under-the-skin-streaming-tubi-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/10/scarlett-johansson.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Scarlett Johansson's R-Rated Sci-Fi Thriller 'Lucy' Hits Free Streaming
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Scarlett Johansson’s (Very) R-Rated Sci-Fi Thriller Officially Hits Free Streaming</div>
+      
+      
+      <div class="summary">Chris McPherson is a Senior News Writer at Collider, where he has covered the entertainment industry since 2022.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/jumanji-open-world-christmas-box-office-record/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/12/jumanji-open-world-dwayne-johnson.jpg?q=49&fit=contain&w=1920&h=1080&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            'Jumanji: Open World' Sets Christmas Day Box Office Record Despite Low RT Score
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Dwayne Johnson's Adventure Sequel Officially Breaks New Record Despite Franchise-Low RT Score</div>
+      
+      
+      <div class="summary">Over the last few years, Dwayne Johnson has had something of a roller-coaster run of results with his latest movies.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/alan-ritchson-man-with-the-bag-nielsen-ratings-record-prime-video/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/11/the-teacher.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Alan Ritchson’s Very Action-Packed ‘Reacher’ Replacement Officially Sets Prime Video Record
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Chris McPherson is a Senior News Writer at Collider, where he has covered the entertainment industry since 2022.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/hbo-harry-potter-series-streaming-success-uk-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/05/arabella-stanton-hermione-dominic-mclaughlin-harry-alastair-stout-ron-walk-down-hallway-hogwarts-in-robes-harry-potter-hbo.jpg?q=49&fit=crop&w=100&h=67&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            HBO's Harry Potter Series Casting Search Attracts 32,000 Applicants in 24 Hours
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: HBO’s ‘Harry Potter’ Series Just Had a Very Big 24 Hours</div>
+      
+      
+      <div class="summary">Chris McPherson is a Senior News Writer at Collider, where he has covered the entertainment industry since 2022.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/best-fantasy-movies-perfect-endings/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/12/pan-s-labyrinth-ivana-baquero.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            5 Best Fantasy Movies With Perfect Endings
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Happily ever after — the famous final line of many fairy tales, but it's not always the case, especially when it comes to fantasy movies. Not that every fantasy movie needs to end in a rainbow; sometimes, sadness or something more melancholic is appr&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2354898/star-trek-gene-roddenberry-horror-movie-spectre-john-hurt-robert-culp/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/star-trek-creator-gene-roddenberrys-forgotten-horror-movie-starred-robert-culp-and-john-hurt/intro-1797982334.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Gene Roddenberry's TV Horror 'Spectre' Starred Robert Culp and John Hurt
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Star Trek Creator Gene Roddenberry's Forgotten Horror Movie Starred Robert Culp And John Hurt</div>
+      
+      
+      <div class="summary">Star Trek Creator Gene Roddenberry's Forgotten Horror Movie Starred Robert Culp And John Hurt LaCameraChiara/Shutterstock Gene Roddenberry's "Star Trek" redefined monsters in sci-fi by rejecting the idea that they have to be evil.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/most-powerful-anime-swords-of-all-time/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/07/screenshot-2026-07-20-at-01-49-58-inuyasha_and_dragon_scale_tessaiga-webp-webp-image-1280-x-720-pixels-1.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            10 Most Powerful Anime Swords of All Time
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">An anime sword doesn't even need to be sharp to be dangerous. Some can sap the energy from an enemy, burn everything around them or even tear the very rules of reality to pieces. Their power lies in what they can do, not in how hard they can hit.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/jumanji-open-world-robin-williams-dwayne-johnson/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2024/11/robin-williams-in-jumanji-1995.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            'Jumanji: Open World's Emotional Robin Williams Tribute Explained By Dwayne Johnson
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">After a slew of major movie releases this month, Christmas Day came with the final film in the Jumanji franchise, Jumanji: Open World.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/midnight-club-streaming-recommendation/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/07/the-midnight-club.jpg?q=49&fit=contain&w=1920&h=1080&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Netflix's 'The Midnight Club' Is a Flawless 10-Episode Mystery Thriller
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Netflix’s 10-Part Mystery Thriller With 85% on Rotten Tomatoes Is Perfect From Start to Finish</div>
+      
+      
+      <div class="summary">Netflix has released many impressive mystery thrillers throughout the past few years, but not all of them feel flawless. The most exciting ones are the shortest, like His & Hers, which only has six episodes.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/sakamoto-days-john-wick-stream-netflix-january-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2025/01/sakamoto-days-netflix.jpg?q=49&fit=contain&w=1920&h=1080&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            'Sakamoto Days' Season 2 Returns to Netflix on January 18, 2027
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Goodbye 'John Wick,' Netflix's 2-Part Assassin Action Thriller Officially Returns in One Month</div>
+      
+      
+      <div class="summary">With John Wick 5 stuck in limbo at Lionsgate, we're all desperate for another high-octane and action-packed assassin story. Thankfully, Netflix is coming in hot in early 2026 with the return of one of the best and most unique action thrillers around.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/presumed-innocent-season-2-premiere-date/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/sharedimages/2024/06/presumed-innocent-key-art.jpeg?q=49&fit=contain&w=480&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Presumed Innocent Season 2 Debuts on Apple TV+ in February 2027 with Rachel Brosnahan and Matthew Rhys
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Apple TV’s ‘The Lincoln Lawyer’ Replacement Officially Returns in Early 2027</div>
+      
+      
+      <div class="summary">Court is back in session next year. Presumed Innocent, the miniseries from The Lincoln Lawyer creator David E. Kelley that became a streaming hit on Apple TV in 2024, is back with an all-new season featuring a new cast and court case.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/harry-potter-hogwarts-teachers-ranked-threat-level/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/professor-mcgonagall-in-harry-potter.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Harry Potter: Every Hogwarts Teacher, Ranked By Threat Level
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">When Harry Potter entered Hogwarts, he found himself plunged into a sometimes-wonderful, sometimes-terrifying world of magic and mayhem. Hogwarts' teachers are among the most powerful witches and wizards of their generation, with (almost) all of them&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/fastest-pokemon-ranked/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2022/02/pjimage-8-1.jpg?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            26 Fastest Pokémon, Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The Pokémon franchise is well-known for its collection of powerful creatures, but strength alone is not always the best solution. Speed is often just as important as Attack or Defense, with Pokémon acting faster and having a huge advantage in battle.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/clint-eastwood-movies-best-most-surprising-genre-changes/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/space-cowboys.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Clint Eastwood Was So Much More Than Westerns: The 7 Most Surprising Genre Swings Of His Career
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Back in 1963, somebody at a record label had a pretty good idea of how to sell Clint Eastwood. The album was called Rawhide’s Clint Eastwood Sings Cowboy Favorites.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/shah-rukh-khan-king-box-office-opening-weekend-domestic-result/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/sharedimages/2026/12/king-poster.jpg?q=49&fit=contain&w=480&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Shah Rukh Khan's 'King' Opens to $3M, Below His 2023 Comeback Hits
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Shah Rukh Khan’s New Action Thriller Hits Box Office Low After Back-To-Back Comeback Movies</div>
+      
+      
+      <div class="summary">King is not ruling the box office. The new 2026 movie is an Indian action thriller starring international superstar Shah Rukh Khan as an assassin navigating the criminal underworld and a blossoming romance.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/trinity-netflix-nielsen-ratings-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/12/netflix-trinity-military-thriller-streaming.jpg?q=49&fit=contain&w=1920&h=1080&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Netflix's Military Thriller 'Trinity' Earns 466 Million Minutes in First Week
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Goodbye 'Lioness,' Netflix’s New Military Action Thriller Shoots to 466 Million Minutes in 1 Week</div>
+      
+      
+      <div class="summary">Audiences of Taylor Sheridan's Lioness who have an appetite for government officials making spectacularly questionable decisions have another thriller to sink their teeth into.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/avengers-secret-wars-doctor-octopus-marve-future-alfred-molina/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/06/tobey-maguire-s-spider-man-looking-at-electro-in-spider-man-no-way-home.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Alfred Molina Addresses Doctor Octopus Future Amid Avengers: Secret Wars Rumors
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Spider-Man Villain From Tobey Maguire Era Addresses Marvel Future Amid Avengers: Secret Wars Speculation</div>
+      
+      
+      <div class="summary">One of Tobey Maguire's most iconic Spider-Man villains has addressed his Marvel future. More than two decades after Sam Raimi's Spider-Man 2 debuted in 2004, Alfred Molina's portrayal of Otto Octavius, better known as Doctor Octopus, remains one of t&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/yellowjackets-season-4-episode-6-tai-tyler-secret/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/yellowjackets-taissa-turner.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Yellowjackets' Tawny Cypress Gets Blunt About Tai's True Nature: 'She's a Narcissist First & Foremost'
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The following contains spoilers for Yellowjackets Season 4, Episode 6, "Other Ty," now streaming on Paramount+ for Premium subscribers. Yellowjackets' Taissa Turner is no saint.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/hulk-new-series-2027-free-comic-book-day/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/11/hulk-2027-cover.jpg?q=49&fit=contain&w=421&h=750&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Marvel Comics Rebooting The Hulk with New #1 in 2027
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Marvel is Officially Rebooting The Hulk in 2027</div>
+      
+      
+      <div class="summary">After a co-starring appearance in Spider-Man: Brand New Day and strong hints that the Hulk will play a major role in next year's Avengers: Secret Wars, Marvel is giving one of its oldest heroes a fresh start in 2027.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/the-simpsons-agatha-christie-who-shot-mr-burns-mystery/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/12/mr-burns-harry-shearer-points-at-his-shooter-the-simpsons-who-shot-mr-burns.jpg?q=49&fit=contain&w=2000&h=1000&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The Simpsons' 'Who Shot Mr. Burns?' Episode Beat Agatha Christie 31 Years Ago
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: 'The Simpsons' Beat Agatha Christie at Her Own Game 31 Years Ago</div>
+      
+      
+      <div class="summary">When Agatha Christie passed away 50 years ago, the world lost one of its strongest literary talents. Yet what she left behind — a staggering legacy that spans over 60 detective novels and 14 short stories — has kept her spirit very much alive.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://thedirect.com/article/marvel-studios-iron-fist-phase-6-villain-return" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://images.thedirect.com/media/article_full/1000015138.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">The Direct</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Kingpin Returns as Iron Fist's Villain in Daredevil: Born Again Season 3
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Marvel Studios Unleashes Historic Villain for Iron Fist's Phase 6 Return</div>
+      
+      
+      <div class="summary">Following in the footsteps of his fellow Defenders, Phase 6 marks the grand return of Iron Fist through his appearance in Daredevil: Born Again Season 3.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/harry-potter-series-paapa-essiedu-snape-casting-jk-rowling-defence/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/12/harry-potter-8-1.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            J.K. Rowling Defends Alan Rickman’s ‘Harry Potter’ Replacement: “We Don’t Need an Alan Tribute Act”
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Chris McPherson is a Senior News Writer at Collider, where he has covered the entertainment industry since 2022.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/perversions-of-science-hbo-sci-fi-tv-show-deserves-watch/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/tcdpeof_ec013.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Perversions of Science: HBO's Sci-Fi Spinoff with William Shatner & Ron Perlman Deserves Rediscovery
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: HBO's 10-Part Sci-Fi Spinoff Starring William Shatner & Ron Perlman Deserves To Be Rediscovered</div>
+      
+      
+      <div class="summary">Tales from the Crypt was one of the best horror anthologies to come along in the wake of The Twilight Zone’s success.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/avengers-doomsday-movie-character-deaths/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/doctor-doom-close-up-in-avengers-doomsday.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Every Death In Avengers: Doomsday Confirmed (& Who Survives)
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Warning: This article contains SPOILERS for Avengers: Doomsday.As with any addition of a major new villain to a long-established franchise, there was considerable expectation that Avengers: Doomsday would kill some pretty prominent Marvel characters.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/prime-video-our-fault-trilogy-ending-january-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2025/10/my-fault-london-asha-banks-matthew-broome-1.jpg?q=49&fit=contain&w=1400&h=700&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Our Fault: London to Conclude Prime Video's UK Adaptation Trilogy in 2027
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: It’s Officially the End of an Era for Prime Video’s ‘Our Fault’ Franchise</div>
+      
+      
+      <div class="summary">Prime Video has become the go-to streaming home for young adult and new adult romances, many inspired by bestsellers, from complicated summer love triangles to enemies-to-lovers stories and steamy college dramas.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.looper.com/2351697/50s-horror-movies-hold-up-today/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.looper.com/img/gallery/5-horror-movies-from-the-50s-that-still-hold-up-today/l-intro-1797797054.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Looper</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            5 Horror Movies From The '50s That Still Hold Up Today
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">5 Horror Movies From The '50s That Still Hold Up Today Columbia Pictures Most horror movies from the 1950s look dated now.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2354868/best-places-buy-music-instead-annual-subscription/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/the-5-best-places-to-buy-music-instead-of-getting-an-annual-streaming-subscription/l-intro-1797979691.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The 5 Best Places To Buy Music Instead Of Getting An Annual Streaming Subscription
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The 5 Best Places To Buy Music Instead Of Getting An Annual Streaming Subscription Solstock/Getty Images Subscription fatigue is no joke.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/classic-fox-kids-anime-impossible-to-watch-today/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/09/galvatronus-from-transformers-robots-in-disguise.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 26 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            7 Classic Fox Kids Anime That Are Nearly Impossible to Watch Today
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Fox Kids and Saturday mornings had a very deep relationship. Viewers would turn on their television to watch shows about giant robots, monster battles and fearless heroes with loud Saban theme songs. Before streaming apps, young viewers had Fox Kids &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+</main>
+
+
+<div class="pagination">
+  
+    
+      <a href="https://clickbust.cybr.fi/">&laquo; Newer</a>
+    
+  
+
+  
+    
+      <a href="https://clickbust.cybr.fi/">1</a>
+    
+  
+    
+      <span class="current">2</span>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/3.html">3</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/4.html">4</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/5.html">5</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/6.html">6</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/7.html">7</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/8.html">8</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/9.html">9</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/10.html">10</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/11.html">11</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/12.html">12</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/13.html">13</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/14.html">14</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/15.html">15</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/16.html">16</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/17.html">17</a>
+    
+  
+
+  
+    <a href="https://clickbust.cybr.fi/page/3.html">Older &raquo;</a>
+  
+</div>
+
+
+</div>
+
+<footer>
+  <p>Powered by <a href="https://github.com/paulkoan/clickbust">Clickbust</a> · All articles link to original sources</p>
+</footer>
+</body>
+</html>

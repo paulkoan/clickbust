@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clickbust — Rewritten Headlines</title>
+<meta name="description" content="Clickbait-free headlines from your favourite sites">
+<meta name="robots" content="index, follow">
+<meta name="google-site-verification" content="HrPazGiSD1g-kaGJxhzL6YpOUAYGMlK4_nvy_uz4QAo" />
+<link rel="icon" type="image/png" href="https://www.google.com/s2/favicons?domain=cybr.fi&sz=32">
+
+<!-- Google Discover / News meta -->
+<meta property="og:title" content="Clickbust — Rewritten Headlines">
+<meta property="og:description" content="Clickbait-free headlines from your favourite sites">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://clickbust.cybr.fi">
+<meta property="og:image" content="https://clickbust.cybr.fi/assets/og-default.svg">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="Clickbust — Rewritten Headlines" href="https://clickbust.cybr.fi/feed.xml">
+
+<!-- JSON-LD Site schema for Google Discover -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Clickbust \u2014 Rewritten Headlines",
+  "url": "https://clickbust.cybr.fi",
+  "description": "Clickbait-free headlines from your favourite sites",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Paul Murphy",
+    "url": "https://clickbust.cybr.fi",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://clickbust.cybr.fi/assets/og-default.svg"
+    }
+  },
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": "https://clickbust.cybr.fi?q={search_term_string}"
+    },
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #0f0f0f;
+    color: #e0e0e0;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  header {
+    text-align: center;
+    padding: 40px 0 30px;
+    border-bottom: 1px solid #1e1e2e;
+    margin-bottom: 30px;
+  }
+  header h1 { font-size: 1.8rem; color: #fff; margin-bottom: 8px; }
+  header p { color: #888; font-size: 0.9rem; }
+  .nav-links { margin-top: 12px; }
+  .nav-links a {
+    color: #7c5cfc;
+    text-decoration: none;
+    font-size: 0.85rem;
+    margin: 0 8px;
+  }
+  .nav-links a:hover { text-decoration: underline; }
+  .preferred-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    color: #7c5cfc;
+    border: 1px solid #3a3a5c;
+    padding: 10px 22px;
+    border-radius: 24px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .preferred-source:hover {
+    border-color: #7c5cfc;
+    background: rgba(124, 92, 252, 0.08);
+  }
+  .preferred-source .icon { font-size: 1rem; }
+  .preferred-source .hint {
+    display: block;
+    color: #666;
+    font-size: 0.7rem;
+    font-weight: 400;
+    margin-top: 1px;
+  }
+  .article-card {
+    display: block;
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+    border: 1px solid #2a2a4a;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    color: inherit;
+  }
+  .article-card:hover { border-color: #7c5cfc; }
+  .article-card .card-inner {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  .article-card .card-thumb {
+    flex-shrink: 0;
+    width: 160px;
+    height: 100px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #2a2a4a;
+  }
+  @media (max-width: 600px) {
+    .article-card .card-inner { flex-direction: column; }
+    .article-card .card-thumb { width: 100%; height: auto; aspect-ratio: 16/9; }
+  }
+  .article-card .card-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .article-card .card-body { flex: 1; min-width: 0; }
+  .article-card h2 { font-size: 1.15rem; margin-bottom: 8px; line-height: 1.4; }
+  .article-card h2 .clickable-title { color: #e0e0e0; }
+  .article-card p.meta {
+    color: #666;
+    font-size: 0.8rem;
+    margin-bottom: 8px;
+  }
+  .article-card p.meta .site-tag {
+    display: inline-block;
+    background: #2a2a4a;
+    padding: 2px 8px;
+    border-radius: 10px;
+    color: #aaa;
+    font-size: 0.75rem;
+  }
+  .article-card .summary {
+    color: #999;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .article-card .clickbait-badge {
+    display: inline-block;
+    background: #3a1a1a;
+    color: #ff6b6b;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-left: 6px;
+  }
+  .original-title {
+    color: #666;
+    font-size: 0.8rem;
+    text-decoration: line-through;
+    margin-top: 6px;
+  }
+  footer {
+    text-align: center;
+    padding: 30px 0;
+    color: #555;
+    font-size: 0.8rem;
+  }
+  footer a { color: #7c5cfc; text-decoration: none; }
+  .stats {
+    text-align: center;
+    color: #666;
+    font-size: 0.85rem;
+    margin-bottom: 20px;
+  }
+  .site-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+  .site-card {
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    border: 1px solid #2a2a4a;
+    text-align: center;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    display: block;
+    color: inherit;
+  }
+  .site-card:hover { border-color: #7c5cfc; }
+  .site-card img {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+  .site-card h2 { font-size: 1.2rem; color: #fff; margin-bottom: 4px; }
+  .site-card p { color: #888; font-size: 0.85rem; }
+  .recent-section h3 {
+    font-size: 1rem;
+    color: #888;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: 24px 0;
+    font-size: 0.85rem;
+  }
+  .pagination a, .pagination span {
+    padding: 6px 12px;
+    border-radius: 6px;
+    color: #7c5cfc;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .pagination a:hover { background: rgba(124, 92, 252, 0.1); }
+  .pagination .current {
+    background: #7c5cfc;
+    color: #fff;
+    font-weight: 600;
+  }
+  .pagination .disabled { color: #444; pointer-events: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Clickbust — Rewritten Headlines</h1>
+  <p>Clickbait-free headlines from your favourite sites</p>
+  <div class="nav-links">
+    <a href="https://clickbust.cybr.fi/notes/">Notes</a>
+    <a href="https://clickbust.cybr.fi/about.html">About</a>
+  </div>
+  <div style="margin-top: 16px;">
+    <a href="https://google.com/preferences/source?q=clickbust.cybr.fi" class="preferred-source" target="_blank" rel="noopener">
+      <span class="icon">+</span>
+      <span>
+        Add Clickbust as preferred source
+        <span class="hint">Follow clickbust.cybr.fi in Google Discover to get clickbait-free headlines</span>
+      </span>
+    </a>
+  </div>
+</header>
+
+<div class="stats">
+  30 articles shown · 500 total · 9 sites · Generated 2026-12-26 22:04 UTC
+</div>
+
+<div class="site-grid">
+
+  <a href="/bgr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.bgr.com&sz=64" alt="" width="48" height="48">
+    <h2>BGR</h2>
+    <p>28 articles</p>
+  </a>
+
+  <a href="/cbr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.cbr.com&sz=64" alt="" width="48" height="48">
+    <h2>CBR</h2>
+    <p>108 articles</p>
+  </a>
+
+  <a href="/collider.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=collider.com&sz=64" alt="" width="48" height="48">
+    <h2>Collider</h2>
+    <p>112 articles</p>
+  </a>
+
+  <a href="/giant-freakin-robot.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.giantfreakinrobot.com&sz=64" alt="" width="48" height="48">
+    <h2>Giant Freakin Robot</h2>
+    <p>7 articles</p>
+  </a>
+
+  <a href="/looper.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.looper.com&sz=64" alt="" width="48" height="48">
+    <h2>Looper</h2>
+    <p>8 articles</p>
+  </a>
+
+  <a href="/movieweb.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.movieweb.com&sz=64" alt="" width="48" height="48">
+    <h2>Movieweb</h2>
+    <p>58 articles</p>
+  </a>
+
+  <a href="/polygon.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.polygon.com&sz=64" alt="" width="48" height="48">
+    <h2>Polygon</h2>
+    <p>40 articles</p>
+  </a>
+
+  <a href="/screenrant.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=screenrant.com&sz=64" alt="" width="48" height="48">
+    <h2>ScreenRant</h2>
+    <p>129 articles</p>
+  </a>
+
+  <a href="/the-direct.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=thedirect.com&sz=64" alt="" width="48" height="48">
+    <h2>The Direct</h2>
+    <p>10 articles</p>
+  </a>
+
+</div>
+
+<div class="recent-section">
+<h3>Recent Articles</h3>
+
+<main>
+
+<a href="https://collider.com/untamed-netflix-crime-thriller-weekend-binge/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2025/07/untamed-season-1-eric-bana-lily-santiago-01.jpg?q=49&fit=contain&w=2000&h=1000&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 25 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Netflix's Wilderness Crime Thriller 'Untamed' Starring Eric Bana Is Your Next Weekend Binge
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Forget 'Tracker,' Netflix's 6-Part Wilderness Crime Thriller Is Your Next Weekend Binge</div>
+      
+      
+      <div class="summary">CBS may have Tracker and its lone-wolf survivalist Colter Shaw (Justin Hartley), but Netflix has its own wilderness man in Untamed. The series, which stars Eric Bana as special agent Kyle Turner, isn't too different from Tracker.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/alfred-hitchcock-psycho-leaving-netflix/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/10/screen-shot-2026-10-07-at-1-55-49-pm.jpg?q=70&fit=crop&w=825&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 25 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Alfred Hitchcock's Psycho Is Leaving Netflix on Jan. 1
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Alfred Hitchcock’s Most Perfect Thriller Is Leaving Netflix Soon</div>
+      
+      
+      <div class="summary">Sometimes, when you finally watch some great, important, landmark film for the very first time, it doesn’t quite live up to all the hype.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/yellowjackets-wilderness-symbol-map-explained/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/juliette-lewis-as-natalie-holding-a-postcard-with-the-wilderness-symbol-on-it-in-yellowjackets-season-1.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 25 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Yellowjackets Confirms What The Wilderness Symbol Means
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Warning: There are spoilers ahead for Yellowjackets season 4, episode 6, "Other Ty."The final season of Yellowjackets has revealed the meaning of the wilderness symbol. The purpose of this iconography has been one of Yellowjackets' biggest mysteries,&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/movies-where-christmas-day-goes-horribly-wrong/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/a-fanily-stood-around-a-christmas-tree-in-the-family-stone.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 25 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            10 Movies Where Christmas Day Goes Horribly Wrong
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Christmas movies have a habit of presenting December 25 as when everything finally works. In Love Actually, it spurs romantic declarations and long-awaited reunions; in Home Alone Kevin finally reunites with his family; and It's a Wonderful Life prom&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/most-heart-breaking-anime-deaths-happen-off-screen/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2025/12/demon-slayer-s-tanjiro-crying-about-infinity-castle.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 25 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            8 Most Heartbreaking Anime Deaths That Happened Off Screen
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Deaths in anime are often remembered as deeply emotional scenes, especially when the character’s final moments are shown on screen.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/best-james-bond-games-ranked/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/11/ss_43c8cf3875cb6643ac7d8244e9fd39381609814a-1920x1080.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 25 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The 7 Best James Bond Games of All Time, Ranked Once and For All
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The Batman star Robert Pattinson will officially be the next James Bond, filling the well-shined brogues of Daniel Craig nearly 20 years after he made his Bond debut in Casino Royale.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/harry-potter-dominic-mclaughlin-daniel-radcliffe-differences/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/dominic-mclaughlin-as-harry-potter.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 25 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Dominic McLaughlin’s Harry Potter Is Already Different From Daniel Radcliffe’s
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">It feels like the weight of the world rests on Harry Potter's shoulders, or, ironically, on those of whichever child actor is cast as the Boy Who Lived.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/aaron-taylor-johnson-werwulf-movie-rotten-tomatoes-audience-score-robert-eggers-record/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/aaron-taylor-johnson-intensely-stares-in-werwulf.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 25 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Aaron Taylor-Johnson & Robert Eggers' New Horror Movie Werwulf Sets Rotten Tomatoes Audience Record
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Aaron Taylor-Johnson and Robert Eggers' new horror Werwulf roars to a Rotten Tomatoes record. The pair reunite for their second movie together after Nosferatu. This time, Taylor-Johnson becomes the leading star, portraying the beast terrorizing a tow&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.looper.com/2351787/sam-peckinpah-best-movies-not-westerns/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.looper.com/img/gallery/5-best-sam-peckinpah-movies-that-arent-westerns/l-intro-1797816026.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Looper</span>
+        
+        &middot; 25 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            5 Best Sam Peckinpah Movies That Aren't Westerns
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">5 Best Sam Peckinpah Movies That Aren't Westerns Static Media Director Sam Peckinpah wasn't just famous for directing some Western movies. He was synonymous with the genre itself.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2355277/bgr-team-favorite-gadgets-of-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/our-5-favorite-gadgets-of-2026-are-still-must-haves-for-2027/l-intro-1798038281.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 25 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Our 5 Favorite Gadgets Of 2026 Are Still Must-Haves For 2027
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Our 5 Favorite Gadgets Of 2026 Are Still Must-Haves For 2027 Vadishzainer/Getty Images 2026 has been a seriously busy year for gadgets.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/netflix-boy-in-the-iron-box-movie-guillermo-del-toro-rating-streak/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/sharedimages/2026/01/instar55176428.jpg?q=70&fit=contain&w=280&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 25 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Guillermo del Toro's 'The Boy in the Iron Box' Gets R Rating, Continuing Trend
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Guillermo Del Toro’s New Netflix Supernatural Horror Movie Continues 11-Year Rating Trend Restoration</div>
+      
+      
+      <div class="summary">Guillermo del Toro is returning with a new film on Netflix, and it maintains a beloved trend associated with his work.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/lego-officially-brings-back-retired-2585-piece-set-new-release/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/globe.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 25 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            LEGO's Retired 'The Globe' Set Returns as $13 Puzzle
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: LEGO Officially Brings Back Retired 2,585-Piece Set in New $13 Puzzle Release</div>
+      
+      
+      <div class="summary">LEGO Ideas is the corner of the LEGO brand where fans can turn their dreams into reality. Through it, builders everywhere can submit their ideas for new sets, ones not based on any IPs, and hope that the most famous toy company in the world will actu&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/underrated-crunchyroll-anime-before-2010-masterpieces/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/05/a-scene-from-the-mononoke-anime-series.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 25 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Underrated Crunchyroll Anime From Before 2010 That Are Masterpieces
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">With the abundance of new anime coming out of Crunchyroll each season, it is easy to forget the catalog of fantastic older anime titles already existing on the platform. The years leading up to 2010 saw some of the most daring anime of all time.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.giantfreakinrobot.com/ent/scifi/doctor-who-christmas-medical-study.html" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.giantfreakinrobot.com/wp-content/uploads/2024/05/Doctor-Who-Season-14-Christmas-Special-Millie-Gibson.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Giant Freakin Robot</span>
+        
+        &middot; 25 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The Strange Medical Discovery Linked To Doctor Who Christmas Specials
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">By Zack Zagranis | Published 39 seconds ago The Doctor has always been that rare sci-fi protagonist who’s more concerned with saving lives than taking them. His primary weapon isn’t even a weapon at all but a tool used mainly for finding non-violent &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/star-trek-gifts-for-fans-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/02/cirroc-lofton-as-jake-sisko-2408.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 25 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            5 Amazing Gifts Star Trek Gave Fans In 2026
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Star Trek fans would be hard-pressed to say that the franchise's 60th anniversary year was sunshine and roses, but Star Trek: Starfleet Academy and Star Trek: Strange New Worlds also gave the fandom some extraordinary gifts.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/absolute-aquaman-new-design-horror-next-era/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/emperor-aquaman.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 25 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            32 Years Later, DC Finally Unveils Aquaman’s Next Major Redesign For New Horrific Era
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The origins of the Absolute Universe come from the twisted mind of Darkseid. He removed all of the advantages that his enemies had and gave them to the villains. For example, Bruce Wayne is broke, while Joker is one of the richest, most successful, a&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/resident-evil-leon-remake-collection-january-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/08/image-1.jpeg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 25 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Resident Evil's Leon Kennedy Returns In January 2027 Physical Remakes
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Leon Kennedy is one of gaming's most recognizable protagonists and easily a highlight of the Resident Evil series. From his iconic roundhouse kicks to his beautiful, floppy hair, Leon has been a staple of the franchise for quite some time, adapted in&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/toem-2-fourth-region/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/09/toem-2-review-11.jpg?q=49&fit=contain&w=750&h=422&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 25 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Toem 2 Developers Cut a Climbing Region and 15% of Quests
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Even 2026's Gentlest Video Game Had to Kill Its Darlings</div>
+      
+      
+      <div class="summary">Toem 2 took one of the delicate leaps of the year as it leveled up from the 2021 original. The simple but seismic question at the heart of the sequel: What happens when you can go up? A jump button and a ladder opened up a world of possibilities.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/avengers-doomsday-post-credits-russo-answer/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/12/doctor-doom-mcu-avengers.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 25 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            'Avengers: Doomsday' Prehistoric Post-Credits Scene Officially Explained by the Russo Brothers
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">A week into its release, Avengers: Doomsday has been two things above all: tremendously successful and remarkably controversial. Even its post-credits scene has split the fandom, chiefly because many fans did not even get to see it.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/peanuts-best-lucy-quote-happiness/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/12/lucy-charlie-brown-peanuts-movie.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 25 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            66 Years Later, Lucy’s Greatest ‘Peanuts’ Line Is Still a Top 5 Quote in Comic History
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">There are a handful of iconic lines throughout comic book history that nearly everyone has heard before, even if you've never read one.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/hbo-harry-potter-season-1-rotten-tomatoes-score/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/dominic-mclaughlin-as-harry-potter-holding-his-hogwarts-letter-in-harry-potter-season-1.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 25 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            HBO's Harry Potter Gets Official Verdict From Critics as it Surpasses the 2001 Film's Rating
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">After a long wait, HBO's Harry Potter is finally here. After the first two episodes, it has already scored higher than the 2001 film. The new adaptation is based on J.K. Rowling's book series, and it's described as a more faithful adaptation than the&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/elsbeth-season-1-2-netflix-streaming-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2020/09/paramount-plus-logo.jpg?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 25 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Paramount+'s Cop Series 'Evil' Is Officially Heading to Netflix in 2027
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Paramount+'s Very Clever Cop Series Is Officially Heading to Netflix in 2027</div>
+      
+      
+      <div class="summary">Chris McPherson is a Senior News Writer at Collider, where he has covered the entertainment industry since 2022.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/critical-role-vox-machina-origins-v-release-date-confirmed/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/critical-role-vox-machina-origins-cover-header.avif?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 25 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            It's Officially The End of An Era For Critical Role's Vox Machina
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The Critical Role Dungeons & Dragons campaign has inspired an entirely new generation of tabletop roleplaying gamers, inviting them to ignite their own creativity and immerse themselves in story-driven gameplay that's completely choice-driven.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/best-dark-fantasy-books-for-winter-list/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2024/10/got-sam-hides-from-whites-cropped.jpg?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 25 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            5 Dark Fantasy Books Worth Reading This Winter
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">As a gritty, gothic subgenre of fantasy, dark fantasy books are perfect for the gloomy winter days in the upcoming months. These books do not shy away from the uncomfortable topics that will have readers' hearts racing as they fly through the pages.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/kung-fu-hustle-leaving-tubi-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/kung-fu-hustle.jpg?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 25 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Kung Fu Hustle Is Leaving Tubi on Dec. 31
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Stephen Chow's Martial Arts Masterpiece Is About to Disappear From Streaming</div>
+      
+      
+      <div class="summary">Martial arts cinema has a reputation for taking itself seriously. There's Bruce Lee's brooding showdown in Enter the Dragon, the monastery training of The 36th Chamber of Shaolin, and the sweeping, poetic duels of Crouching Tiger, Hidden Dragon.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/best-clint-eastwood-action-thrillers-list/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2025/04/split-image-18.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 25 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            5 Greatest Clint Eastwood Action Thrillers, Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">After a successful run of Westerns, Clint Eastwood helped define the action-thriller genre through some of the greatest movies ever made. Between the '70s and his retirement in 2026, he contributed some of the finest works of American cinema.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/apple-tv-sci-fi-neuromancer-break-formula-human-triumph/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/07/neuromancer-case-callum-turner-apple-tv-1.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 25 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Apple TV+'s 'Neuromancer' Adaptation Could Break Its Hopeful Sci-Fi Formula
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Apple TV’s Next Big Sci-Fi Series Could Finally Break Its Most Familiar Formula</div>
+      
+      
+      <div class="summary">Science fiction is an incredibly broad genre — not just in terms of style and content, but in the philosophy and worldview underlying each story. Sci-fi has a unique ability to be tragic, pessimistic, and politically shocking in ways that other genre&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/evangelion-sonic-racing-crossworlds-sega-update/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/screenshot-2026-12-21-at-11-13-44-asuka-rainichi-1995.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 25 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Evangelion Characters Join Sonic Racing: CrossWorlds in New Trailer
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Evangelion Brings Back Misato in New Official Trailer Ahead of January 13 Release</div>
+      
+      
+      <div class="summary">Neon Genesis Evangelion is collaborating with Sonic the Hedgehog in an official crossover between two of the most iconic franchises to come out of Japan. This January, Sonic the Hedgehog and Asuka Shikinami Langley will be racing against one another &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/pixar-gatto-special-look/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/sharedimages/2026/06/gatto-poster.jpg?q=49&fit=contain&w=480&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 25 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Pixar Shares New Look at Original Movie 'Gatto' for the Holidays
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Pixar Celebrates the Holidays With New Look at Upcoming Original Movie</div>
+      
+      
+      <div class="summary">Pixar has had a few busy years, and 2026 was particularly great after Toy Story 5. Next year, the studio returns with a new original film, Gatto. With the film set for release on Mar. 5, Pixar started the holidays with a new special look at the upcom&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.looper.com/2356558/movies-like-werwulf/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.looper.com/img/gallery/5-movies-to-watch-if-you-like-werwulf/l-intro-1797519466.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Looper</span>
+        
+        &middot; 25 Dec 2026
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            5 Movies To Watch If You Like Werwulf
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">5 Movies To Watch If You Like Werwulf Even with writer and director Robert Eggers being responsible for four other haunting thrillers (including "The Witch" and "Nosferatu") before helming "Werwulf," nothing can quite prepare you for how bleak and dr&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+</main>
+
+
+<div class="pagination">
+  
+    
+      <a href="https://clickbust.cybr.fi/page/15.html">&laquo; Newer</a>
+    
+  
+
+  
+    
+      <a href="https://clickbust.cybr.fi/">1</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/2.html">2</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/3.html">3</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/4.html">4</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/5.html">5</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/6.html">6</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/7.html">7</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/8.html">8</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/9.html">9</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/10.html">10</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/11.html">11</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/12.html">12</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/13.html">13</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/14.html">14</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/15.html">15</a>
+    
+  
+    
+      <span class="current">16</span>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/17.html">17</a>
+    
+  
+
+  
+    <a href="https://clickbust.cybr.fi/page/17.html">Older &raquo;</a>
+  
+</div>
+
+
+</div>
+
+<footer>
+  <p>Powered by <a href="https://github.com/paulkoan/clickbust">Clickbust</a> · All articles link to original sources</p>
+</footer>
+</body>
+</html>
