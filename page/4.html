@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clickbust — Rewritten Headlines</title>
+<meta name="description" content="Clickbait-free headlines from your favourite sites">
+<meta name="robots" content="index, follow">
+<meta name="google-site-verification" content="HrPazGiSD1g-kaGJxhzL6YpOUAYGMlK4_nvy_uz4QAo" />
+<link rel="icon" type="image/png" href="https://www.google.com/s2/favicons?domain=cybr.fi&sz=32">
+
+<!-- Google Discover / News meta -->
+<meta property="og:title" content="Clickbust — Rewritten Headlines">
+<meta property="og:description" content="Clickbait-free headlines from your favourite sites">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://clickbust.cybr.fi">
+<meta property="og:image" content="https://clickbust.cybr.fi/assets/og-default.svg">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="Clickbust — Rewritten Headlines" href="https://clickbust.cybr.fi/feed.xml">
+
+<!-- JSON-LD Site schema for Google Discover -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Clickbust \u2014 Rewritten Headlines",
+  "url": "https://clickbust.cybr.fi",
+  "description": "Clickbait-free headlines from your favourite sites",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Paul Murphy",
+    "url": "https://clickbust.cybr.fi",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://clickbust.cybr.fi/assets/og-default.svg"
+    }
+  },
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": "https://clickbust.cybr.fi?q={search_term_string}"
+    },
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #0f0f0f;
+    color: #e0e0e0;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  header {
+    text-align: center;
+    padding: 40px 0 30px;
+    border-bottom: 1px solid #1e1e2e;
+    margin-bottom: 30px;
+  }
+  header h1 { font-size: 1.8rem; color: #fff; margin-bottom: 8px; }
+  header p { color: #888; font-size: 0.9rem; }
+  .nav-links { margin-top: 12px; }
+  .nav-links a {
+    color: #7c5cfc;
+    text-decoration: none;
+    font-size: 0.85rem;
+    margin: 0 8px;
+  }
+  .nav-links a:hover { text-decoration: underline; }
+  .preferred-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    color: #7c5cfc;
+    border: 1px solid #3a3a5c;
+    padding: 10px 22px;
+    border-radius: 24px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .preferred-source:hover {
+    border-color: #7c5cfc;
+    background: rgba(124, 92, 252, 0.08);
+  }
+  .preferred-source .icon { font-size: 1rem; }
+  .preferred-source .hint {
+    display: block;
+    color: #666;
+    font-size: 0.7rem;
+    font-weight: 400;
+    margin-top: 1px;
+  }
+  .article-card {
+    display: block;
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+    border: 1px solid #2a2a4a;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    color: inherit;
+  }
+  .article-card:hover { border-color: #7c5cfc; }
+  .article-card .card-inner {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  .article-card .card-thumb {
+    flex-shrink: 0;
+    width: 160px;
+    height: 100px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #2a2a4a;
+  }
+  @media (max-width: 600px) {
+    .article-card .card-inner { flex-direction: column; }
+    .article-card .card-thumb { width: 100%; height: auto; aspect-ratio: 16/9; }
+  }
+  .article-card .card-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .article-card .card-body { flex: 1; min-width: 0; }
+  .article-card h2 { font-size: 1.15rem; margin-bottom: 8px; line-height: 1.4; }
+  .article-card h2 .clickable-title { color: #e0e0e0; }
+  .article-card p.meta {
+    color: #666;
+    font-size: 0.8rem;
+    margin-bottom: 8px;
+  }
+  .article-card p.meta .site-tag {
+    display: inline-block;
+    background: #2a2a4a;
+    padding: 2px 8px;
+    border-radius: 10px;
+    color: #aaa;
+    font-size: 0.75rem;
+  }
+  .article-card .summary {
+    color: #999;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .article-card .clickbait-badge {
+    display: inline-block;
+    background: #3a1a1a;
+    color: #ff6b6b;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-left: 6px;
+  }
+  .original-title {
+    color: #666;
+    font-size: 0.8rem;
+    text-decoration: line-through;
+    margin-top: 6px;
+  }
+  footer {
+    text-align: center;
+    padding: 30px 0;
+    color: #555;
+    font-size: 0.8rem;
+  }
+  footer a { color: #7c5cfc; text-decoration: none; }
+  .stats {
+    text-align: center;
+    color: #666;
+    font-size: 0.85rem;
+    margin-bottom: 20px;
+  }
+  .site-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+  .site-card {
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    border: 1px solid #2a2a4a;
+    text-align: center;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    display: block;
+    color: inherit;
+  }
+  .site-card:hover { border-color: #7c5cfc; }
+  .site-card img {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+  .site-card h2 { font-size: 1.2rem; color: #fff; margin-bottom: 4px; }
+  .site-card p { color: #888; font-size: 0.85rem; }
+  .recent-section h3 {
+    font-size: 1rem;
+    color: #888;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: 24px 0;
+    font-size: 0.85rem;
+  }
+  .pagination a, .pagination span {
+    padding: 6px 12px;
+    border-radius: 6px;
+    color: #7c5cfc;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .pagination a:hover { background: rgba(124, 92, 252, 0.1); }
+  .pagination .current {
+    background: #7c5cfc;
+    color: #fff;
+    font-weight: 600;
+  }
+  .pagination .disabled { color: #444; pointer-events: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Clickbust — Rewritten Headlines</h1>
+  <p>Clickbait-free headlines from your favourite sites</p>
+  <div class="nav-links">
+    <a href="https://clickbust.cybr.fi/notes/">Notes</a>
+    <a href="https://clickbust.cybr.fi/about.html">About</a>
+  </div>
+  <div style="margin-top: 16px;">
+    <a href="https://google.com/preferences/source?q=clickbust.cybr.fi" class="preferred-source" target="_blank" rel="noopener">
+      <span class="icon">+</span>
+      <span>
+        Add Clickbust as preferred source
+        <span class="hint">Follow clickbust.cybr.fi in Google Discover to get clickbait-free headlines</span>
+      </span>
+    </a>
+  </div>
+</header>
+
+<div class="stats">
+  30 articles shown · 500 total · 9 sites · Generated 2027-01-02 20:05 UTC
+</div>
+
+<div class="site-grid">
+
+  <a href="/bgr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.bgr.com&sz=64" alt="" width="48" height="48">
+    <h2>BGR</h2>
+    <p>26 articles</p>
+  </a>
+
+  <a href="/cbr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.cbr.com&sz=64" alt="" width="48" height="48">
+    <h2>CBR</h2>
+    <p>116 articles</p>
+  </a>
+
+  <a href="/collider.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=collider.com&sz=64" alt="" width="48" height="48">
+    <h2>Collider</h2>
+    <p>107 articles</p>
+  </a>
+
+  <a href="/giant-freakin-robot.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.giantfreakinrobot.com&sz=64" alt="" width="48" height="48">
+    <h2>Giant Freakin Robot</h2>
+    <p>8 articles</p>
+  </a>
+
+  <a href="/looper.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.looper.com&sz=64" alt="" width="48" height="48">
+    <h2>Looper</h2>
+    <p>10 articles</p>
+  </a>
+
+  <a href="/movieweb.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.movieweb.com&sz=64" alt="" width="48" height="48">
+    <h2>Movieweb</h2>
+    <p>58 articles</p>
+  </a>
+
+  <a href="/polygon.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.polygon.com&sz=64" alt="" width="48" height="48">
+    <h2>Polygon</h2>
+    <p>30 articles</p>
+  </a>
+
+  <a href="/screenrant.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=screenrant.com&sz=64" alt="" width="48" height="48">
+    <h2>ScreenRant</h2>
+    <p>139 articles</p>
+  </a>
+
+  <a href="/the-direct.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=thedirect.com&sz=64" alt="" width="48" height="48">
+    <h2>The Direct</h2>
+    <p>6 articles</p>
+  </a>
+
+</div>
+
+<div class="recent-section">
+<h3>Recent Articles</h3>
+
+<main>
+
+<a href="https://movieweb.com/bad-day-nielsen-ratings-january-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/08/cameron-diaz-stars-in-bad-day-07.webp?q=49&fit=contain&w=2000&h=1333&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Cameron Diaz's Netflix Comedy 'Bad Day' Hits 748 Million Minutes Viewed
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Cameron Diaz's New 103-Minute Netflix Action Movie Is a Streaming Hit With 748 Million Minutes Viewed</div>
+      
+      
+      <div class="summary">Cameron Diaz spent more than a decade away from Hollywood, but her return has given Netflix another familiar face to build movies around. The actress made her comeback alongside Jamie Foxx in 2025's Back in Action.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/movies-like-james-bond-but-better/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/09/the-bourne-ultimatum-matt-damon.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            6 Movies Like James Bond, but Better
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">James Bond is one of the most iconic movie franchises of all time, with the suave British spy remaining a fixture on screens worldwide ever since Dr. No premiered in 1962.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/stick-season-2-finale-highest-rated-episode-all-time-imdb/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/rex-linn-s-butch-rhea-seehorn-s-amanda-mariana-trevin-o-s-elena-and-timothy-olyphant-s-clark-watching-the-course-in-stick-season-2-49f209f40d0852b9518a1ad3dcb6ef4e.jpg?q=49&fit=contain&w=3840&h=2160&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Stick Season 2 Finale Sets All-Time IMDb Record With 9.2/10 Score
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Timothy Olyphant’s Hit Apple TV Series Sets All-Time IMDb Record</div>
+      
+      
+      <div class="summary">Timothy Olyphant's hit Apple TV series just made history on IMDb. The past year has been a busy one for Olyphant's television characters, with roles that include John Armstrong in the Apple TV miniseries Lucky, voicing Cobb Vanth in the LEGO Star War&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/dragon-ball-strongest-fusions-no-goku-vegeta/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2021/07/Screen-Shot-2021-07-04-at-5.18.10-PM.png?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            7 Strongest Dragon Ball Fusions That Don't Involve Goku or Vegeta
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Dragon Ball is always coming up with creative ways for its characters to tap into even greater depths of power. Training, transformations, and destructive energy techniques are all helpful ways to gain the upper hand in battle.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/star-wars-50th-anniversary-trailer/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/06/harrison-ford-as-han-solo-in-star-wars-the-empire-strikes-back.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Star Wars Officially Kicks Off Its 50th Anniversary With New Trailer
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The Star Wars franchise's 50th anniversary celebration has begun. The soap opera franchise kicked off the year with a new trailer. On Jan. 1, a short trailer-style video titled "50 Years of Star Wars in 2027" was published on the official Star Wars a&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/control-resonant-boss-changes/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/09/control-resonant-combat.png?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Control Resonant’s Bosses Were Almost Radically Different, Remedy Says
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Remedy built something special with Control Resonant. And although it didn’t win big at The Game Awards, while facing off against heavy hitters like Grand Theft Auto 6 and The Legend of Zelda: Ocarina of Time, it nevertheless picked up a lot of nomin&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/norman-reedus-pendulum-movie-rotten-tomatoes-audience-score-record/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/pendulum-2027-horror-1-0944fa2ce2df76922e2d0dd30c2a6791.jpg?q=49&fit=contain&w=2400&h=1350&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Pendulum Earns 23% Rotten Tomatoes Audience Score, Tying Norman Reedus' Career Low
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Norman Reedus' New Thriller Sets All-Time Rotten Tomatoes Audience Record</div>
+      
+      
+      <div class="summary">Norman Reedus' new movie, Pendulum, defies gravity and earns a Rotten Tomatoes record. The beloved The Walking Dead actor will soon hang up the crossbow as the spinoff series Daryl Dixon will conclude with season 4, set to premiere in late February 2&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2360191/best-oled-tvs-on-amazon-under-1500-ranked/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/the-8-best-oled-tvs-on-amazon-for-under-1500-ranked/l-intro-1798294738.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The 8 Best OLED TVs On Amazon For Under $1,500, Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The 8 Best OLED TVs On Amazon For Under $1,500, Ranked Erman Gunes/Shutterstock We may receive a commission on purchases made from links. There are several perks of switching to OLED displays, including deep color contrast and better gaming performan&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/hunger-games-knights-steam-battle-royale-game/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/the-iron-games-gameplay-1.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The Iron Games Is A Medieval Battle Royale On Steam Inspired By The Hunger Games
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Steam's New Battle Royale Is Basically Hunger Games With Medieval Knights</div>
+      
+      
+      <div class="summary">Steam is home to some of the biggest battle royale games in the world, with the likes of PUBG: Battlegrounds, Apex Legends, and Call of Duty: Warzone each giving players a unique take on the wildly popular multiplayer genre.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/cyberpunk-edgerunners-2-netflix-answer-blade-runner-2099/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/06/hl5kgbaboaa0cj8.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Cyberpunk: Edgerunners 2 Is A 10-Episode Cyberpunk Masterpiece On Netflix
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Netflix's Answer To Blade Runner 2099 Is A 10-Episode Cyberpunk Masterpiece</div>
+      
+      
+      <div class="summary">With technologies like the internet, smartphones, and AI becoming increasingly integral to everyday life, the cyberpunk genre has seen a resurgence. Recently, Prime Video's Blade Runner 2099 has risen as the latest big-budget cyberpunk series. Partia&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/western-tv-shows-better-than-yellowstone/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/10/deadwood_btvfah.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            6 Western TV Series Better Than Yellowstone, Including 2 Starring Timothy Olyphant
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The TV western has made a comeback in the 2020s, and it’s all thanks to Taylor Sheridan. Yellowstone may be more popular than any other western series on the air (either current shows like Dark Winds or old classics like Deadwood), but it’s far from &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/tulsa-king-number-one-paramount-plus/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/chorus/uploads/chorus_asset/file/24200121/TK_Episode102_033122_BD_1398_R2.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Tulsa King Dominates Paramount+ Charts, Beats Spinoff Frisco King
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Sylvester Stallone’s Taylor Sheridan Series Is Dominating Paramount+, Even Beating Its Own Spinoff</div>
+      
+      
+      <div class="summary">Taylor Sheridan has been dominating Paramount+ with his shows. From Yellowstone and its multiple spinoff shows to things like Mayor of Kingstown and Tulsa King, Sheridan's work is a golden ticket for the streaming giant.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/peanuts-best-marcie-quotes/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/12/movieweb-image-10-a7b8ee041d0f1a2bc765c598d38b6907.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            8 Greatest Marcie Quotes in 'Peanuts' History
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">In Peanuts, Marcie is the bookworm in glasses who arrived at summer camp in 1971 and quickly became Peppermint Patty's confidante, famously calling her "sir." Marcie's humor is rooted in good manners and keen observation.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/paycheck-ben-affleck-uma-thurman-streaming-january-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/sharedimages/2024/08/paycheck-poster.jpg?q=49&fit=contain&w=480&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Ben Affleck & Uma Thurman's Sci-Fi Thriller 'Paycheck' Now Streaming Free
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Ben Affleck & Uma Thurman's 119-Minute Sci-Fi Action Thriller Shoots Onto New Free Streaming Home</div>
+      
+      
+      <div class="summary">Ben Affleck hasn't exactly made a habit of venturing into the sci-fi genre, but his occasional excursions have produced some pretty mixed results.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/henry-cavill-mission-impossbile-fallout-streaming-success-january-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/sharedimages/2025/05/01257215_poster_w780.jpg?q=70&fit=contain&w=480&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Mission: Impossible - Fallout, Starring Henry Cavill, Is a Streaming Hit Again
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Henry Cavill’s Near-Perfect Spy Thriller Is Officially a Streaming Hit Again</div>
+      
+      
+      <div class="summary">Henry Cavill is now a few years removed from his last outing as Superman, but just because the role belongs to someone else now doesn’t mean his career is slowing down in the slightest.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/gundam-zaku-zenith-redesign-gunpla-release/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2027/01/zaku_ii_gundam_and_3_more_drawn_by_tenjin_hidetaka__f0f3bc1157cf7741010eabd60440e5c0-437f767c938e393408d6b68568b5717b.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Gundam's Legendary Zaku Gets Major Redesign With New $20 Release
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Bandai has officially unveiled its next Zaku model, the Zaku Zenith from Mobile Suit Gundam RG XARX-ZERO, and it's everything fans didn't know they needed.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/best-fantastic-four-comics-that-are-masterpieces/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2025/11/fantastic-four-by-jonathan-hickman-cover.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            10 Best Fantastic Four Comics That Are Absolute Masterpieces
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The Fantastic Four is one of the most iconic superhero teams in the history of comics, and there is no denying that Marvel wouldn't be the same without them.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/star-trek-beyond-ending-speech-best-franchise-line/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/spock-jaylah-and-bones-153419a46926f35463223907718403cf.jpg?q=70&fit=crop&w=825&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Why 'Star Trek Beyond's Final Quote Is a Franchise Highlight
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Star Trek Beyond's Final Quote Is the Greatest in Franchise History</div>
+      
+      
+      <div class="summary">The Kelvin Timeline, referring to the continuity that began with J. J. Abrams' 2009 Star Trek film, had a complicated relationship with Star Trek: The Original Series.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/anne-hathaway-the-devil-wears-prada-3-tease/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/08/anne-hathaway-in-the-end-of-oak-street.png?q=70&fit=crop&w=825&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Anne Hathaway Says 'The Devil Wears Prada 3' Is Not Greenlit, Teases Upcoming Projects
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Anne Hathaway Teases the Future of Disney's $693M Comedy Hit</div>
+      
+      
+      <div class="summary">Anne Hathaway offers a coy update on one major upcoming project. Unfortunately, she also shuts down rumors that The Devil Wears Prada 3 will be happening any time soon.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2359892/how-to-use-smartphone-metal-detector-guide/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/you-can-turn-your-smartphone-into-a-metal-detector-without-any-extra-gadgets/l-intro-1798641132.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            You Can Turn Your Smartphone Into A Metal Detector Without Any Extra Gadgets
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">You Can Turn Your Smartphone Into A Metal Detector Without Any Extra Gadgets Ononymous Phtographer/Shutterstock It's well established that smartphones can do far more than classic cellphones and modern dumb phones ever could.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/the-wanted-man-apple-tv-release-date-january-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/10/hugh-laurie-the-wanted-man.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Apple TV+ Crime Thriller 'The Night Manager' Arrives This Week
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Forget ‘MobLand,’ Apple TV’s New Crime Thriller Officially Arrives This Week</div>
+      
+      
+      <div class="summary">With the success of Yellowstone on Paramount+, several streamers scrambled to produce their own pulpy family dramas, with varying results.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/most-important-fantasy-movies-2000s-ranked/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2025/09/harry-potter-and-the-sorcerers-stone_b8c7su.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The 6 Most Important Fantasy Movies of the 2000s, Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The 2000s were one of the most structurally, aesthetically, and ideologically transformative decades for cinema in the modern history of the art form, and that transformation saw itself reflected throughout all genres under the sun—fantasy most defin&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/murder-of-jonbenet-ramsey-nielsen-ratings-january-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/12/the-murder-of-jonbenet-ramsey-4.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Netflix's 'The Murder of JonBenét Ramsey' Scores 1 Billion Minutes Viewed
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: 'Monster' & 'Mindhunter' Are Netflix Favorites, but New 6-Part Crime Thriller Scored 1 Billion Minutes Viewed</div>
+      
+      
+      <div class="summary">Netflix viewers have plenty of crime shows to choose from. Monster has already explored some of America's most notorious killers, while Mindhunter remains a favorite among fans who still want another season. But a newer crime thriller is getting plen&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/philip-k-dick-prime-video-the-man-in-the-high-castle-book-change/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/high-castle-bb33a44497fa7f51e0e8c1d0e587a85c.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Prime Video’s 4-Season Philip K. Dick Series Made 1 Genius Change to an Unfilmable Sci-Fi Novel
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">If there is one thing that is known about Philip K. Dick, it is that he rarely gets a faithful adaptation of his source material. Some of the most beloved big-screen adaptations, such as Blade Runner or Minority Report, are a far cry from their book &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/the-rookie-north-nathan-fillion-jay-ellis-abc-premiere/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/12/rn-3-5d385b470d921ed9770753d5eaacf5a2.jpg?q=49&fit=contain&w=2000&h=1000&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            'The Rookie: North' Spin-Off Premieres on ABC in 5 Days
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Nathan Fillion’s ‘The Rookie’ Spin-Off Officially Arrives in 5 Days</div>
+      
+      
+      <div class="summary">The first few weeks of January 2027 will bring brand-new shows as well as returning hits. In the middle of the month, CBS' two juggernauts — Tracker and Marshals — will resume regular programming after a brief hiatus for the holidays.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/american-anime-masterpieces-unwatchable-today-list/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/11/aeon-flux-opening-imager-with-the-fly-in-the-eyelashes.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            7 Unwatchable American Anime That Were Once Considered Masterpieces
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">After anime exploded in popularity during the '90s and 2000s, many American cartoons tried to imitate anime. Series like Avatar: The Last Airbender were hugely successful at this and have aged beautifully, but unfortunately, many other American "anim&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/neuromancer-trilogy-books-ranked/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2027/01/count-zero---book-cover---1986---crop-60e37c1b33ac63cd96296e3e68f167e9.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            All 3 Books in William Gibson’s ‘Neuromancer’ Trilogy, Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">If you know William Gibson’s name, it’s probably due to the Neuromancer books. Those are the ones he’s best known for by far, and with good reason, since the trilogy has helped define cyberpunk as a sub-genre of science fiction.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/below-perfect-thriller/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/10/josh-hartnett-in-below.jpg?q=49&fit=contain&w=1920&h=1080&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Review: Josh Hartnett's Netflix Series 'Below' Is a Satisfying 6-Episode Mystery Thriller
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: All 6 Episodes of Josh Hartnett’s Netflix Mystery Thriller Are Perfect From Start to Finish</div>
+      
+      
+      <div class="summary">Josh Hartnett has played plenty of memorable movie roles over the past few years. He was excellent as a father at a pop concert who is actually a serial killer in Trap and perfectly embodied the mysterious Jeremy Crawford in the film adaptation of Co&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/yellowstone-taylor-sheridan-stream-hit-paramount-plus-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/12/cole-hauser-as-rip-wheeler-and-kevin-costner-as-john-dutton-in-yellowstone-season-4.avif?q=49&fit=contain&w=1600&h=900&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Taylor Sheridan's 'Yellowstone' Remains a Top Streaming Hit on Paramount+ in 2026
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Taylor Sheridan's Essential 5-Part Western Is One of the Biggest Streaming Hits of the Year</div>
+      
+      
+      <div class="summary">With the success of shows like Lioness and Tulsa King, there's no stopping the force that is Taylor Sheridan.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/disney-animated-frozen-streaming-success-january-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2022/10/Disney-Musical---Frozen.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Frozen Tops Disney+ Charts Ahead of Frozen 3 Release
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Disney's 10/10 Animated Masterpiece Is Dominating Streaming Ahead of Highly-Anticipated Sequel</div>
+      
+      
+      <div class="summary">Disney fans are ringing in the new year by revisiting one of the animation studio's biggest masterpieces. Frozen is dominating the global streaming charts ahead of its upcoming sequel later this year. FlixPatrol shows Frozen has climbed to #7 on the &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+</main>
+
+
+<div class="pagination">
+  
+    
+      <a href="https://clickbust.cybr.fi/page/3.html">&laquo; Newer</a>
+    
+  
+
+  
+    
+      <a href="https://clickbust.cybr.fi/">1</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/2.html">2</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/3.html">3</a>
+    
+  
+    
+      <span class="current">4</span>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/5.html">5</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/6.html">6</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/7.html">7</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/8.html">8</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/9.html">9</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/10.html">10</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/11.html">11</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/12.html">12</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/13.html">13</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/14.html">14</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/15.html">15</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/16.html">16</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/17.html">17</a>
+    
+  
+
+  
+    <a href="https://clickbust.cybr.fi/page/5.html">Older &raquo;</a>
+  
+</div>
+
+
+</div>
+
+<footer>
+  <p>Powered by <a href="https://github.com/paulkoan/clickbust">Clickbust</a> · All articles link to original sources</p>
+</footer>
+</body>
+</html>

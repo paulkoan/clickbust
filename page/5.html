@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clickbust — Rewritten Headlines</title>
+<meta name="description" content="Clickbait-free headlines from your favourite sites">
+<meta name="robots" content="index, follow">
+<meta name="google-site-verification" content="HrPazGiSD1g-kaGJxhzL6YpOUAYGMlK4_nvy_uz4QAo" />
+<link rel="icon" type="image/png" href="https://www.google.com/s2/favicons?domain=cybr.fi&sz=32">
+
+<!-- Google Discover / News meta -->
+<meta property="og:title" content="Clickbust — Rewritten Headlines">
+<meta property="og:description" content="Clickbait-free headlines from your favourite sites">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://clickbust.cybr.fi">
+<meta property="og:image" content="https://clickbust.cybr.fi/assets/og-default.svg">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="Clickbust — Rewritten Headlines" href="https://clickbust.cybr.fi/feed.xml">
+
+<!-- JSON-LD Site schema for Google Discover -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Clickbust \u2014 Rewritten Headlines",
+  "url": "https://clickbust.cybr.fi",
+  "description": "Clickbait-free headlines from your favourite sites",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Paul Murphy",
+    "url": "https://clickbust.cybr.fi",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://clickbust.cybr.fi/assets/og-default.svg"
+    }
+  },
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": "https://clickbust.cybr.fi?q={search_term_string}"
+    },
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #0f0f0f;
+    color: #e0e0e0;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  header {
+    text-align: center;
+    padding: 40px 0 30px;
+    border-bottom: 1px solid #1e1e2e;
+    margin-bottom: 30px;
+  }
+  header h1 { font-size: 1.8rem; color: #fff; margin-bottom: 8px; }
+  header p { color: #888; font-size: 0.9rem; }
+  .nav-links { margin-top: 12px; }
+  .nav-links a {
+    color: #7c5cfc;
+    text-decoration: none;
+    font-size: 0.85rem;
+    margin: 0 8px;
+  }
+  .nav-links a:hover { text-decoration: underline; }
+  .preferred-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    color: #7c5cfc;
+    border: 1px solid #3a3a5c;
+    padding: 10px 22px;
+    border-radius: 24px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .preferred-source:hover {
+    border-color: #7c5cfc;
+    background: rgba(124, 92, 252, 0.08);
+  }
+  .preferred-source .icon { font-size: 1rem; }
+  .preferred-source .hint {
+    display: block;
+    color: #666;
+    font-size: 0.7rem;
+    font-weight: 400;
+    margin-top: 1px;
+  }
+  .article-card {
+    display: block;
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+    border: 1px solid #2a2a4a;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    color: inherit;
+  }
+  .article-card:hover { border-color: #7c5cfc; }
+  .article-card .card-inner {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  .article-card .card-thumb {
+    flex-shrink: 0;
+    width: 160px;
+    height: 100px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #2a2a4a;
+  }
+  @media (max-width: 600px) {
+    .article-card .card-inner { flex-direction: column; }
+    .article-card .card-thumb { width: 100%; height: auto; aspect-ratio: 16/9; }
+  }
+  .article-card .card-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .article-card .card-body { flex: 1; min-width: 0; }
+  .article-card h2 { font-size: 1.15rem; margin-bottom: 8px; line-height: 1.4; }
+  .article-card h2 .clickable-title { color: #e0e0e0; }
+  .article-card p.meta {
+    color: #666;
+    font-size: 0.8rem;
+    margin-bottom: 8px;
+  }
+  .article-card p.meta .site-tag {
+    display: inline-block;
+    background: #2a2a4a;
+    padding: 2px 8px;
+    border-radius: 10px;
+    color: #aaa;
+    font-size: 0.75rem;
+  }
+  .article-card .summary {
+    color: #999;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .article-card .clickbait-badge {
+    display: inline-block;
+    background: #3a1a1a;
+    color: #ff6b6b;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-left: 6px;
+  }
+  .original-title {
+    color: #666;
+    font-size: 0.8rem;
+    text-decoration: line-through;
+    margin-top: 6px;
+  }
+  footer {
+    text-align: center;
+    padding: 30px 0;
+    color: #555;
+    font-size: 0.8rem;
+  }
+  footer a { color: #7c5cfc; text-decoration: none; }
+  .stats {
+    text-align: center;
+    color: #666;
+    font-size: 0.85rem;
+    margin-bottom: 20px;
+  }
+  .site-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+  .site-card {
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    border: 1px solid #2a2a4a;
+    text-align: center;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    display: block;
+    color: inherit;
+  }
+  .site-card:hover { border-color: #7c5cfc; }
+  .site-card img {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+  .site-card h2 { font-size: 1.2rem; color: #fff; margin-bottom: 4px; }
+  .site-card p { color: #888; font-size: 0.85rem; }
+  .recent-section h3 {
+    font-size: 1rem;
+    color: #888;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: 24px 0;
+    font-size: 0.85rem;
+  }
+  .pagination a, .pagination span {
+    padding: 6px 12px;
+    border-radius: 6px;
+    color: #7c5cfc;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .pagination a:hover { background: rgba(124, 92, 252, 0.1); }
+  .pagination .current {
+    background: #7c5cfc;
+    color: #fff;
+    font-weight: 600;
+  }
+  .pagination .disabled { color: #444; pointer-events: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Clickbust — Rewritten Headlines</h1>
+  <p>Clickbait-free headlines from your favourite sites</p>
+  <div class="nav-links">
+    <a href="https://clickbust.cybr.fi/notes/">Notes</a>
+    <a href="https://clickbust.cybr.fi/about.html">About</a>
+  </div>
+  <div style="margin-top: 16px;">
+    <a href="https://google.com/preferences/source?q=clickbust.cybr.fi" class="preferred-source" target="_blank" rel="noopener">
+      <span class="icon">+</span>
+      <span>
+        Add Clickbust as preferred source
+        <span class="hint">Follow clickbust.cybr.fi in Google Discover to get clickbait-free headlines</span>
+      </span>
+    </a>
+  </div>
+</header>
+
+<div class="stats">
+  30 articles shown · 500 total · 9 sites · Generated 2027-01-02 20:05 UTC
+</div>
+
+<div class="site-grid">
+
+  <a href="/bgr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.bgr.com&sz=64" alt="" width="48" height="48">
+    <h2>BGR</h2>
+    <p>26 articles</p>
+  </a>
+
+  <a href="/cbr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.cbr.com&sz=64" alt="" width="48" height="48">
+    <h2>CBR</h2>
+    <p>116 articles</p>
+  </a>
+
+  <a href="/collider.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=collider.com&sz=64" alt="" width="48" height="48">
+    <h2>Collider</h2>
+    <p>107 articles</p>
+  </a>
+
+  <a href="/giant-freakin-robot.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.giantfreakinrobot.com&sz=64" alt="" width="48" height="48">
+    <h2>Giant Freakin Robot</h2>
+    <p>8 articles</p>
+  </a>
+
+  <a href="/looper.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.looper.com&sz=64" alt="" width="48" height="48">
+    <h2>Looper</h2>
+    <p>10 articles</p>
+  </a>
+
+  <a href="/movieweb.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.movieweb.com&sz=64" alt="" width="48" height="48">
+    <h2>Movieweb</h2>
+    <p>58 articles</p>
+  </a>
+
+  <a href="/polygon.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.polygon.com&sz=64" alt="" width="48" height="48">
+    <h2>Polygon</h2>
+    <p>30 articles</p>
+  </a>
+
+  <a href="/screenrant.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=screenrant.com&sz=64" alt="" width="48" height="48">
+    <h2>ScreenRant</h2>
+    <p>139 articles</p>
+  </a>
+
+  <a href="/the-direct.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=thedirect.com&sz=64" alt="" width="48" height="48">
+    <h2>The Direct</h2>
+    <p>6 articles</p>
+  </a>
+
+</div>
+
+<div class="recent-section">
+<h3>Recent Articles</h3>
+
+<main>
+
+<a href="https://www.cbr.com/most-anticipated-2027-netflix-movies-list/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/07/chris-hemsworth-extraction.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            8 Most-Anticipated 2027 Netflix Movies, Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Netflix's 2027 movie slate is shaping up to be an interesting mix of big franchises, ambitious adaptations and original stories.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2359548/how-window-tint-meter-car-gadget-works/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/your-cars-window-tint-might-be-too-dark-but-this-gadget-can-help-you-check/l-intro-1798583304.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Your Car's Window Tint Might Be Too Dark — But This Gadget Can Help You Check
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Your Car's Window Tint Might Be Too Dark — But This Gadget Can Help You Check Potashev Aleksandr/Shutterstock We may receive a commission on purchases made from links. Tinting your car's windows can reduce the amount of sunlight that enters it and he&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/best-dark-academia-books-last-15-years-ranked/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/12/if-we-were-villains-book.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The 7 Greatest Dark Academia Books of the Last 15 Years, Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Dark academia refers to a subgenre of books typically set at universities, but with a gothic mood and a bleak, tense edge. These stories usually involve elitism and secret societies, as well as characters obsessively pursuing knowledge no matter the &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/taylor-sheridan-sons-of-anarchy-per-episode-salary-comments/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2024/02/sons-of-anarchy-taylor-sheridan.jpg?q=49&fit=contain&w=1400&h=700&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Taylor Sheridan Recalls Earning $5,400 Per Episode on 'Sons of Anarchy' Before Quitting Acting
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Taylor Sheridan’s $5,400 ‘Sons of Anarchy’ Paycheck Officially Changed TV Forever</div>
+      
+      
+      <div class="summary">Before becoming the television mogul he is today, Taylor Sheridan was a struggling actor trying to make a living in Hollywood despite earning minimum wage. In a new interview, Sheridan recalled standing up for himself and demanding what he felt he wa&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/progression-fantasy-series-to-read-like-dungeon-crawler-carl/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/11/parade-of-horribles-dcc-1.jpeg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            7 Progression Fantasy Series To Read After ‘Dungeon Crawler Carl’
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The Dungeon Crawler Carl series can sometimes feel almost impossible to put down. Despite the fact that there are eight books currently in Matt Dinniman's LitRPG series, and that some of them feel genuinely gargantuan in length, the saga of Carl and &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/shows-like-blue-bloods-but-better/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2024/05/southland-mckenzie-cudlitz.jpg?q=70&fit=crop&w=825&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            6 Police Procedural Shows Similar to 'Blue Bloods' That Critics and Fans Rate Higher
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: 6 Shows Like 'Blue Bloods,' but Better</div>
+      
+      
+      <div class="summary">Cop shows continue to be a staple in the “dad TV genre.” We love police procedurals because they combine the satisfaction of puzzle-solving and neat closure with high-stakes human drama, giving us a safe rush of suspense without real-world danger.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/fantasy-books-with-the-best-world-ever-list/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/10-masterpiece-fantasy-books-to-read-in-one-sitting.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            10 Fantasy Books With the Greatest Worlds
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">A fantasy book is only as good as the world its story is set in. Fantasy offers authors the chance to define their own unique setting, creating sprawling surroundings for their characters that look, sound, and feel so unlike the world readers find th&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/prime-video-reacher-best-line-welcome-to-margrave/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/01/reacher-looks-down-the-street-in-reacher.jpg?q=70&fit=crop&w=825&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Reacher's 'Details Matter' Quote from Episode 1 Is a Smart Crime TV Line
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Alan Ritchson's Best Reacher Line Is the Smartest Quote in Crime TV History (& It's in the First Episode)</div>
+      
+      
+      <div class="summary">Since debuting on Prime Video in 2022, Reacher has become one of the best action-thriller series on streaming. Based on Lee Child's bestselling novels, it blends the explosive action of old-school Hollywood blockbusters with the twists of a compellin&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/superman-galactus-herald-overpowered-form/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/09/superman-prepares-to-shoot-his-heat-vision-as-he-flies-across-lightning.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            28 Years Ago, Galactus Gave Superman One Of His Most Overpowered Transformations Ever
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">2026 saw Marvel and DC collaborating for the first time in more than two decades with DC/Marvel: Superman/Spider-Man #1 and Marvel/DC: Spider-Man/Superman #1, commemorating when these superheroes first crossed paths in 1976.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/columbo-episodes-better-than-modern-detective-shows/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/10/columbo-peter-falk-msdb.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            10 Columbo Episodes Better Than Any Modern Detective Show
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">This article contains discussion of sexual assault, terminal illness, and murder. Decades after the eponymous lieutenant hung up his raincoat, Columbo is still the blueprint for every TV detective.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/tom-hardy-mobland-streaming-success-150-days-december-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/11/mobland-tom-hardy-1.jpg?q=49&fit=contain&w=2600&h=1300&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Tom Hardy's 'MobLand' Season 2 Hits Major Streaming Milestone on Paramount+
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Tom Hardy’s (Very) TV-MA Crime Series Officially Hits Massive Streaming Streak</div>
+      
+      
+      <div class="summary">Tom Hardy is one of the biggest movie stars in the world, and just because he’s a few years removed from his last big box office hit doesn’t mean his name doesn’t still carry weight.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/most-anticipated-video-game-movies-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/06/the-legend-of-zelda-movie-zelda.png?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Most Anticipated Video Game Movies Coming In 2027, Including The Legend Of Zelda
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Moviegoers spent 2026 following Mario into space and watching Johnny Cage fight for Earthrealm. Video game adaptations gave fans plenty to choose from, and people showed up.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.looper.com/2357552/disney-channel-child-stars-became-movie-stars/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.looper.com/img/gallery/5-disney-channel-child-stars-who-became-major-movie-stars/l-intro-1798471197.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Looper</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            5 Disney Channel Child Stars Who Became Major Movie Stars
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">5 Disney Channel Child Stars Who Became Major Movie Stars Static Media Becoming a child star can have its controversial pitfalls, but if you absolutely have to become one, Disney Channel is not a bad place to start your career.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/will-trent-season-4-recap/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/03/180587_0064.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            'Will Trent' Season 4 Recap: What to Remember Before ABC's Crime Procedural Returns for Season 5
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Alongside the rest of ABC's winter lineup, Will Trent will be returning the first week of January, this time for the premiere of its fifth season.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/best-ninja-anime/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/dororo-and-naruto-ninja-animes---anime-featured-image-1-0bd6bfad0a1e82c01bc8282081fe208d.png?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            10 Best Ninja Anime of All Time
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Ninjas have been a popular subject in anime for decades, giving creators plenty of room to explore Japanese history, folklore, and larger-than-life action.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/best-video-games-with-horrible-names/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/08/square-enix-perfect-masterpieces-2b-nier-automata.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The Best 10/10 Video Games With 1/10 Names
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Coming up with the right title for a video game is apparently a lot harder than it sounds. While some of the greatest games of all time have equally iconic names, others have succeeded in spite of their titles.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/disney-mary-poppins-returns-best-legacy-sequel/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/09/emily-blunt-as-mary-poppins-in-a-still-from-mary-poppins-returns.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Mary Poppins Returns: Disney's $362M Legacy Sequel Is Still One of Its Best
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Disney's Forgotten $362M Follow-Up To A Decades-Old Classic Is Still One Of Its Best Legacy Sequels</div>
+      
+      
+      <div class="summary">Disney has had some really mixed results when it comes to their live-action adaptations and sequels. For every mammoth success like The Lion King or The Little Mermaid, there have been duds like Moana and Snow White.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/lucifer-netflix-cancel-save-deserve-credit/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2025/08/tom-ellis-as-lucifer-in-lucifer.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Netflix Deserves Credit for Saving Lucifer After Fox's Cancellation
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Netflix Deserves Credit For Saving Fox's Canceled Fantasy Obsession</div>
+      
+      
+      <div class="summary">Though it seems like a fairly recent phenomenon, the process of TV shows jumping from network to network throughout their run is one of the longest-standing practices in the medium, and when streaming platforms like Netflix came into the game, they q&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/dexter-resurrection-season-2-episode-10-questions/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2027/01/movieweb-featured-image-template---2027-01-02t091650-815-30ed90565fd294ed0b66b17d9f55a9b2.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            6 Biggest Questions After 'Dexter: Resurrection' Season 2, Episode 10's Ending, Explained
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Warning! Spoilers ahead for Dexter: Resurrection Season 2, Episode 10, "Now You See Me."Dexter: Resurrection Season 2 is now complete, with Episode 10, "Now You See Me," ending the show's second run on one of the biggest cliffhangers in franchise his&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/fallout-prime-video-best-2026-shows/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/12/fallout-season-3-walton-goggins.jpg?q=49&fit=crop&w=480&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Fallout Season 3 Returns to Prime Video in Summer 2027
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Prime Video’s 16-Episode Dystopian Hit Is One of Its Best 2026 Shows & It Returns Soon</div>
+      
+      
+      <div class="summary">2026 has been a banner year for original TV. From acclaimed new series like Widow's Bay, The Testaments, and East of Eden to returning prestige shows such as The Pitt and House of the Dragon, premium cable and streaming shows continue to push their s&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/robocop-3-blu-ray-release/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/12/robocop-3-4k-blu-ray-steelbook.jpg?q=70&fit=contain&w=421&h=750&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            RoboCop 3 Gets 4K Blu-ray Release Ahead of Amazon's Reboot
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: The 90s Sci-Fi Action Thriller That Killed a Franchise Sets New Release Ahead of Amazon's Reboot</div>
+      
+      
+      <div class="summary">Despite becoming one of Western cinema's most enduring cyberpunk properties, one major sci-fi franchise saw its early hot streak abruptly flame out in the 1990s.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/spider-man-beyond-the-spider-verse-most-anticipated-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/chorus/uploads/chorus_asset/file/25019103/MCDSPMA_SP037.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Hailee Steinfeld's 'Spider-Man: Beyond the Spider-Verse' and 'Avengers: Secret Wars' Are Among 2027's Most Anticipated Films
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Hailee Steinfeld's Most Anticipated Superhero Project of 2027 Isn't Live-Action — and It's Way Bigger Than You Think</div>
+      
+      
+      <div class="summary">2027 is going to be a big year for movies. While 2026 was massive for people returning to the box office, 2027 has a lot of plenty of movies that already have people talking. And two movies on the list are part of the superhero world that Hailee Stei&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/jean-claude-van-damme-no-retreat-no-surrender-free-streaming-tubi/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/noretreatnosurrender.jpeg?q=70&fit=crop&w=825&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The 1986 'Karate Kid' Ripoff 'No Retreat, No Surrender' Is Free to Stream
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: 40 Years Later, the Most Ridiculous ‘Karate Kid’ Ripoff Is Free to Stream</div>
+      
+      
+      <div class="summary">The success of The Karate Kid in 1984 inevitably inspired other filmmakers to try to replicate its winning formula. A sympathetic underdog, some obnoxious bullies, an unconventional martial arts instructor, and a climactic fight seemed like a relativ&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/apple-tv-store-game-of-thrones-universe-streaming-success-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/12/a-knight-of-the-seven-kingdoms-dexter-sol-ansell-peter-claffey.jpg?q=49&fit=contain&w=2000&h=1000&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            'A Knight of the Seven Kingdoms' Spent Nearly a Year on HBO's Streaming Charts
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: George R.R. Martin’s 8-Part Fantasy Epic Spent Almost a Full Year on HBO’s Rival’s Charts</div>
+      
+      
+      <div class="summary">It’s the time of year when everyone lets their hair down and enjoys the holidays with some cinematic magic. The season demands classic Christmas watches like Home Alone, The Grinch, The Holiday or Die Hard.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/the-rocketeer-classic-stories-officially-return-for-new-comics-era/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2018/11/The-Rocketeer-poster-1.jpg?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The Rocketeer's Classic Stories Officially Return For A New Comics Era
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The Rocketeer is looking to start 2027 off with a bang. Cliff Secord and his stolen rocket have had a lot of adventures over the years, including meeting Amelia Earhart, and the cult-classic live-action adaptation in 1991.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/mcu-avengers-secret-wars-high-fantasy-genre-shift/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/thor-looking-confused-in-avengers-doomsday.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Avengers: Secret Wars Will be the MCU's First High Fantasy Movie
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">In the wake of Avengers: Doomsday, the Russo Brothers have opened up about how its sequel, Avengers: Secret Wars, will change the landscape of the MCU forever with an historic genre shift.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/percy-jackson-best-monster-battles-ranked-list/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/percy-jackson-and-the-olympians-season-2-poster-with-percy-annabeth-and-grover.avif?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Percy Jackson’s Greatest Monster Battles, Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">One of the best parts of the Percy Jackson and the Olympians series is the sheer number of monsters Percy faces. They're ripped straight from Greek mythology and dumped into the modern world through many of Rick Riordan's creative ways.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/midnight-xmen-bizarre-crossover-krakoa-xmen/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2027/01/midnight-x-men-2-variant-header-72c4aa614a00fe0b6b9887c84dfa3253.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Midnight X-Men Could Get A Bizarre Crossover With Krakoa's X-Men
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Right as fans around the world are marveling (pun somehow unintended) at Avengers: Doomsday, which is mostly based on the "Time Runs Out" crossover event that he wrote as the lead-up to his Secret Wars series (which will be the basis for the next Ave&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/the-winds-of-war-abc-ww2-miniseries-masterpiece/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2025/11/the-winds-of-war-robert-mitchum-1.jpg?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            43 Years Later, This World War II Miniseries Is Still a Masterpiece From Start to Finish
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">By the time its eight episodes concluded in early 1977, Roots, a revelatory cultural phenomenon and seminal media achievement, had rewritten television's rules.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/gerard-butler-empire-city-2027-theatrical-release-amc/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/04/gerard-butler.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Gerard Butler's Action Thriller 'Den of Thieves 3' Eyes 2027 Release
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Gerard Butler’s $70 Million Action Thriller Officially Eyes a Massive 2027 Launch</div>
+      
+      
+      <div class="summary">Chris McPherson is a Senior News Writer at Collider, where he has covered the entertainment industry since 2022.</div>
+      
+    </div>
+  </div>
+</a>
+
+</main>
+
+
+<div class="pagination">
+  
+    
+      <a href="https://clickbust.cybr.fi/page/4.html">&laquo; Newer</a>
+    
+  
+
+  
+    
+      <a href="https://clickbust.cybr.fi/">1</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/2.html">2</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/3.html">3</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/4.html">4</a>
+    
+  
+    
+      <span class="current">5</span>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/6.html">6</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/7.html">7</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/8.html">8</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/9.html">9</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/10.html">10</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/11.html">11</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/12.html">12</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/13.html">13</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/14.html">14</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/15.html">15</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/16.html">16</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/17.html">17</a>
+    
+  
+
+  
+    <a href="https://clickbust.cybr.fi/page/6.html">Older &raquo;</a>
+  
+</div>
+
+
+</div>
+
+<footer>
+  <p>Powered by <a href="https://github.com/paulkoan/clickbust">Clickbust</a> · All articles link to original sources</p>
+</footer>
+</body>
+</html>

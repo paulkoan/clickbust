@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clickbust — Rewritten Headlines</title>
+<meta name="description" content="Clickbait-free headlines from your favourite sites">
+<meta name="robots" content="index, follow">
+<meta name="google-site-verification" content="HrPazGiSD1g-kaGJxhzL6YpOUAYGMlK4_nvy_uz4QAo" />
+<link rel="icon" type="image/png" href="https://www.google.com/s2/favicons?domain=cybr.fi&sz=32">
+
+<!-- Google Discover / News meta -->
+<meta property="og:title" content="Clickbust — Rewritten Headlines">
+<meta property="og:description" content="Clickbait-free headlines from your favourite sites">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://clickbust.cybr.fi">
+<meta property="og:image" content="https://clickbust.cybr.fi/assets/og-default.svg">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="Clickbust — Rewritten Headlines" href="https://clickbust.cybr.fi/feed.xml">
+
+<!-- JSON-LD Site schema for Google Discover -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Clickbust \u2014 Rewritten Headlines",
+  "url": "https://clickbust.cybr.fi",
+  "description": "Clickbait-free headlines from your favourite sites",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Paul Murphy",
+    "url": "https://clickbust.cybr.fi",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://clickbust.cybr.fi/assets/og-default.svg"
+    }
+  },
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": "https://clickbust.cybr.fi?q={search_term_string}"
+    },
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #0f0f0f;
+    color: #e0e0e0;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  header {
+    text-align: center;
+    padding: 40px 0 30px;
+    border-bottom: 1px solid #1e1e2e;
+    margin-bottom: 30px;
+  }
+  header h1 { font-size: 1.8rem; color: #fff; margin-bottom: 8px; }
+  header p { color: #888; font-size: 0.9rem; }
+  .nav-links { margin-top: 12px; }
+  .nav-links a {
+    color: #7c5cfc;
+    text-decoration: none;
+    font-size: 0.85rem;
+    margin: 0 8px;
+  }
+  .nav-links a:hover { text-decoration: underline; }
+  .preferred-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    color: #7c5cfc;
+    border: 1px solid #3a3a5c;
+    padding: 10px 22px;
+    border-radius: 24px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .preferred-source:hover {
+    border-color: #7c5cfc;
+    background: rgba(124, 92, 252, 0.08);
+  }
+  .preferred-source .icon { font-size: 1rem; }
+  .preferred-source .hint {
+    display: block;
+    color: #666;
+    font-size: 0.7rem;
+    font-weight: 400;
+    margin-top: 1px;
+  }
+  .article-card {
+    display: block;
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+    border: 1px solid #2a2a4a;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    color: inherit;
+  }
+  .article-card:hover { border-color: #7c5cfc; }
+  .article-card .card-inner {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  .article-card .card-thumb {
+    flex-shrink: 0;
+    width: 160px;
+    height: 100px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #2a2a4a;
+  }
+  @media (max-width: 600px) {
+    .article-card .card-inner { flex-direction: column; }
+    .article-card .card-thumb { width: 100%; height: auto; aspect-ratio: 16/9; }
+  }
+  .article-card .card-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .article-card .card-body { flex: 1; min-width: 0; }
+  .article-card h2 { font-size: 1.15rem; margin-bottom: 8px; line-height: 1.4; }
+  .article-card h2 .clickable-title { color: #e0e0e0; }
+  .article-card p.meta {
+    color: #666;
+    font-size: 0.8rem;
+    margin-bottom: 8px;
+  }
+  .article-card p.meta .site-tag {
+    display: inline-block;
+    background: #2a2a4a;
+    padding: 2px 8px;
+    border-radius: 10px;
+    color: #aaa;
+    font-size: 0.75rem;
+  }
+  .article-card .summary {
+    color: #999;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .article-card .clickbait-badge {
+    display: inline-block;
+    background: #3a1a1a;
+    color: #ff6b6b;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-left: 6px;
+  }
+  .original-title {
+    color: #666;
+    font-size: 0.8rem;
+    text-decoration: line-through;
+    margin-top: 6px;
+  }
+  footer {
+    text-align: center;
+    padding: 30px 0;
+    color: #555;
+    font-size: 0.8rem;
+  }
+  footer a { color: #7c5cfc; text-decoration: none; }
+  .stats {
+    text-align: center;
+    color: #666;
+    font-size: 0.85rem;
+    margin-bottom: 20px;
+  }
+  .site-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+  .site-card {
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    border: 1px solid #2a2a4a;
+    text-align: center;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    display: block;
+    color: inherit;
+  }
+  .site-card:hover { border-color: #7c5cfc; }
+  .site-card img {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+  .site-card h2 { font-size: 1.2rem; color: #fff; margin-bottom: 4px; }
+  .site-card p { color: #888; font-size: 0.85rem; }
+  .recent-section h3 {
+    font-size: 1rem;
+    color: #888;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: 24px 0;
+    font-size: 0.85rem;
+  }
+  .pagination a, .pagination span {
+    padding: 6px 12px;
+    border-radius: 6px;
+    color: #7c5cfc;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .pagination a:hover { background: rgba(124, 92, 252, 0.1); }
+  .pagination .current {
+    background: #7c5cfc;
+    color: #fff;
+    font-weight: 600;
+  }
+  .pagination .disabled { color: #444; pointer-events: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Clickbust — Rewritten Headlines</h1>
+  <p>Clickbait-free headlines from your favourite sites</p>
+  <div class="nav-links">
+    <a href="https://clickbust.cybr.fi/notes/">Notes</a>
+    <a href="https://clickbust.cybr.fi/about.html">About</a>
+  </div>
+  <div style="margin-top: 16px;">
+    <a href="https://google.com/preferences/source?q=clickbust.cybr.fi" class="preferred-source" target="_blank" rel="noopener">
+      <span class="icon">+</span>
+      <span>
+        Add Clickbust as preferred source
+        <span class="hint">Follow clickbust.cybr.fi in Google Discover to get clickbait-free headlines</span>
+      </span>
+    </a>
+  </div>
+</header>
+
+<div class="stats">
+  30 articles shown · 500 total · 9 sites · Generated 2027-01-02 20:05 UTC
+</div>
+
+<div class="site-grid">
+
+  <a href="/bgr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.bgr.com&sz=64" alt="" width="48" height="48">
+    <h2>BGR</h2>
+    <p>26 articles</p>
+  </a>
+
+  <a href="/cbr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.cbr.com&sz=64" alt="" width="48" height="48">
+    <h2>CBR</h2>
+    <p>116 articles</p>
+  </a>
+
+  <a href="/collider.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=collider.com&sz=64" alt="" width="48" height="48">
+    <h2>Collider</h2>
+    <p>107 articles</p>
+  </a>
+
+  <a href="/giant-freakin-robot.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.giantfreakinrobot.com&sz=64" alt="" width="48" height="48">
+    <h2>Giant Freakin Robot</h2>
+    <p>8 articles</p>
+  </a>
+
+  <a href="/looper.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.looper.com&sz=64" alt="" width="48" height="48">
+    <h2>Looper</h2>
+    <p>10 articles</p>
+  </a>
+
+  <a href="/movieweb.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.movieweb.com&sz=64" alt="" width="48" height="48">
+    <h2>Movieweb</h2>
+    <p>58 articles</p>
+  </a>
+
+  <a href="/polygon.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.polygon.com&sz=64" alt="" width="48" height="48">
+    <h2>Polygon</h2>
+    <p>30 articles</p>
+  </a>
+
+  <a href="/screenrant.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=screenrant.com&sz=64" alt="" width="48" height="48">
+    <h2>ScreenRant</h2>
+    <p>139 articles</p>
+  </a>
+
+  <a href="/the-direct.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=thedirect.com&sz=64" alt="" width="48" height="48">
+    <h2>The Direct</h2>
+    <p>6 articles</p>
+  </a>
+
+</div>
+
+<div class="recent-section">
+<h3>Recent Articles</h3>
+
+<main>
+
+<a href="https://collider.com/spider-man-beyond-the-spider-verse-2027-most-anticipated-movies-ranking/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/sharedimages/2026/12/spider-man-beyond-the-spider-verse-poster.jpg?q=49&fit=contain&w=480&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Spider-Man: Beyond the Spider-Verse Is One of 2027's Most Anticipated Movies
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Hailee Steinfeld’s Superhero Sequel Is Officially One of 2027’s Most Anticipated Movies</div>
+      
+      
+      <div class="summary">2026 was a great year for superhero movies and TV shows, but there are even more exciting projects on the horizon for 2027 and beyond.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/parasyte-the-grey-netflix-perfect-manga-adaptation/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/04/parasyte-the-grey-ml.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Parasyte: The Grey Is a Perfect Manga Adaptation from the Director of Train to Busan
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Netflix's 6-Part Sci-Fi Thriller From The Director Of Train To Busan Is A Perfect Manga Adaptation</div>
+      
+      
+      <div class="summary">One of the most inventive sci-fi series of the 21st century is also a transcendent manga adaptation. From feature-length films like Train to Busan and Colony to limited series and TV shows like Happiness and All of Us Are Dead, Korean zombie horror h&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2357883/ipad-battery-drains-overnight-when-not-using-it-why/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/why-your-ipad-battery-drains-overnight-even-when-youre-not-using-it/l-intro-1798479671.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Why Your iPad Battery Drains Overnight Even When You're Not Using It
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Why Your iPad Battery Drains Overnight Even When You're Not Using It Farknot Architect/Shutterstock You're likely not alone if you've ever charged your iPad before going to bed, only to wake up in the morning to notice that it's already lost some pow&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/ebenezer-johnny-depp-comeback-hit-removed-3000-theaters-box-office/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/11/ebenezer-sam-claflin-johnny-depp-daisy-ridley-2.jpg?q=49&fit=contain&w=2800&h=1575&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Johnny Depp's 'Ebenezer' Removed From Nearly 3,000 Theaters
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Johnny Depp’s Comeback Hit Officially Removed From Nearly 3K Theaters</div>
+      
+      
+      <div class="summary">After a broadly successful theatrical run, Ebenezer hit the PVOD market this week, just in time for the Christmas holidays. The new movie, an adaptation of Charles Dickens' "A Christmas Carol," also serves as Johnny Depp's return to mainstream Hollyw&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/most-thrilling-netflix-action-movies-watch-weekend-january-2-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2022/07/kingsman.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            3 Most Thrilling Action Movies To Watch on Netflix This Weekend (January 2-3)
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">2027 is here, and what better way to start the year than with an explosive and exhilarating action movie to get the blood pumping? Now that the holidays are behind us and we've done all the eating and cheering we can, it's time to make things a littl&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/playstation-xbox-game-officially-shut-down-march-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/05/playstation-5.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Terminull Brigade Shuts Down March 30, 2027 on PS5, Xbox, and PC
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: PlayStation & Xbox Game Will Officially Shut Down March 30, 2027</div>
+      
+      
+      <div class="summary">2027 has just begun, and the PlayStation 5 and Xbox Series X/S are already confirmed to be losing another game. This time, it's a sci-fi, co-op shooter that only released less than two years ago, and one that's seemingly failed despite having the lic&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/fantasy-anime-movies-aged-like-milk/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/pmkfhsla2tu3bn2zogrv9ur7dp-1200-1200-675-675-crop-000000-1.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            7 Fantasy Anime Movies That Have Aged Like Milk
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Sometimes, watching a fantasy movie for the first time casts a powerful spell on viewers. Everyone wants to see flying machines, giant demons and magical kingdoms to escape from reality. Even though the thrills can satisfy in the moment, a second loo&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/daniel-craig-narnia-magicians-nephew/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/10/daniel-craig-in-narnia-the-magician-s-nephew.png?q=49&fit=contain&w=1920&h=1080&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Narnia: The Magician's Nephew, Starring Daniel Craig, Is One of 2027's Most Anticipated Movies
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Daniel Craig’s Netflix Reboot of a Fantasy Classic Is One of Next Year’s Most Anticipated Movies</div>
+      
+      
+      <div class="summary">For decades, Daniel Craig has delighted audiences in a wide variety of roles. Taking on the mantle of James Bond for five films likely did more than anything else to propel the English actor to international stardom, but many remember him equally fon&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/best-standalone-sci-fi-books-all-time-ranked/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/12/the-martian-a7fa47486f6c49aab1630d5278c41fb3.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The 10 Best Standalone Sci-Fi Books of All Time, Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Science fiction was born all the way back in the early 19th century, and it has continued to evolve more dramatically than most other speculative fiction genres as the years have passed.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/the-body-nielsen-data/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/10/the-body.jpg?q=49&fit=contain&w=1920&h=1080&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Netflix's R-Rated Thriller 'The Body' Hits 13 Billion Minutes Viewed
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Netflix’s (Very) R-Rated Thriller With 13 Billion Minutes Viewed Is One of the Biggest Shows on Streaming</div>
+      
+      
+      <div class="summary">You never quite know what you're going to get when Netflix puts out a new series. The streamer's original creations vary widely in quality, with some becoming instant award contenders while others become the subject of mocking memes and harsh critici&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/the-murder-of-jonbenet-ramsey-netflix-nielsen-december-14-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/melissa-mccarthy-as-patsy-ramsey-clive-owen-as-john-bennett-ramsey-in-the-murder-of-jonben-t-ramsey.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Netflix's The Murder of JonBenét Ramsey Sees 20% Viewership Increase in Second Week
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Netflix's New 6-Part True Crime Series Sees 20% Jump on the Nielsen Charts</div>
+      
+      
+      <div class="summary">Netflix isn't ending its domination at the top of the Nielsen charts. For a second week in a row, the new true crime series The Murder of JonBenét Ramsey is dominating the charts. In early December, Netflix released a new series based on the infamous&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/the-lord-of-the-rings-hunt-for-gollum-jamie-dornan-aragorn-recast/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/sharedimages/2026/12/the-lord-of-the-rings_-the-hunt-for-gollum-poster.jpg?q=49&fit=contain&w=480&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The Hunt for Gollum Casts Jamie Dornan as Aragorn, Replacing Viggo Mortensen
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Jamie Dornan's Hunt For Gollum Character Is Leaving the Best Part of The Lord of the Rings Behind</div>
+      
+      
+      <div class="summary">Much of the 2020s can be defined by its desperate attempt to recapture classics of the past. The Lord of the Rings is one of the best franchises ever to grace the big screen, and not even reviving its ghost like the Dead Men of Dunharrow will bring i&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/marvels-44b-box-office-comeback-ends-7-year-streak-mcu/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/avengers-doomsday-doom-mode-poster-7aba70f68a47d4f6fe6f1aa37cdb7f48.jpeg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Marvel's $4.4B Box Office Comeback Officially Ends a 7-Year Streak for the MCU
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">2026 has officially marked a massive turning point for the Marvel Cinematic Universe. It has even proved just how much audiences are still invested in superhero movies. Per Deadline, the Marvel Cinematic Universe racked up just under $4.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/river-blumhouse-movie-jane-levy-jessica-rothe-joshua-guiliano-interview/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/10/jane-levy-and-jessica-rothe-looking-distressed-in-river-2026.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            How Blumhouse's New Slasher River Breaks Genre Conventions Explained By Jane Levy & Jessica Rothe
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Blumhouse is kicking off 2027 with River, which is much more than the straightforward slasher it may appear to be at first glance.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/star-wars-ahsoka-season-2-admiral-ackbar-return-last-jedi/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2025/04/ahsoka-season-2-story-updates-everything-we-know-update-1.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Admiral Ackbar Returns in Ahsoka Season 2 After The Last Jedi Death
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Star Wars Brings Back A Character Killed Off In The Last Jedi As Disney Rewrites The Sequel Era</div>
+      
+      
+      <div class="summary">A fan-favorite Star Wars character who was killed off in The Last Jedi is making his triumphant return to the franchise in just a few weeks.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/why-house-harkonnen-isnt-pale-in-dune-prophecy/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/baron-and-feyd-harkonnen-in-dune-part-two-3aeb0b7be3165872e1ead358df94ee3b.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Why The Harkonnens Aren't Pale In Dune: Prophecy Like They Are In The Movies
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Viewers watching Dune: Prophecy may notice a distinct difference between the Harkonnens in the TV series and Denis Villeneuve's films. Denis Villeneuve's three Dune movies have been wildly successful, bringing the story to the big screen with a high &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/the-dream-team-1989-blu-ray-release/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/12/the-dream-team-blu-ray.jpg?q=70&fit=crop&w=750&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Michael Keaton's 'The Dream Team' Gets Blu-ray Release After 38 Years
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Michael Keaton's Forgotten '80s Cult Classic Sets New Release After 38 Years</div>
+      
+      
+      <div class="summary">Just two months before Batman reshaped his career in the summer of 1989, Michael Keaton headlined a smaller, offbeat New York City comedy alongside a strong cast of familiar character actors.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/ben-stiller-focker-in-law-digital-release-removed-2000-theaters-box-office/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/11/focker-in-law-ben-stiller-ariana-grande.jpg?q=49&fit=contain&w=2800&h=1575&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Ben Stiller and Ariana Grande's 'Focker In-Law' Hits Digital This Week
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Ben Stiller and Ariana Grande’s ‘Meet the Parents’ Sequel Officially Hits Digital This Week</div>
+      
+      
+      <div class="summary">Released as counter-programming during the crowded Thanksgiving frame, Focker In-Law braved another wave of competition during the equally packed Christmas week. The movie has now entered the second phase of its journey, having been released on PVOD &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/black-clover-english-dub-noelle-jill-harris-interview/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2027/01/6b4c92c6-8cfb-476a-a591-0e0fde7345bd-5deb85b02b5b2ec90e3c5a66070846fa.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Black Clover Star Talks Season 2 and Noelle Silva's Future
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Black Clover Season 2 was a massive comeback for the anime. The series objectively looks better than ever, bringing with it a huge influx of popularity and critical acclaim. The series even went on to claim Crunchyroll's "No. 1 in viewership for Octo&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/the-sopranos-meets-the-studio-paramount-plus-miniseries-the-offer/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2023/12/the-offer-justin-chambers-as-marlon-brando-pets-a-cat-while-filming-the-godfather.jpg?q=49&fit=contain&w=2560&h=1280&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Paramount+'s 'The Offer' Chronicles The Godfather's Production
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: ‘The Sopranos’ Meets ‘The Studio’ in Paramount+’s Gritty Crime Miniseries</div>
+      
+      
+      <div class="summary">Even if The Godfather wasn’t considered to be one of the greatest films ever made, the fascinating story behind its production would still be legendary.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/ethan-hawke-sinister-movie-super-8-scare-scenes-new-detail/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2027/01/ethan-hawke-s-ellison-looking-shocked-at-a-fire-in-sinister-606bc00f9a55071186ccaefe7573a3f3.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Ethan Hawke Confirms Shocking New Details About Sinister’s Most Brutal Scare Scenes 14 Years Later
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Ethan Hawke was just as horrified as audiences by some of Sinister's most brutal scare scenes. In his first pairing with co-writer/director Scott Derrickson, Hawke led the 2012 horror film as struggling true crime writer Ellison Oswalt, who moves wit&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/todays-wordle-hints-answer-january-1-2026-puzzle-2022/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2027/01/image-psd-42fec25bb61c71dea0e6a07f0323f039.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Today's Wordle Hints & Answer - January 1, 2026 (Puzzle #2022)
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Structure is usually a lifeline in any Wordle puzzle, with familiar patterns giving you a lifeline to hold onto. While similar to past answers, today's answer is hardly what players should consider "normal," instead putting its letters in strange spo&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.looper.com/2357350/alfred-hitchcock-movies-remade/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.looper.com/img/gallery/5-alfred-hitchcock-movies-that-were-later-remade/l-intro-1797952159.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Looper</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            5 Alfred Hitchcock Movies That Were Later Remade
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">5 Alfred Hitchcock Movies That Were Later Remade Universal The DNA of the modern movie thriller can be traced back to Alfred Hitchcock, whose stellar filmography served as the blueprint for the genre.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2360130/avengers-doomsday-fan-theories-hope-secret-wars-confirmation/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/5-avengers-doomsday-fan-theories-we-hope-avengers-secret-wars-confirms/l-intro-1798651712.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            5 Avengers: Doomsday Fan Theories We Hope Avengers: Secret Wars Confirms
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">5 Avengers: Doomsday Fan Theories We Hope Avengers: Secret Wars Confirms "Avengers: Doomsday" is a fun movie to watch in cinemas, but, unfortunately, it's not the best film in the "Avengers" series or the Marvel Cinematic Universe (MCU).</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/dragon-ball-characters-need-ss4/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/08/3cad3c71-d35b-4426-a39a-86af48e4095f.jpeg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            7 Dragon Ball Characters That Most Need Super Saiyan 4
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">It's hard to argue with the impact Dragon Ball's Super Saiyan transformations have had on its storytelling. This bold breakthrough has continually evolved to reach greater heights to showcase impressive power.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/the-devil-wears-prada-3-plans-anne-hathaway-confirmed/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/05/anne-hathaway-as-andy-sachs-walking-down-the-street-in-the-devil-wears-prada-2.jpg?q=49&fit=contain&w=750&h=422&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Anne Hathaway Reveals Devil Wears Prada 3 Not Greenlit But Has Potential Timeline
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Devil Wears Prada 3 Plans Confirmed By Anne Hathaway After Record-Setting Box Office Run</div>
+      
+      
+      <div class="summary">After an extremely busy 2026 and earning award nominations for her role in The Odyssey, Anne Hathaway is now teasing her upcoming projects, including another sequel in The Devil Wears Prada franchise.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/steam-free-dark-fantasy-rpg-like-diablo/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/lava-room-with-enemies-in-necropolis-7020232c617b58e62c1e28ce190e63a6.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Free Diablo-Like RPG Necropolis Now Available on Steam
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Steam Officially Drops New Free Dark Fantasy RPG With Major Diablo Vibes</div>
+      
+      
+      <div class="summary">Diablo fans are in luck: There's a new game out that delivers a fun dungeon-crawling experience, and it's completely free on Steam. Diablo fans got an expansion and a DLC in 2026, keeping the beloved franchise alive while Blizzard works on the next t&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/community-modern-warfare-paintpall-best-war-movie-parody/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2019/07/Community-Modern-Warfare.jpg?q=70&fit=crop&w=825&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Community's 'Modern Warfare' Remains the Gold Standard for Sitcom Genre Parodies
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: 16 Years Later, Community's Greatest Episode Is Still The Gold Standard For Sitcom Genre Parodies</div>
+      
+      
+      <div class="summary">While Community went on to attempt even bigger and more ambitious movie genre parodies as the NBC sitcom continued, one of its earliest episodes remains the gold standard for any comedy series spoofing movies on the small screen.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/game-of-thrones-aegons-conquest-movie-balerion-dread-dragon/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/03/house-of-the-dragon_ja463e-1.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Game of Thrones: Aegon's Conquest Movie Will Feature Balerion the Dread
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Game Of Thrones Is Officially Turning A 28-Year-Old Dragon Dream Into A Reality</div>
+      
+      
+      <div class="summary">The Game of Thrones franchise is finally going to realize a dragon dream that's existed for almost 30 years. Starting with Game of Thrones itself, HBO has done an incredible job of bringing the dragons from George R.R. Martin's A Song of Ice and Fire&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/thriller-books-as-good-as-gone-girl/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/07/gone-girl_cec0a2.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Only 7 Thriller Books Are As Good As Gone Girl
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Gone Girl set the gold standard for domestic thrillers, unreliable narrators, and complex plot twists, and few books in those categories have matched its quality in the years since its publication.</div>
+      
+    </div>
+  </div>
+</a>
+
+</main>
+
+
+<div class="pagination">
+  
+    
+      <a href="https://clickbust.cybr.fi/page/12.html">&laquo; Newer</a>
+    
+  
+
+  
+    
+      <a href="https://clickbust.cybr.fi/">1</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/2.html">2</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/3.html">3</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/4.html">4</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/5.html">5</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/6.html">6</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/7.html">7</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/8.html">8</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/9.html">9</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/10.html">10</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/11.html">11</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/12.html">12</a>
+    
+  
+    
+      <span class="current">13</span>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/14.html">14</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/15.html">15</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/16.html">16</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/17.html">17</a>
+    
+  
+
+  
+    <a href="https://clickbust.cybr.fi/page/14.html">Older &raquo;</a>
+  
+</div>
+
+
+</div>
+
+<footer>
+  <p>Powered by <a href="https://github.com/paulkoan/clickbust">Clickbust</a> · All articles link to original sources</p>
+</footer>
+</body>
+</html>

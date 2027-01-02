@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clickbust — Rewritten Headlines</title>
+<meta name="description" content="Clickbait-free headlines from your favourite sites">
+<meta name="robots" content="index, follow">
+<meta name="google-site-verification" content="HrPazGiSD1g-kaGJxhzL6YpOUAYGMlK4_nvy_uz4QAo" />
+<link rel="icon" type="image/png" href="https://www.google.com/s2/favicons?domain=cybr.fi&sz=32">
+
+<!-- Google Discover / News meta -->
+<meta property="og:title" content="Clickbust — Rewritten Headlines">
+<meta property="og:description" content="Clickbait-free headlines from your favourite sites">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://clickbust.cybr.fi">
+<meta property="og:image" content="https://clickbust.cybr.fi/assets/og-default.svg">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="Clickbust — Rewritten Headlines" href="https://clickbust.cybr.fi/feed.xml">
+
+<!-- JSON-LD Site schema for Google Discover -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Clickbust \u2014 Rewritten Headlines",
+  "url": "https://clickbust.cybr.fi",
+  "description": "Clickbait-free headlines from your favourite sites",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Paul Murphy",
+    "url": "https://clickbust.cybr.fi",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://clickbust.cybr.fi/assets/og-default.svg"
+    }
+  },
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": "https://clickbust.cybr.fi?q={search_term_string}"
+    },
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #0f0f0f;
+    color: #e0e0e0;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  header {
+    text-align: center;
+    padding: 40px 0 30px;
+    border-bottom: 1px solid #1e1e2e;
+    margin-bottom: 30px;
+  }
+  header h1 { font-size: 1.8rem; color: #fff; margin-bottom: 8px; }
+  header p { color: #888; font-size: 0.9rem; }
+  .nav-links { margin-top: 12px; }
+  .nav-links a {
+    color: #7c5cfc;
+    text-decoration: none;
+    font-size: 0.85rem;
+    margin: 0 8px;
+  }
+  .nav-links a:hover { text-decoration: underline; }
+  .preferred-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    color: #7c5cfc;
+    border: 1px solid #3a3a5c;
+    padding: 10px 22px;
+    border-radius: 24px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .preferred-source:hover {
+    border-color: #7c5cfc;
+    background: rgba(124, 92, 252, 0.08);
+  }
+  .preferred-source .icon { font-size: 1rem; }
+  .preferred-source .hint {
+    display: block;
+    color: #666;
+    font-size: 0.7rem;
+    font-weight: 400;
+    margin-top: 1px;
+  }
+  .article-card {
+    display: block;
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+    border: 1px solid #2a2a4a;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    color: inherit;
+  }
+  .article-card:hover { border-color: #7c5cfc; }
+  .article-card .card-inner {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  .article-card .card-thumb {
+    flex-shrink: 0;
+    width: 160px;
+    height: 100px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #2a2a4a;
+  }
+  @media (max-width: 600px) {
+    .article-card .card-inner { flex-direction: column; }
+    .article-card .card-thumb { width: 100%; height: auto; aspect-ratio: 16/9; }
+  }
+  .article-card .card-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .article-card .card-body { flex: 1; min-width: 0; }
+  .article-card h2 { font-size: 1.15rem; margin-bottom: 8px; line-height: 1.4; }
+  .article-card h2 .clickable-title { color: #e0e0e0; }
+  .article-card p.meta {
+    color: #666;
+    font-size: 0.8rem;
+    margin-bottom: 8px;
+  }
+  .article-card p.meta .site-tag {
+    display: inline-block;
+    background: #2a2a4a;
+    padding: 2px 8px;
+    border-radius: 10px;
+    color: #aaa;
+    font-size: 0.75rem;
+  }
+  .article-card .summary {
+    color: #999;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .article-card .clickbait-badge {
+    display: inline-block;
+    background: #3a1a1a;
+    color: #ff6b6b;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-left: 6px;
+  }
+  .original-title {
+    color: #666;
+    font-size: 0.8rem;
+    text-decoration: line-through;
+    margin-top: 6px;
+  }
+  footer {
+    text-align: center;
+    padding: 30px 0;
+    color: #555;
+    font-size: 0.8rem;
+  }
+  footer a { color: #7c5cfc; text-decoration: none; }
+  .stats {
+    text-align: center;
+    color: #666;
+    font-size: 0.85rem;
+    margin-bottom: 20px;
+  }
+  .site-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+  .site-card {
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    border: 1px solid #2a2a4a;
+    text-align: center;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    display: block;
+    color: inherit;
+  }
+  .site-card:hover { border-color: #7c5cfc; }
+  .site-card img {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+  .site-card h2 { font-size: 1.2rem; color: #fff; margin-bottom: 4px; }
+  .site-card p { color: #888; font-size: 0.85rem; }
+  .recent-section h3 {
+    font-size: 1rem;
+    color: #888;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: 24px 0;
+    font-size: 0.85rem;
+  }
+  .pagination a, .pagination span {
+    padding: 6px 12px;
+    border-radius: 6px;
+    color: #7c5cfc;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .pagination a:hover { background: rgba(124, 92, 252, 0.1); }
+  .pagination .current {
+    background: #7c5cfc;
+    color: #fff;
+    font-weight: 600;
+  }
+  .pagination .disabled { color: #444; pointer-events: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Clickbust — Rewritten Headlines</h1>
+  <p>Clickbait-free headlines from your favourite sites</p>
+  <div class="nav-links">
+    <a href="https://clickbust.cybr.fi/notes/">Notes</a>
+    <a href="https://clickbust.cybr.fi/about.html">About</a>
+  </div>
+  <div style="margin-top: 16px;">
+    <a href="https://google.com/preferences/source?q=clickbust.cybr.fi" class="preferred-source" target="_blank" rel="noopener">
+      <span class="icon">+</span>
+      <span>
+        Add Clickbust as preferred source
+        <span class="hint">Follow clickbust.cybr.fi in Google Discover to get clickbait-free headlines</span>
+      </span>
+    </a>
+  </div>
+</header>
+
+<div class="stats">
+  30 articles shown · 500 total · 9 sites · Generated 2027-01-02 20:05 UTC
+</div>
+
+<div class="site-grid">
+
+  <a href="/bgr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.bgr.com&sz=64" alt="" width="48" height="48">
+    <h2>BGR</h2>
+    <p>26 articles</p>
+  </a>
+
+  <a href="/cbr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.cbr.com&sz=64" alt="" width="48" height="48">
+    <h2>CBR</h2>
+    <p>116 articles</p>
+  </a>
+
+  <a href="/collider.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=collider.com&sz=64" alt="" width="48" height="48">
+    <h2>Collider</h2>
+    <p>107 articles</p>
+  </a>
+
+  <a href="/giant-freakin-robot.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.giantfreakinrobot.com&sz=64" alt="" width="48" height="48">
+    <h2>Giant Freakin Robot</h2>
+    <p>8 articles</p>
+  </a>
+
+  <a href="/looper.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.looper.com&sz=64" alt="" width="48" height="48">
+    <h2>Looper</h2>
+    <p>10 articles</p>
+  </a>
+
+  <a href="/movieweb.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.movieweb.com&sz=64" alt="" width="48" height="48">
+    <h2>Movieweb</h2>
+    <p>58 articles</p>
+  </a>
+
+  <a href="/polygon.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.polygon.com&sz=64" alt="" width="48" height="48">
+    <h2>Polygon</h2>
+    <p>30 articles</p>
+  </a>
+
+  <a href="/screenrant.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=screenrant.com&sz=64" alt="" width="48" height="48">
+    <h2>ScreenRant</h2>
+    <p>139 articles</p>
+  </a>
+
+  <a href="/the-direct.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=thedirect.com&sz=64" alt="" width="48" height="48">
+    <h2>The Direct</h2>
+    <p>6 articles</p>
+  </a>
+
+</div>
+
+<div class="recent-section">
+<h3>Recent Articles</h3>
+
+<main>
+
+<a href="https://collider.com/best-thriller-movies-2000s/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/04/the-dark-knight-2008.jpeg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            We Officially Ranked the 8 Best Thrillers of the 2000s
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">After we survived the paranoia of Y2K, it seemed like the 21st century would be smooth sailing of possibility. But then, the world was rattled, and art imitated life. When it came to cinema, the thriller genre deeply reflected the world around us.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/aliens-james-cameron-peacock-streaming/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/08/mcdalie_fe077.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            James Cameron's Aliens Now Streaming on Peacock
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: James Cameron’s R-Rated 137-Minute Sci-Fi Action Masterpiece Officially Lands on Peacock</div>
+      
+      
+      <div class="summary">In an action movie, there’s nothing worse than an underwhelming final battle. While Shang-Chi and the Legend of the Ten Rings was one of the best post-Avengers: Endgame movies of the Marvel Cinematic Universe, its final battle became a disconnected C&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2359353/major-tech-brands-owned-by-staples/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/the-2-major-tech-brands-owned-by-staples/l-intro-1798574722.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The 2 Major Tech Brands Owned By Staples
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The 2 Major Tech Brands Owned By Staples Marvin Samuel Tolentino Pineda/Getty Images We may receive a commission on purchases made from links.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/long-running-anime-series-no-bad-seasons-list/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/03/horikita-from-classroom-of-the-elite-gets-saved-by-ayanokoji-1.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            5 Long-Running Anime Series With No Bad Seasons, Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">As exciting as it can be to see a beloved anime get renewed for another season, some of the most acclaimed anime of the last decade have had incredibly disappointing follow-ups. Anime like The Promised Neverland managed to hook fans during the first &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/the-simpsons-m-night-shyamalan-trap-parody/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2025/11/bart-nancy-cartwright-talks-to-squeaky-voiced-teen-dan-castellaneta-the-simpsons-the-day-of-the-jack-up.jpg?q=70&fit=contain&w=750&h=422&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The Simpsons Parodies M. Night Shyamalan's Trap in Season 37 Episode 'The Day of the Jack-Up'
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: ‘The Simpsons’ Delivered a Perfect Parody of M. Night Shyamalan’s 2024 Thriller</div>
+      
+      
+      <div class="summary">Being a guest star on The Simpsons is a badge of honor for any celebrity — a rite of passage — that proves that you've made it. But for a movie director, the highest honor goes to episodes that parody your work, and that list is much smaller than you&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/kiefer-sutherland-charged-assault/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/03/untitled-design-28-3.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            '24' Star Kiefer Sutherland Charged With Battery and Assault
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Actor Kiefer Sutherland has been charged by the city of Los Angeles with battery and assault. He has been charged with three "misdemeanor counts of criminal threats, battery and assault likely to produce great bodily injury," according to Variety.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/martial-arts-masterpiece-shows-list/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2024/01/brother-sun.jpg?q=70&fit=crop&w=825&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            6 Martial Arts Shows That Are Masterpieces, Including The Brothers Sun
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: 6 Martial Arts Shows That Are 10/10 Masterpieces</div>
+      
+      
+      <div class="summary">Martial arts have thankfully infiltrated action television, opening far more doors for the genre than cinema could haveon its own. Such narratives have always captivated audiences with exhilarating action, disciplined philosophies, and warriors who s&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/dc-legacy-characters-better-than-their-mentors/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2025/01/nightwing-122-cover-header.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            10 DC Heroes Who Became More Iconic Than the Legends Who Trained Them
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">One of the best elements in DC Comics is the mantle: the idea that there are titles of superheroes that are passed from one generation to another, adding a certain mystique and emotional stakes that make these transitions all the more compelling.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/blade-runner-2049-streaming-netflix-january-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/09/blade-runner-2049-ryan-gosling.png?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Blade Runner 2049 Now Streaming on Netflix
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Ryan Gosling’s R-Rated 164-Minute Sci-Fi Flop Officially Lands on Netflix</div>
+      
+      
+      <div class="summary">Ridley Scott's impact on the world of movies can't be overstated. The director has defined genre storytelling for the past few decades with franchises like Gladiator and Alien, while also delivering emotional dramas like Thelma & Louise and House of &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/john-cena-peacemaker-dc-legacy-collection-mattel-figure/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2027/01/peacemaker-mattel-legacy-set-3db52261efa7297a225d6bd1791afb81.jpg?q=49&fit=contain&w=2000&h=2000&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            John Cena's Peacemaker Gets New Action Figure and Vehicle Set from Mattel
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: John Cena’s Peacemaker Gets An Unexpected Moment In The Spotlight</div>
+      
+      
+      <div class="summary">John Cena's Peacemaker is back in the spotlight. Peacemaker debuted on HBO Max in January 2022, with Cena reprising his iteration of the titular character from the 2021 film The Suicide Squad.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.giantfreakinrobot.com/ent/chris-hemsworth-thor-audition-dancing.html" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.giantfreakinrobot.com/wp-content/uploads/2024/03/Marvel-Thor-Chris-Hemsworth-2011.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Giant Freakin Robot</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Chris Hemsworth Nearly Lost Thor Role Over His Dancing with the Stars Australia Performance
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: The Embarrassing Video That Nearly Cost Chris Hemsworth His Marvel Career</div>
+      
+      
+      <div class="summary">Chris Hemsworth was oh-so-close to losing the role of Thor early on because of a previous appearance on an Australian show By Doug Norrie | Published 7 seconds ago It’s hard to imagine anyone but Chris Hemsworth playing Thor in the Marvel Cinematic U&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/most-valuable-2026-legendary-pokemon-cards-ranked-price/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2027/01/rayquaz-ex-85-pokemon-tcg-6a18117f21a5d1923df97ad2751a49bb.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            10 Most Valuable Legendary Pokémon Cards Released in 2026, Ranked by Price
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The Pokémon Trading Card Game (TCG) released six major expansions and special sets in 2026. Mega Evolution's Ascended Heroes expansion was the first set of the year, and it released in January, while the Delta Reign expansion hit shelves in November &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/anne-hathaway-taylor-swift-directorial-debut-christopher-nolan-odyssey/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/09/the-odyssey-anne-hathaway-bow.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Anne Hathaway Names Taylor Swift as Dream Collaborator After Reuniting with Christopher Nolan
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Anne Hathaway Has Her Eye on Taylor Swift After Reuniting With Christopher Nolan</div>
+      
+      
+      <div class="summary">After teaming up with Christopher Nolan for The Odyssey in 2026, Anne Hathaway has her sights set on some other Hollywood superstars for the future. She named Taylor Swift as one of her dream collaborators in a recent interview.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/transformers-g1-wont-survive-hasbro-interview/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/05/tranformers-the-movie.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Transformers Won't Survive Another 40 Years Relying on G1, Says Hasbro
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Generation 1 may have put Transformers on the map, but it won't be enough to keep it there. According to a recent interview with Hasbro, the franchise won't survive another 40 years by simply continuing to produce G1-inspired toys and merchandise.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/anne-hathaway-rachel-getting-married-streaming-free-pluto-tv-january-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2023/08/rachel-getting-married.jpg?q=49&fit=contain&w=2000&h=1000&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Rachel Getting Married (2008) Is Still Anne Hathaway's Greatest Movie
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: 18 Years Later, This Is Still Anne Hathaway’s Greatest Movie</div>
+      
+      
+      <div class="summary">Anne Hathaway has never been the kind of actress who's afraid to dramatically transform. But even then, it didn't take much for Jonathan Demme to basically reshape her image on the big screen.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/classic-nintendo-games-no-remakes/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/11/zelda-ocarina-4.jpg?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            5 Classic Nintendo Games That Are So Good They Never Need a Remake
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Nintendo's excellent The Legend of Zelda: Ocarina of Time remake stoked waves of nostalgia among Zelda fans.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/star-trek-beyond-streaming-tubi-january-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2024/10/star-trek-beyond-review.webp?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Star Trek Beyond Now Free to Stream on Tubi
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: 10 Years Later, J.J. Abrams' Near-Perfect Space Sci-Fi is Officially Free to Stream</div>
+      
+      
+      <div class="summary">Some franchises inspire strong, specific opinions among their fans. Star Trek is one of those franchises. Whether fans are debating which show is the franchise's best or unpacking the films set in Gene Roddenberry's idyllic future, there is a lot to &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/skeleton-crew-jude-law-sci-fi-changed-star-wars/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/05/the-cast-of-star-wars-skeleton-crew.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Jude Law's 'Star Wars: Skeleton Crew' Is a Refreshing Addition to the Franchise
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Jude Law's 8-Episode Space Sci-Fi Series Is So Good, It Changed A Franchise</div>
+      
+      
+      <div class="summary">Jude Law's eight-episode interstellar sci-fi series was so good, it changed what a major franchise could be. This is the golden age of small-screen sci-fi storytelling.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/netflix-the-twin-series-reactions/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2027/01/tcdtwin_zx010-b384446512e0ae4e8b9de3e8eac49768.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Netflix's The Twin: Jamie Dornan Thriller Remake Debuts to Strong Social Media Buzz
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Netflix's Twisty New 6-Part Thriller Remake Is Already Making Waves After New Year's Debut</div>
+      
+      
+      <div class="summary">Netflix's first original series of 2027 is The Twin, a six-part thriller starring Jamie Dornan in dual roles. Following its debut on Jan. 1, the series is already making waves on social media. The Twin is a remake of the Norwegian series Twin, which &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/classic-studio-ghibli-movies-feel-dated-today-ranked/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/03/chihiro-and-haku-in-his-dragon-form-in-the-spirit-world-of-spirited-away.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            3 Classic Studio Ghibli Movies That Feel the Most Dated Today, Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Movies by Studio Ghibli are a staple of cinema worldwide. Whether they are avid anime fans or not, people have heard of Studio Ghibli and Hayao Miyazaki, watched at least one or two movies in their lifetime, and listened to Joe Hisaishi's relaxing, w&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/most-universally-loved-psychological-thrillers-last-30-years/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2025/12/rosamund-pike-in-gone-girl.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The 10 Most Universally Loved Psychological Thrillers of the Last 30 Years
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">It's 1:40 a.m., the credits on a psychological thriller finished ten minutes ago, and you're sitting in the dark typing "ending explained" into your phone with one thumb. Your head is going back over every scene, trying to work out how you missed it.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/hbo-masterpiece-the-plot-against-america-alternate-history-miniseries/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2023/01/the-plot-against-america.jpg?q=49&fit=contain&w=2000&h=1000&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            HBO's 'The Plot Against America' Miniseries Is a Masterpiece From Start to Finish
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: HBO’s 6-Part Alternate-History Miniseries Is a Masterpiece From Start to Finish</div>
+      
+      
+      <div class="summary">Anthony Boyle may have initiated his career with his breakthrough performance in the West End production of Harry Potter and the Cursed Child, but he has quickly become one of the most exciting young actors on television.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/blackmere-netflix-release-date-cast-confirmed/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/09/blackmere-1.jpg?q=70&fit=crop&w=825&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Charlie Brooker's Crime Comedy 'Blackmere' Sets Feb. 11 Release Date on Netflix
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Black Mirror Creator’s New Netflix Comedy Sets Release Date</div>
+      
+      
+      <div class="summary">Charlie Brooker's highly-anticipated crime comedy series Blackmere has finally confirmed its release date. The "profoundly serious" show will head to Netflix next month.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/legend-of-zelda-meets-redwall-mouseward/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/mouseward-key-art.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Mouseward: New Fantasy RPG Blends Zelda Exploration and Redwall Setting
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: The Legend Of Zelda Meets Redwall In New Fantasy RPG</div>
+      
+      
+      <div class="summary">There are an impressive number of games like The Legend of Zelda. Indeed, there are so many that one hardly needs to wait for the next major Zelda game.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/best-standalone-fantasy-books-list/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/11/close-up-of-dragonfruit-by-makiia-lucier.jpeg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            8 Greatest Standalone Fantasy Books Of All Time, Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The fantasy book genre is often known for its epic quests spanning long, winding series that go on and on for eternity. Everyone knows that A Song of Ice and Fire is yet to be completed, and there are 14+ books in The Wheel of Time series.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://thedirect.com/article/charlie-cox-daredevil-born-again-season-3-kingpin-vincent-donofrio" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://images.thedirect.com/media/article_full/daredevil-charlie-coxs.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">The Direct</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Charlie Cox Was Not Happy With a 'Daredevil: Born Again' Season 3 Scene, So He and Vincent D'Onofrio Spent Three Hours Changing It
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Charlie Cox and Vincent D'Onofrio's passion for the Daredevil franchise is one that never came into question since they started playing Matt Murdock and Wilson Fisk in 2015.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/mewgenics-radical-rat-rain-bug-combat/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/02/mewgenics.JPG?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            A Ridiculous Weather-Related Bug Helped Define the Combat in Mewgenics
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Look, Radical Rat is supposed to be a menace. The sunglasses-wearing boss waits at the end of the Alley, the first area in Mewgenics. His whole act revolves around lobbing bombs at your cats. In an early build, though, a passing rain shower left him &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/legend-of-zelda-breath-of-the-wild-saved-the-series/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2025/06/tears-of-the-kingdom-breath-of-the-wild-switch-2-upgrade.jpg?q=49&fit=crop&w=120&h=80&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Former Nintendo Execs Say 'Breath of the Wild' Saved the Zelda Franchise from Declining Sales
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Zelda: Breath of the Wild Officially Saved Nintendo's Franchise</div>
+      
+      
+      <div class="summary">The Legend of Zelda: Ocarina of Time’s remake is a huge success. Beyond receiving effusive praise from critics, who say this revamp strengthens what made the original one of the best games ever made, it has already sold more than 5.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/greatest-turn-based-rpgs-last-five-years/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2025/11/clair-obscur-boss-fight.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            10 Greatest Turn-Based RPGs of the Last 5 Years
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">For years now, there's been discussion about how popular turn-based RPGs are. Some people suggest they're outdated, while others believe they're just as fun as action RPGs. For the last five years, it seems like developers have agreed with the latter&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/most-unplayable-ps2-games-former-masterpieces-list/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/06/star-wars-battlefront-on-the-ps2-stormtrooper-art.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            10 Unplayable PlayStation 2 Games That Were Once Considered Masterpieces
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The PlayStation 2 is one of the greatest video game consoles of all time, and that's partly thanks to the sheer variety of its library.</div>
+      
+    </div>
+  </div>
+</a>
+
+</main>
+
+
+<div class="pagination">
+  
+    
+      <a href="https://clickbust.cybr.fi/page/7.html">&laquo; Newer</a>
+    
+  
+
+  
+    
+      <a href="https://clickbust.cybr.fi/">1</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/2.html">2</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/3.html">3</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/4.html">4</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/5.html">5</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/6.html">6</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/7.html">7</a>
+    
+  
+    
+      <span class="current">8</span>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/9.html">9</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/10.html">10</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/11.html">11</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/12.html">12</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/13.html">13</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/14.html">14</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/15.html">15</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/16.html">16</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/17.html">17</a>
+    
+  
+
+  
+    <a href="https://clickbust.cybr.fi/page/9.html">Older &raquo;</a>
+  
+</div>
+
+
+</div>
+
+<footer>
+  <p>Powered by <a href="https://github.com/paulkoan/clickbust">Clickbust</a> · All articles link to original sources</p>
+</footer>
+</body>
+</html>

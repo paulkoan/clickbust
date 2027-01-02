@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clickbust — Rewritten Headlines</title>
+<meta name="description" content="Clickbait-free headlines from your favourite sites">
+<meta name="robots" content="index, follow">
+<meta name="google-site-verification" content="HrPazGiSD1g-kaGJxhzL6YpOUAYGMlK4_nvy_uz4QAo" />
+<link rel="icon" type="image/png" href="https://www.google.com/s2/favicons?domain=cybr.fi&sz=32">
+
+<!-- Google Discover / News meta -->
+<meta property="og:title" content="Clickbust — Rewritten Headlines">
+<meta property="og:description" content="Clickbait-free headlines from your favourite sites">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://clickbust.cybr.fi">
+<meta property="og:image" content="https://clickbust.cybr.fi/assets/og-default.svg">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="Clickbust — Rewritten Headlines" href="https://clickbust.cybr.fi/feed.xml">
+
+<!-- JSON-LD Site schema for Google Discover -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Clickbust \u2014 Rewritten Headlines",
+  "url": "https://clickbust.cybr.fi",
+  "description": "Clickbait-free headlines from your favourite sites",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Paul Murphy",
+    "url": "https://clickbust.cybr.fi",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://clickbust.cybr.fi/assets/og-default.svg"
+    }
+  },
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": "https://clickbust.cybr.fi?q={search_term_string}"
+    },
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #0f0f0f;
+    color: #e0e0e0;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  header {
+    text-align: center;
+    padding: 40px 0 30px;
+    border-bottom: 1px solid #1e1e2e;
+    margin-bottom: 30px;
+  }
+  header h1 { font-size: 1.8rem; color: #fff; margin-bottom: 8px; }
+  header p { color: #888; font-size: 0.9rem; }
+  .nav-links { margin-top: 12px; }
+  .nav-links a {
+    color: #7c5cfc;
+    text-decoration: none;
+    font-size: 0.85rem;
+    margin: 0 8px;
+  }
+  .nav-links a:hover { text-decoration: underline; }
+  .preferred-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    color: #7c5cfc;
+    border: 1px solid #3a3a5c;
+    padding: 10px 22px;
+    border-radius: 24px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .preferred-source:hover {
+    border-color: #7c5cfc;
+    background: rgba(124, 92, 252, 0.08);
+  }
+  .preferred-source .icon { font-size: 1rem; }
+  .preferred-source .hint {
+    display: block;
+    color: #666;
+    font-size: 0.7rem;
+    font-weight: 400;
+    margin-top: 1px;
+  }
+  .article-card {
+    display: block;
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+    border: 1px solid #2a2a4a;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    color: inherit;
+  }
+  .article-card:hover { border-color: #7c5cfc; }
+  .article-card .card-inner {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  .article-card .card-thumb {
+    flex-shrink: 0;
+    width: 160px;
+    height: 100px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #2a2a4a;
+  }
+  @media (max-width: 600px) {
+    .article-card .card-inner { flex-direction: column; }
+    .article-card .card-thumb { width: 100%; height: auto; aspect-ratio: 16/9; }
+  }
+  .article-card .card-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .article-card .card-body { flex: 1; min-width: 0; }
+  .article-card h2 { font-size: 1.15rem; margin-bottom: 8px; line-height: 1.4; }
+  .article-card h2 .clickable-title { color: #e0e0e0; }
+  .article-card p.meta {
+    color: #666;
+    font-size: 0.8rem;
+    margin-bottom: 8px;
+  }
+  .article-card p.meta .site-tag {
+    display: inline-block;
+    background: #2a2a4a;
+    padding: 2px 8px;
+    border-radius: 10px;
+    color: #aaa;
+    font-size: 0.75rem;
+  }
+  .article-card .summary {
+    color: #999;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .article-card .clickbait-badge {
+    display: inline-block;
+    background: #3a1a1a;
+    color: #ff6b6b;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-left: 6px;
+  }
+  .original-title {
+    color: #666;
+    font-size: 0.8rem;
+    text-decoration: line-through;
+    margin-top: 6px;
+  }
+  footer {
+    text-align: center;
+    padding: 30px 0;
+    color: #555;
+    font-size: 0.8rem;
+  }
+  footer a { color: #7c5cfc; text-decoration: none; }
+  .stats {
+    text-align: center;
+    color: #666;
+    font-size: 0.85rem;
+    margin-bottom: 20px;
+  }
+  .site-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+  .site-card {
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    border: 1px solid #2a2a4a;
+    text-align: center;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    display: block;
+    color: inherit;
+  }
+  .site-card:hover { border-color: #7c5cfc; }
+  .site-card img {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+  .site-card h2 { font-size: 1.2rem; color: #fff; margin-bottom: 4px; }
+  .site-card p { color: #888; font-size: 0.85rem; }
+  .recent-section h3 {
+    font-size: 1rem;
+    color: #888;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: 24px 0;
+    font-size: 0.85rem;
+  }
+  .pagination a, .pagination span {
+    padding: 6px 12px;
+    border-radius: 6px;
+    color: #7c5cfc;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .pagination a:hover { background: rgba(124, 92, 252, 0.1); }
+  .pagination .current {
+    background: #7c5cfc;
+    color: #fff;
+    font-weight: 600;
+  }
+  .pagination .disabled { color: #444; pointer-events: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Clickbust — Rewritten Headlines</h1>
+  <p>Clickbait-free headlines from your favourite sites</p>
+  <div class="nav-links">
+    <a href="https://clickbust.cybr.fi/notes/">Notes</a>
+    <a href="https://clickbust.cybr.fi/about.html">About</a>
+  </div>
+  <div style="margin-top: 16px;">
+    <a href="https://google.com/preferences/source?q=clickbust.cybr.fi" class="preferred-source" target="_blank" rel="noopener">
+      <span class="icon">+</span>
+      <span>
+        Add Clickbust as preferred source
+        <span class="hint">Follow clickbust.cybr.fi in Google Discover to get clickbait-free headlines</span>
+      </span>
+    </a>
+  </div>
+</header>
+
+<div class="stats">
+  30 articles shown · 500 total · 9 sites · Generated 2027-01-02 20:05 UTC
+</div>
+
+<div class="site-grid">
+
+  <a href="/bgr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.bgr.com&sz=64" alt="" width="48" height="48">
+    <h2>BGR</h2>
+    <p>26 articles</p>
+  </a>
+
+  <a href="/cbr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.cbr.com&sz=64" alt="" width="48" height="48">
+    <h2>CBR</h2>
+    <p>116 articles</p>
+  </a>
+
+  <a href="/collider.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=collider.com&sz=64" alt="" width="48" height="48">
+    <h2>Collider</h2>
+    <p>107 articles</p>
+  </a>
+
+  <a href="/giant-freakin-robot.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.giantfreakinrobot.com&sz=64" alt="" width="48" height="48">
+    <h2>Giant Freakin Robot</h2>
+    <p>8 articles</p>
+  </a>
+
+  <a href="/looper.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.looper.com&sz=64" alt="" width="48" height="48">
+    <h2>Looper</h2>
+    <p>10 articles</p>
+  </a>
+
+  <a href="/movieweb.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.movieweb.com&sz=64" alt="" width="48" height="48">
+    <h2>Movieweb</h2>
+    <p>58 articles</p>
+  </a>
+
+  <a href="/polygon.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.polygon.com&sz=64" alt="" width="48" height="48">
+    <h2>Polygon</h2>
+    <p>30 articles</p>
+  </a>
+
+  <a href="/screenrant.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=screenrant.com&sz=64" alt="" width="48" height="48">
+    <h2>ScreenRant</h2>
+    <p>139 articles</p>
+  </a>
+
+  <a href="/the-direct.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=thedirect.com&sz=64" alt="" width="48" height="48">
+    <h2>The Direct</h2>
+    <p>6 articles</p>
+  </a>
+
+</div>
+
+<div class="recent-section">
+<h3>Recent Articles</h3>
+
+<main>
+
+<a href="https://movieweb.com/ransom-canyon-yellowstone-walker-comparison/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/sharedimages/2026/07/ransom-canyon-poster.jpg?q=49&fit=contain&w=480&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Netflix's 'Ransom Canyon' Is an 18-Episode Neo-Western Series
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: 'Yellowstone' Meets 'Walker' In Netflix’s 18-Episode Neo-Western Series</div>
+      
+      
+      <div class="summary">Since the days of classics like Gunsmoke and Rawhide, which starred Clint Eastwood, the Western TV genre has told thrilling tales about land, dreams, and personal relationships.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/tarantino-best-film-once-upon-hollywood/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2025/06/once-upon-a-time-in-hollywood-1.jpg?q=70&fit=contain&w=750&h=422&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Quentin Tarantino Says 'Once Upon a Time in Hollywood' Is His Best Movie
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Quentin Tarantino Reveals His Actual Best Movie of All Time 1 Year After Choosing 'Inglourious Basterds'</div>
+      
+      
+      <div class="summary">Quentin Tarantino has always been vocal about how he views his career. He only wants to direct ten films, which is why he handed off The Further Mis-Adventures of Cliff Booth to David Fincher.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/jackie-chan-movies-comedy/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/02/jackie-chan-jumping-through-the-air-in-shanghai-noon.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Jackie Chan's Best Comedy Movies, Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Jackie Chan is a director, martial artist, and performer renowned for his inventive stunts and acrobatic fighting style. Since the 1960s, Jackie Chan has acted in more than 150 motion pictures. His talent for comedy is as central to his fame as his s&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/3-sci-fi-masterpieces-netflix-watch-january-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/chorus/uploads/chorus_asset/file/23055440/image_w1280__1_.jpg?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Polygon Readers' Top 10 Movies of 2026
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: 3 Underrated Sci-Fi Movies on Netflix That Are 10/10 Masterpieces</div>
+      
+      
+      <div class="summary">Science fiction is one of my favorite genres. From novels to films, from hard sci-fi to soft sci-fi, the genre has a long history, steadily growing from the fringes into the mainstream, becoming one of the most popular genres across media​​​​​​​.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/house-of-gucci-free-streaming-tubi-january-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2022/10/Collage-Maker-13-Oct-2022-1103-PM-(1).jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Lady Gaga and Adam Driver's 'House of Gucci' Now Streaming for Free on Tubi
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Lady Gaga and Adam Driver’s (Very) R-Rated 158-Minute Crime Movie Is Officially Streaming for Free</div>
+      
+      
+      <div class="summary">Get ready to ring in the new year with a star-studded crime biopic from Ridley Scott. Lady Gaga and Adam Driver headline House of Gucci, the most fashionable tale of murder and betrayal you'll ever see. And now, you can see it for free.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/cult-of-the-lamb-pilgrim-1-out-now/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2024/07/cult-of-the-lamb-1-cropped.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Cult of the Lamb Officially Announces Its Return in Comic Book Form
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Devolver Digital's fascinating roguelike game, Cult of the Lamb, has finally returned after its debut in 2022. Though another Cult of the Lamb video game seems unlikely, the story has finally been pulled into comics.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/fantasy-book-series-better-than-a-song-of-ice-and-fire-list/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/07/lena-headey-as-queen-cersei-in-game-of-thrones.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            10 Fantasy Book Series Better Than A Song of Ice and Fire
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Few fantasy series have had the impact on popular culture that George R.R. Martin’s A Song of Ice and Fire has had. It began with A Game of Thrones in 1996 and was later adapted into a TV show that swept the world by a storm.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.giantfreakinrobot.com/ent/scifi/jason-statham-death-race-sci-fi-remake.html" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.giantfreakinrobot.com/wp-content/uploads/2023/10/jason-statham-death-race-900x507.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Giant Freakin Robot</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Jason Statham's 'Death Race' (2008) Remake: A Sci-Fi Action Thriller
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: The Brutal Sci-Fi Remake That Put Jason Statham In A Race For His Life</div>
+      
+      
+      <div class="summary">By Chad Langen | Published 30 minutes ago Known for his commanding screen presence and unparalleled physical abilities, Jason Statham has solidified his status as one of the world’s most prominent action stars, boasting a diverse filmography that spa&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/timothy-olyphant-the-five-star-weekend-season-2-update/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/07/the-five-star-weekend-1.avif?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Peacock's 'The Five-Star Weekend' Gets Season 2 Update
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Timothy Olyphant's 8-Part Drama Series Based on Bestselling Novel Gets Season 2 Update</div>
+      
+      
+      <div class="summary">Peacock had a fantastic 2026, becoming profitable for the first time since it debuted. It also premiered a hit series: The Five-Star Weekend. The show turned into Peacock's biggest scripted title of all time.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/avengers-doomsday-global-box-office-1-7-billion/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/12/avengers-doomsday-magneto-ian-mckellen-1.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Collider Readers Rank All MCU Movies in New Tier List
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: ‘Avengers: Doomsday’ Is About to Become One of the 10 Highest Grossing Movies Ever</div>
+      
+      
+      <div class="summary">Collider readers' tiers MCU Tier List Iron Man Movies 2h 6m A billionaire arms dealer builds an armored suit to escape captivity and becomes Iron Man. 2,008; The Incredible Hulk Movies 1h 54m Bruce Banner hides in Brazil seeking a cure while the mili&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/harry-potter-episode-3-images-hbo/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2027/01/ha9ma0cwaaawsm_-copy-2-cbcb747508715b9947b39849539c10aa.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            HBO’s ‘Harry Potter’ Officially Reveals New Episode 3 Images Ahead of New Time Slot
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">There's a distinct disadvantage to being a fan of the most popular sport in the wizarding world. Between the Bludgers threatening to knock players unconscious and the considerable distance separating them from the ground, a friendly game of Quidditch&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/baywatch-reboot-rt-score/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/stephen-amell-as-hobie-buchannon-and-hassie-harrison-as-nat-morgan-on-baywatch.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Baywatch Reboot on Fox Matches Original's 67% RT Score
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Stephen Amell's Fox Reboot of a '90s TV Classic Matches the Original's RT Score</div>
+      
+      
+      <div class="summary">Fox is rebooting a beloved 1990s TV classic, and so far, critics have received it as well as they did the original. The Stephen Amell-led Baywatch reboot has the same Rotten Tomatoes score as the original series.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/mushoku-tensei-season-3-cour-2-first-look/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2027/01/8ad1cd08-bf76-4650-937b-c35fde6cd512-0dbe2cb5790f3de1e060ff1f9209bf3f.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Mushoku Tensei Season 3 Officially Confirms July 2027 Return With First Look
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Mushoku Tensei: Jobless Reincarnation fans have a lot to celebrate about this New Year. Via a social media post on Jan. 1, Mushoku Tensei announced the anime’s release window for Season 3 Cour 2 alongside a new key visual.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/scott-snyder-horror-wytches-2027-return/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/sharedimages/2024/04/wytches-tv-series-2025-poster.jpg?q=49&fit=contain&w=480&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Scott Snyder's Wytches Returns in 2027 with New Comic
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Scott Snyder's Horror Masterpiece Officially Returns In 2027</div>
+      
+      
+      <div class="summary">Scott Snyder is opening up about the return of his acclaimed horror comic series Wytches. With a planned television adaptation on the way, a new comics story is set to come, too.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/hunger-games-sunrise-on-the-reaping-removed-2000-theaters-box-office-digital-debut/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/11/hunger-games-sunrise-on-the-reaping-elle-fanning.jpg?q=49&fit=contain&w=2800&h=1575&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Mckenna Grace's 'The Hunger Games: Sunrise on the Reaping' Hits Digital After Theatrical Run
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Mckenna Grace’s Hunger Games Prequel Takes Over Digital After Leaving 2K Theaters</div>
+      
+      
+      <div class="summary">After a tremendous theatrical run that began the week before Thanksgiving, The Hunger Games: Sunrise on the Reaping entered the second phase of its journey this week, when it debuted on PVOD platforms.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/best-movie-scenes-2026-list/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/09/the-odyssey-anne-hathaway-bow.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            10 Greatest Movie Scenes of 2026, Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The year 2026 was a momentous year in terms of filmmaking. From blockbusters like The Odyssey and Spider-Man: Brand New Day ruling over box offices to Project Hail Mary redefining the science fiction genre, 2026 saw it all.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.looper.com/2359091/avengers-doomsday-best-moments-ranked/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.looper.com/img/gallery/5-best-moments-in-avengers-doomsday-ranked/l-intro-1798565934.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Looper</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            5 Best Moments In Avengers: Doomsday, Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">5 Best Moments In Avengers: Doomsday, Ranked Marvel Studios Sure, "Avengers: Doomsday" has received its worthy share of negative attention. Our review deemed that the movie is not much to marvel at, and certainly, we're not alone in the opinion.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2359287/futuristic-tower-uses-1391-solar-panels-unexpected-way/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/this-futuristic-tower-uses-1391-solar-panels-in-an-unexpected-way/intro-1798572020.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            435 Bourke Street Tower in Melbourne Uses 1,391 Solar Panels as Solar Skin
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: This Futuristic Tower Uses 1,391 Solar Panels In An Unexpected Way</div>
+      
+      
+      <div class="summary">This Futuristic Tower Uses 1,391 Solar Panels In An Unexpected Way A new 48-story office tower at 435 Bourke Street in Melbourne, Australia, stands as a beacon of sustainability for the nation's most populous city.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/best-sci-fi-movies-2010s-ranked/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/07/inception-2010-3.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            We Officially Ranked the 8 Best Sci-Fi Movies of the 2010s
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">It might sound crazy to think that science fiction could get better over time. But the 2010s did it with ease. The decade emerged as a powerhouse decade for sci-fi movies because it blended big-budget spectacle with genuinely "smart," character-drive&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/pet-sematary-stephen-king-stream-paramount-plus-january-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/sharedimages/2025/09/pet-sematary-poster.jpg?q=49&fit=contain&w=480&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Stephen King's 'Pet Sematary' (1989) Arrives on Streaming
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Stephen King's 103-Minute Cult Thriller Based on His Most Terrifying Book Arrives on Streaming</div>
+      
+      
+      <div class="summary">Ever since Carrie arrived in theaters in 1976, Stephen King has become synonymous with horror. The author's body of work has translated into major scare fests, with movies like The Shining, Misery, and It ranking among some of the scariest of all tim&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/hbo-max-series-binge-january-2-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2027/01/hbo-max-logo-88362c5e58e066e32b4a0fe1fa9101d1.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            3 Great HBO Max Series to Binge-Watch This Weekend (Jan 2-3)
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The first weekend of 2027 is the perfect opportunity to squeeze in one last binge-watching session after the holidays. HBO Max has a massive library of original shows and movies alongside programming from other networks, including shows with relative&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/the-hot-spot-free-streaming-plex-january-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2024/09/jennifer-connelly_the-hot-spot-1990.jpg?q=49&fit=contain&w=2000&h=1000&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Jennifer Connelly's 'The Hot Spot' (1990) Now Streaming for Free on Plex
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Jennifer Connelly’s (Very) R-Rated 130-Minute Thriller Is Officially Coming to Free Streaming 36 Years Later</div>
+      
+      
+      <div class="summary">January is one of the coldest and darkest months of the year, so it's the perfect time to curl up with a seamy, steamy crime thriller set in a sweaty small town in Texas.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/mcu-characters-replaced-multiverse-variants-including-iron-man/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/tom-hiddleston-in-loki.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Every MCU Character Replaced By A Variant
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Warning: This article contains SPOILERS for Avengers: DoomsdayThey always say that comic book deaths don't count the same unless you're Uncle Ben. For the past 5 years or so, death in the MCU has operated with a massive asterisk, thanks to the multiv&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/dungeon-crawler-carl-official-new-release-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/09/dungeon-crawler-carl-unstoppable-the-iron-tangle-expansion-cover-header.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Dungeon Crawler Carl Officially Drops New RPG Expansion Ahead of 2027
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Dungeon Crawler Carl may be nearing its conclusion, at least as far as the main series of LitRPGs by Matt Dinniman goes, but its multimedia empire continues to grow with each passing month.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/supergirl-box-office-2026-global-chart/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2027/01/milly-alcock-with-tears-in-her-eyes-in-supergirl-92c9e91d29747d8c8a7592cf8531802e.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            DC’s Supergirl Ends 2026 As Hollywood’s Lowest-Grossing Superhero Movie Of The Year
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Supergirl isn't flying as high as the year's other superhero movies. 2026's Supergirl, which debuted on June 26, is the second movie in the DC Universe after 2025's Superman.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2356224/car-gadget-help-see-behind-vehicle-at-night/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/this-car-gadget-can-help-you-see-whats-happening-behind-your-vehicle-at-night/intro-1798120912.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            VIOFO A229 Plus 2CH Dash Cam Helps You See Behind Your Car at Night
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: This Car Gadget Can Help You See What's Happening Behind Your Vehicle At Night</div>
+      
+      
+      <div class="summary">This Car Gadget Can Help You See What's Happening Behind Your Vehicle At Night We may receive a commission on purchases made from links. Navigating the open road when the sun has set for the day can be a challenge.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/yellowjackets-season-4-episode-7-diner-dream-explained-twin-peaks-inspiration/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/yellowjackets-season-4-episode-7-taissa.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Yellowjackets’ Tawny Cypress Breaks Down the Twin Peaks-Inspired Episode
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The following contains spoilers for Yellowjackets Season 4, Episode 7, "Oops! All Berries," now streaming on Paramount+ for Premium subscribers. Yellowjackets has always experimented with different genres and surreal scenarios.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/yellowjackets-shauna-fate-repeat-jack-ending-lost/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/07/melanie-lynskey-as-shauna-holding-a-knife-in-yellowjackets-season-3.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Yellowjackets Sets Up Shauna's Ending to Mirror Lost's Jack
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Yellowjackets Is Setting Up An Ending For Shauna That Would Mirror One Of TV's Best Survival Thrillers</div>
+      
+      
+      <div class="summary">Warning: There are spoilers ahead for Yellowjackets season 4, episode 7, "Oops! All Berries."Shauna's Yellowjackets ending is being set up to follow in the footsteps of an all-time great survival thriller series.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/best-tubi-movies-watch-weekend-january-2/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/06/michael-keaton-at-the-red-carpet-for-the-movie-beetlejuice-beetlejuice-during-the-81st-venice-international-film-festival.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            3 Best Movies Streaming For Free This Weekend (January 2-3)
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Christmas has come and gone, and for the first weekend of 2027, Tubi offers a nice selection of new arrivals streaming for free.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.looper.com/2332229/tom-cruise-box-office-flops-everyone-watch-once/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.looper.com/img/gallery/5-tom-cruise-box-office-flops-that-every-fan-has-to-watch-at-least-once/l-intro-1796138506.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Looper</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            5 Tom Cruise Box Office Flops That Every Fan Has To Watch At Least Once
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">5 Tom Cruise Box Office Flops That Every Fan Has To Watch At Least Once Static Media Tom Cruise could very well be the single biggest movie star on the planet, but even he isn't immune to the occasional misfire.</div>
+      
+    </div>
+  </div>
+</a>
+
+</main>
+
+
+<div class="pagination">
+  
+    
+      <a href="https://clickbust.cybr.fi/page/13.html">&laquo; Newer</a>
+    
+  
+
+  
+    
+      <a href="https://clickbust.cybr.fi/">1</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/2.html">2</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/3.html">3</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/4.html">4</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/5.html">5</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/6.html">6</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/7.html">7</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/8.html">8</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/9.html">9</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/10.html">10</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/11.html">11</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/12.html">12</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/13.html">13</a>
+    
+  
+    
+      <span class="current">14</span>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/15.html">15</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/16.html">16</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/17.html">17</a>
+    
+  
+
+  
+    <a href="https://clickbust.cybr.fi/page/15.html">Older &raquo;</a>
+  
+</div>
+
+
+</div>
+
+<footer>
+  <p>Powered by <a href="https://github.com/paulkoan/clickbust">Clickbust</a> · All articles link to original sources</p>
+</footer>
+</body>
+</html>

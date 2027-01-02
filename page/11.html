@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clickbust — Rewritten Headlines</title>
+<meta name="description" content="Clickbait-free headlines from your favourite sites">
+<meta name="robots" content="index, follow">
+<meta name="google-site-verification" content="HrPazGiSD1g-kaGJxhzL6YpOUAYGMlK4_nvy_uz4QAo" />
+<link rel="icon" type="image/png" href="https://www.google.com/s2/favicons?domain=cybr.fi&sz=32">
+
+<!-- Google Discover / News meta -->
+<meta property="og:title" content="Clickbust — Rewritten Headlines">
+<meta property="og:description" content="Clickbait-free headlines from your favourite sites">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://clickbust.cybr.fi">
+<meta property="og:image" content="https://clickbust.cybr.fi/assets/og-default.svg">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="Clickbust — Rewritten Headlines" href="https://clickbust.cybr.fi/feed.xml">
+
+<!-- JSON-LD Site schema for Google Discover -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Clickbust \u2014 Rewritten Headlines",
+  "url": "https://clickbust.cybr.fi",
+  "description": "Clickbait-free headlines from your favourite sites",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Paul Murphy",
+    "url": "https://clickbust.cybr.fi",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://clickbust.cybr.fi/assets/og-default.svg"
+    }
+  },
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": "https://clickbust.cybr.fi?q={search_term_string}"
+    },
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #0f0f0f;
+    color: #e0e0e0;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  header {
+    text-align: center;
+    padding: 40px 0 30px;
+    border-bottom: 1px solid #1e1e2e;
+    margin-bottom: 30px;
+  }
+  header h1 { font-size: 1.8rem; color: #fff; margin-bottom: 8px; }
+  header p { color: #888; font-size: 0.9rem; }
+  .nav-links { margin-top: 12px; }
+  .nav-links a {
+    color: #7c5cfc;
+    text-decoration: none;
+    font-size: 0.85rem;
+    margin: 0 8px;
+  }
+  .nav-links a:hover { text-decoration: underline; }
+  .preferred-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    color: #7c5cfc;
+    border: 1px solid #3a3a5c;
+    padding: 10px 22px;
+    border-radius: 24px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .preferred-source:hover {
+    border-color: #7c5cfc;
+    background: rgba(124, 92, 252, 0.08);
+  }
+  .preferred-source .icon { font-size: 1rem; }
+  .preferred-source .hint {
+    display: block;
+    color: #666;
+    font-size: 0.7rem;
+    font-weight: 400;
+    margin-top: 1px;
+  }
+  .article-card {
+    display: block;
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+    border: 1px solid #2a2a4a;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    color: inherit;
+  }
+  .article-card:hover { border-color: #7c5cfc; }
+  .article-card .card-inner {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  .article-card .card-thumb {
+    flex-shrink: 0;
+    width: 160px;
+    height: 100px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #2a2a4a;
+  }
+  @media (max-width: 600px) {
+    .article-card .card-inner { flex-direction: column; }
+    .article-card .card-thumb { width: 100%; height: auto; aspect-ratio: 16/9; }
+  }
+  .article-card .card-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .article-card .card-body { flex: 1; min-width: 0; }
+  .article-card h2 { font-size: 1.15rem; margin-bottom: 8px; line-height: 1.4; }
+  .article-card h2 .clickable-title { color: #e0e0e0; }
+  .article-card p.meta {
+    color: #666;
+    font-size: 0.8rem;
+    margin-bottom: 8px;
+  }
+  .article-card p.meta .site-tag {
+    display: inline-block;
+    background: #2a2a4a;
+    padding: 2px 8px;
+    border-radius: 10px;
+    color: #aaa;
+    font-size: 0.75rem;
+  }
+  .article-card .summary {
+    color: #999;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .article-card .clickbait-badge {
+    display: inline-block;
+    background: #3a1a1a;
+    color: #ff6b6b;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-left: 6px;
+  }
+  .original-title {
+    color: #666;
+    font-size: 0.8rem;
+    text-decoration: line-through;
+    margin-top: 6px;
+  }
+  footer {
+    text-align: center;
+    padding: 30px 0;
+    color: #555;
+    font-size: 0.8rem;
+  }
+  footer a { color: #7c5cfc; text-decoration: none; }
+  .stats {
+    text-align: center;
+    color: #666;
+    font-size: 0.85rem;
+    margin-bottom: 20px;
+  }
+  .site-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+  .site-card {
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    border: 1px solid #2a2a4a;
+    text-align: center;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    display: block;
+    color: inherit;
+  }
+  .site-card:hover { border-color: #7c5cfc; }
+  .site-card img {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+  .site-card h2 { font-size: 1.2rem; color: #fff; margin-bottom: 4px; }
+  .site-card p { color: #888; font-size: 0.85rem; }
+  .recent-section h3 {
+    font-size: 1rem;
+    color: #888;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: 24px 0;
+    font-size: 0.85rem;
+  }
+  .pagination a, .pagination span {
+    padding: 6px 12px;
+    border-radius: 6px;
+    color: #7c5cfc;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .pagination a:hover { background: rgba(124, 92, 252, 0.1); }
+  .pagination .current {
+    background: #7c5cfc;
+    color: #fff;
+    font-weight: 600;
+  }
+  .pagination .disabled { color: #444; pointer-events: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Clickbust — Rewritten Headlines</h1>
+  <p>Clickbait-free headlines from your favourite sites</p>
+  <div class="nav-links">
+    <a href="https://clickbust.cybr.fi/notes/">Notes</a>
+    <a href="https://clickbust.cybr.fi/about.html">About</a>
+  </div>
+  <div style="margin-top: 16px;">
+    <a href="https://google.com/preferences/source?q=clickbust.cybr.fi" class="preferred-source" target="_blank" rel="noopener">
+      <span class="icon">+</span>
+      <span>
+        Add Clickbust as preferred source
+        <span class="hint">Follow clickbust.cybr.fi in Google Discover to get clickbait-free headlines</span>
+      </span>
+    </a>
+  </div>
+</header>
+
+<div class="stats">
+  30 articles shown · 500 total · 9 sites · Generated 2027-01-02 20:05 UTC
+</div>
+
+<div class="site-grid">
+
+  <a href="/bgr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.bgr.com&sz=64" alt="" width="48" height="48">
+    <h2>BGR</h2>
+    <p>26 articles</p>
+  </a>
+
+  <a href="/cbr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.cbr.com&sz=64" alt="" width="48" height="48">
+    <h2>CBR</h2>
+    <p>116 articles</p>
+  </a>
+
+  <a href="/collider.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=collider.com&sz=64" alt="" width="48" height="48">
+    <h2>Collider</h2>
+    <p>107 articles</p>
+  </a>
+
+  <a href="/giant-freakin-robot.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.giantfreakinrobot.com&sz=64" alt="" width="48" height="48">
+    <h2>Giant Freakin Robot</h2>
+    <p>8 articles</p>
+  </a>
+
+  <a href="/looper.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.looper.com&sz=64" alt="" width="48" height="48">
+    <h2>Looper</h2>
+    <p>10 articles</p>
+  </a>
+
+  <a href="/movieweb.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.movieweb.com&sz=64" alt="" width="48" height="48">
+    <h2>Movieweb</h2>
+    <p>58 articles</p>
+  </a>
+
+  <a href="/polygon.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.polygon.com&sz=64" alt="" width="48" height="48">
+    <h2>Polygon</h2>
+    <p>30 articles</p>
+  </a>
+
+  <a href="/screenrant.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=screenrant.com&sz=64" alt="" width="48" height="48">
+    <h2>ScreenRant</h2>
+    <p>139 articles</p>
+  </a>
+
+  <a href="/the-direct.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=thedirect.com&sz=64" alt="" width="48" height="48">
+    <h2>The Direct</h2>
+    <p>6 articles</p>
+  </a>
+
+</div>
+
+<div class="recent-section">
+<h3>Recent Articles</h3>
+
+<main>
+
+<a href="https://screenrant.com/best-new-prime-video-series-binge-watch-weekend-january-1-3-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2027/01/tv-binge-guide-76e4970a602fcb1e0761aa32921cc639.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            3 Best New Prime Video Series To Binge-Watch This Weekend (January 1–3, 2027)
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Prime Video’s top 3 new series to binge-watch this weekend, January 1–3, 2027, include an NBA drama, a superhero comedy, and a 100-episode sci-fi thriller.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/a-series-of-unfortunate-events-netflix-better-movie/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/mixcollage-31-dec-2026-12-32-pm-5609-e57ebd39db0a3223018c38b298ec5b87.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Netflix's A Series of Unfortunate Events Is Better Than the 2004 Movie Adaptation
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Netflix's 3-Season Mystery Series Is Miles Better Than The Movie Adaptation</div>
+      
+      
+      <div class="summary">While Netflix is home to many standout book adaptations, from the darkness of Mindhunter to the romantic spice of Bridgerton, not all its adaptations appeal equally to adults and kids.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/netflix-detective-shows-binge-weekend/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/11/unbelievable-merritt-wever.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            8 Near-Perfect Netflix Detective Series To Binge This Weekend
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">There's something wonderfully addictive about a detective series that makes every supporting character worth suspecting.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/studio-ghibli-lego-ideas-review-january-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/11/studio-ghibli-s-2-000-piece-motorized-howl-s-moving-castle-lego-returns-with-major-milestone.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Studio Ghibli Has 5 Chances to Finally Get an Official LEGO Set in 2027
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Over the past two years, Studio Ghibli has missed several opportunities to have one of its beloved anime properties serve as the inspiration for an official LEGO set. However, 2027 may finally be the year that ends Ghibli's losing streak for good.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/elsinore-andrew-scott-removed-900-theaters-box-office/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/09/andrew-scott-elsinore-1.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Andrew Scott's New Movie About Ian Charleson Expands in Theaters
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Andrew Scott’s Near-Perfect R-Rated Movie Officially Expands in Theaters</div>
+      
+      
+      <div class="summary">As the Best Actor race for the Oscars heats up, audiences may want to catch up on all the top performances this year. Newcomer Anthony Ippolito's work in I Play Rocky has been widely acclaimed, and the movie is now available to watch on the PVOD mark&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/blade-runner-2049-streaming-on-netflix-january-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/05/blade-runner-2049.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Blade Runner 2049 Now on Netflix Following 'Blade Runner 2099'
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Denis Villeneuve's Oscar-Winning Sci-Fi Sequel Is Streaming on Netflix After Recent Sequel</div>
+      
+      
+      <div class="summary">One of Denis Villeneuve's pre-Dune, Academy Award-winning sci-fi masterpieces is now streaming on Netflix. Blade Runner 2049 is now streaming on the platform. Blade Runner 2049's move to Netflix is timed interestingly. It follows the release of the s&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/video/the-rockford-files-david-boreanaz-jacki-weaver-mike-daniels-interview/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/david-boreanaz-and-michaela-mcmanus-in-the-rockford-files.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The Rockford Files Interviews with David Boreanaz, Jacki Weaver, Ilfanesh Hadera & Mike Daniels
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The Rockford Files stars David Boreanaz, Jacki Weaver, Ilfanesh Hadera, and showrunner Mike Daniels discuss the involvement of James Garner's daughter in the new series and how Jim and his family dynamics are updated for the 2027 reboot</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/best-middle-earth-villains-not-sauron/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/12/glaurung-by-ted-nasmith.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The 10 Greatest Middle-earth Villains That Aren't Sauron
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Professor John Ronald Reuel Tolkien is widely regarded as the father of the modern fantasy genre. Through his legendarium, which includes books like The Hobbit, The Lord of the Rings, and The Silmarillion, he codified many tropes and archetypes that &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/best-marvel-arcade-games-list/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/marvel-vs-capcom-clash-of-superheroes.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            10 Best Marvel Arcade Games Ever, Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">During the console wars of the '90s, many of Marvel's most iconic characters starred in games for the SNES and Sega Genesis. However, as impressive as some of those titles were, the limitations of 16-bit hardware made it difficult for developers to c&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/harry-potter-season-1-jessie-earl-review-removed-rotten-tomatoes-controversy/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2027/01/harry-looks-a-little-stunned-after-reading-the-paper-in-harry-potter-season-1-1bd76e6b44eee5986efb0ed614fe4ca4.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Harry Potter Season 1 Review Removed From Rotten Tomatoes After Major Critic Controversy
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">A Vanishing Spell was placed in a negative review for HBO's Harry Potter remake. Attitudes toward the Wizarding World franchise have been complicated since J.K. Rowling's negative views on the trans community came to light.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/high-potential-season-3-wagner-exit-formula-change-killer-reveal-early/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/steve-howey-in-high-potential-s2-b182a8f55b14ac2bd7b834b0374f96cb.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Wagner’s High Potential Season 3 Exit Comes With Another ABC Formula Change
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">ABC's High Potential is heading into its third season with a major cast change, but the departure of one central character isn't the only adjustment coming to the crime drama.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/ahsoka-season-2-star-wars-rebel-complaint-repair-hera-team-interaction/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2027/01/screenshot-2027-01-01-at-2-57-03-pm-3f593b1a8fdf46552b6be890b9d48b14.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Ahsoka Season 2 Is Repairing Season 1’s Biggest Rebels Complaint
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">When Ahsoka season 2 premieres, it will restore a Star Wars Rebels element that was absent in season 1. Following her guest appearances in The Mandalorian season 2 and The Book of Boba Fett, Rosario Dawson’s Ahsoka Tano was given her spinoff series t&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/cowboy-bebop-bad-episode-boogie-woogie-feng-shui/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2027/01/spike-from-cowboy-bebop-03e26df4d320875a66d8607d113922cc.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            One Cowboy Bebop Episode Is All That Stands Between The Anime And Perfection
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Few one-season anime can hold a candle to Cowboy Bebop. Across just 26 episodes, Shinichiro Watanabe's 1998 space western delivers more style, heartbreak, and jazz-soaked cool than plenty of shows running ten times as long.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/star-trek-deep-space-nine-aged-well/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2025/05/commander-sisko-in-star-trek-deep-space-nine-season-2.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Star Trek: Deep Space Nine: The 176-Episode Space Opera That Has Aged Like Fine Wine
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Groundbreaking 176-Episode Space Opera With BSG Vibes Has Aged Like Fine Wine</div>
+      
+      
+      <div class="summary">Space operas have always been one of the most popular kinds of sci-fi TV show. From Star Trek: The Original Series through to Battlestar Galactica and Farscape in the 2000s and modern hits like The Expanse, every era's most celebrated science fiction&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/pokemon-snorlax-diorama-2027-release/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/sideshow-pokemon-snorlax-diorama.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            New $695 Snorlax Statue from Sideshow Officially Confirmed for 2027
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: New $695 Pokémon Statue Officially Confirmed For 2027</div>
+      
+      
+      <div class="summary">Pokémon is no stranger to exorbitantly priced releases. Indeed, even some of the recent Pokémon 30th anniversary merchandise has felt a little too expensive for the average consumer.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/apple-tv-ted-lasso-officially-2026-most-watched-comedy/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/01/ted-lasso_tlqnis-1.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Ted Lasso Becomes 2026's Most-Watched Comedy After 3-Year Hiatus
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Apple TV's 4-Season Sitcom Is Officially 2026's Most-Watched Comedy After a 3-Year Hiatus</div>
+      
+      
+      <div class="summary">Are there any Ted Lasso fans in the crowd? A rhetorical question indeed, given the numbers the show put up for Apple TV not simply over the first three seasons, but also in its return to the streaming giant in 2026.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/boom-studios-my-little-pony-3-release-date-confirmed/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/img_5599-49303c10e301b6261f6927061ee4239c.jpg?q=70&fit=crop&w=293&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            My Little Pony: Friendship Is Magic Comic Returns with Mane Six in 2027
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: My Little Pony's Mane Six Are Galloping Back in 2027</div>
+      
+      
+      <div class="summary">There have been five generations of My Little Pony so far, with a sixth on the way. However, no generation has enjoyed quite as much popularity as Generation 4, which introduced the iconic Mane Six: Twilight Sparkle, Rainbow Dash, Pinkie Pie, Appleja&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/best-netflix-movies-watch-weekend-january-2/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/06/peter-parker-surprised-in-spider-man-brand-new-day.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            3 Best Movies To Watch On Netflix This Weekend (January 2-3)
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Netflix subscribers have excellent options on the streaming service now that Christmas season is over, and they will allow viewers to start 2027 on an action-packed and intense note.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/best-prime-video-movies-watch-weekend-january-2-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2024/01/jack-black-jumanji-featured.jpg?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            3 Best Movies on Prime Video To Watch This Weekend (Jan 2-3)
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Cinema had its best year since the pandemic in 2026. With six movies hitting $1 billion at the box office, several films being hailed as the latest masterpieces in their genre, and even a sub-$1 million budget horror movie smashing records left, righ&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/your-friends-and-neighbors-stream-apple-january-2026/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/09/jon-hamm-your-friends-and-neighbors-streaming-success-apple-crime-thriller-1.jpg?q=49&fit=contain&w=1920&h=1080&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Apple TV's 'Your Friends & Neighbors' Is One of 2026's Biggest Shows
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: 'Severance' & 'Slow Horses' Are Good, But Apple's 2-Part Crime Thriller Is One of 2026's Biggest Shows</div>
+      
+      
+      <div class="summary">Severance and Slow Horses might be two of Apple TV's most acclaimed and talked-about shows, but the platform's two-season crime thriller is officially one of the biggest streaming hits of 2026.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/behemoth-pedro-pascal-removed-2000-theaters-box-office/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/10/_behemoth-7.jpg?q=49&fit=contain&w=2800&h=1575&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Pedro Pascal's 'Behemoth!' Drops to Just 70 Theaters
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Pedro Pascal’s New R-Rated Movie Officially Drops to Just 70 Theaters</div>
+      
+      
+      <div class="summary">Hot off the success of Andor, widely regarded as one of the finest pieces of Star Wars storytelling, filmmaker Tony Gilroy chose to exercise his clout by making a movie that only he could.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.looper.com/2357508/best-john-wayne-western-movies-based-books-ranked/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.looper.com/img/gallery/5-best-john-wayne-movies-based-on-books-ranked/l-intro-1798470364.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Looper</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            5 Best John Wayne Movies Based On Books, Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">5 Best John Wayne Movies Based On Books, Ranked Paramount Pictures/Static Media Is the book better than the movie? That question has been at the center of the discourse surrounding adaptations for aeons.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/greatest-seinen-anime/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2024/09/the-best-seinen-anime-ranked.jpg?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            40 Greatest Seinen Anime of All Time, Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">This article discusses sensitive topics like extreme violence, sexual assault, and suicide. Reader discretion is advised. Seinen anime is specifically designed to appeal to a more mature demographic, touching on deep themes that are designed to be th&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/taylor-sheridan-involvement-marshals/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/11/luke-grimes-as-kayce-dutton-on-marshals.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Marshals Showrunner Clarifies Taylor Sheridan's Involvement in Yellowstone Spinoff
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Taylor Sheridan’s Involvement in Yellowstone 2-Season Spinoff Clarified: 'He Has So Much Going On'</div>
+      
+      
+      <div class="summary">Marshals showrunner Spencer Hudnut opens up about the Yellowstone spinoff. He also discusses franchise creator Taylor Sheridan's involvement in the series.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/anne-rice-immortal-universe-crossover-mayfair-witches-season-3/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/10/mayfair-witches-season-3-alexandra-daddario.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Anne Rice’s Immortal Universe Crossover Confirmed in Mayfair Witches Season 3
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Anne Rice's Immortal Universe is still going strong. While plans for a bigger franchise are yet to be announced, Mayfair Witches continues the tradition. The hit fantasy series returned for Season 3 on Dec. 30, with a new season subtitled Mayfair Wit&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/best-netflix-crime-thriller-movies-watch-weekend-january-2-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/01/dead-man-s-wire-gus-van-sant.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            3 Best Crime Thrillers To Watch on Netflix This Weekend (January 2-3)
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">A great thriller will always be a solid choice to watch during a quiet afternoon at home. After all, these movies offer all the jolts and highs of an exhilarating experience without asking anything from you other than your undivided attention.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/free-games-right-now-steam-epic-xbox-jan-1-7/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2025/01/payday-3-keyart.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Every Free Game on Steam Right Now (Jan. 1-7)
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Every week, there are limited-time offers that allow players to enjoy games for free, whether as temporary or permanent additions to their digital libraries. Here's everything that frugal and curious gaming fans can enjoy between Jan. 1 and Jan.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/new-movies-streaming-this-weekend-netflix-january-1-3/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/09/mcdspma_sp146.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Polygon Readers' Top 10 Movies of 2026
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: 10 New Movies to Watch This Weekend on Netflix, Prime Video, and Hulu (January 1 – 3)</div>
+      
+      
+      <div class="summary">Happy weekend! It’s a busy month for theaters. Not only are there movies like Avengers: Doomsday and Dune: Part Three, but there are also Jumanji: Open World and the very bleak Werwulf. You can’t say you don’t have choices.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/the-mummy-book-of-the-dead-most-anticipated-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/10/brendan-fraser-and-rachel-weisz-in-the-mummy-returns.jpg?q=49&fit=contain&w=1920&h=1080&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Brendan Fraser's 'The Mummy: The Book of the Dead' Is One of 2027's Most Anticipated Movies
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Brendan Fraser's Long-Awaited Action Sequel Is One of 2027’s Most Anticipated Movies 28 Years Later</div>
+      
+      
+      <div class="summary">After becoming a 1990s icon, Brendan Fraser has made his way back into the spotlight three decades later. Along with recent releases like 2026's Pressure (in which he played President Dwight D.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/sci-fi-books-like-the-expanse/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/10/the-expanse-steven-strait.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 01 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            8 Great Sci-Fi Books to Read If You Love 'The Expanse'
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The Expanse by James S.A. Corey is one of the most popular science fiction book series. The nine novels follow humanity's expansion beyond Earth, exploring the political and social tensions that arise as factions fight for control of the stars.</div>
+      
+    </div>
+  </div>
+</a>
+
+</main>
+
+
+<div class="pagination">
+  
+    
+      <a href="https://clickbust.cybr.fi/page/10.html">&laquo; Newer</a>
+    
+  
+
+  
+    
+      <a href="https://clickbust.cybr.fi/">1</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/2.html">2</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/3.html">3</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/4.html">4</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/5.html">5</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/6.html">6</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/7.html">7</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/8.html">8</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/9.html">9</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/10.html">10</a>
+    
+  
+    
+      <span class="current">11</span>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/12.html">12</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/13.html">13</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/14.html">14</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/15.html">15</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/16.html">16</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/17.html">17</a>
+    
+  
+
+  
+    <a href="https://clickbust.cybr.fi/page/12.html">Older &raquo;</a>
+  
+</div>
+
+
+</div>
+
+<footer>
+  <p>Powered by <a href="https://github.com/paulkoan/clickbust">Clickbust</a> · All articles link to original sources</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clickbust — Rewritten Headlines</title>
+<meta name="description" content="Clickbait-free headlines from your favourite sites">
+<meta name="robots" content="index, follow">
+<meta name="google-site-verification" content="HrPazGiSD1g-kaGJxhzL6YpOUAYGMlK4_nvy_uz4QAo" />
+<link rel="icon" type="image/png" href="https://www.google.com/s2/favicons?domain=cybr.fi&sz=32">
+
+<!-- Google Discover / News meta -->
+<meta property="og:title" content="Clickbust — Rewritten Headlines">
+<meta property="og:description" content="Clickbait-free headlines from your favourite sites">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://clickbust.cybr.fi">
+<meta property="og:image" content="https://clickbust.cybr.fi/assets/og-default.svg">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="Clickbust — Rewritten Headlines" href="https://clickbust.cybr.fi/feed.xml">
+
+<!-- JSON-LD Site schema for Google Discover -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Clickbust \u2014 Rewritten Headlines",
+  "url": "https://clickbust.cybr.fi",
+  "description": "Clickbait-free headlines from your favourite sites",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Paul Murphy",
+    "url": "https://clickbust.cybr.fi",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://clickbust.cybr.fi/assets/og-default.svg"
+    }
+  },
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": "https://clickbust.cybr.fi?q={search_term_string}"
+    },
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #0f0f0f;
+    color: #e0e0e0;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  header {
+    text-align: center;
+    padding: 40px 0 30px;
+    border-bottom: 1px solid #1e1e2e;
+    margin-bottom: 30px;
+  }
+  header h1 { font-size: 1.8rem; color: #fff; margin-bottom: 8px; }
+  header p { color: #888; font-size: 0.9rem; }
+  .nav-links { margin-top: 12px; }
+  .nav-links a {
+    color: #7c5cfc;
+    text-decoration: none;
+    font-size: 0.85rem;
+    margin: 0 8px;
+  }
+  .nav-links a:hover { text-decoration: underline; }
+  .preferred-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    color: #7c5cfc;
+    border: 1px solid #3a3a5c;
+    padding: 10px 22px;
+    border-radius: 24px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .preferred-source:hover {
+    border-color: #7c5cfc;
+    background: rgba(124, 92, 252, 0.08);
+  }
+  .preferred-source .icon { font-size: 1rem; }
+  .preferred-source .hint {
+    display: block;
+    color: #666;
+    font-size: 0.7rem;
+    font-weight: 400;
+    margin-top: 1px;
+  }
+  .article-card {
+    display: block;
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+    border: 1px solid #2a2a4a;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    color: inherit;
+  }
+  .article-card:hover { border-color: #7c5cfc; }
+  .article-card .card-inner {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  .article-card .card-thumb {
+    flex-shrink: 0;
+    width: 160px;
+    height: 100px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #2a2a4a;
+  }
+  @media (max-width: 600px) {
+    .article-card .card-inner { flex-direction: column; }
+    .article-card .card-thumb { width: 100%; height: auto; aspect-ratio: 16/9; }
+  }
+  .article-card .card-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .article-card .card-body { flex: 1; min-width: 0; }
+  .article-card h2 { font-size: 1.15rem; margin-bottom: 8px; line-height: 1.4; }
+  .article-card h2 .clickable-title { color: #e0e0e0; }
+  .article-card p.meta {
+    color: #666;
+    font-size: 0.8rem;
+    margin-bottom: 8px;
+  }
+  .article-card p.meta .site-tag {
+    display: inline-block;
+    background: #2a2a4a;
+    padding: 2px 8px;
+    border-radius: 10px;
+    color: #aaa;
+    font-size: 0.75rem;
+  }
+  .article-card .summary {
+    color: #999;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .article-card .clickbait-badge {
+    display: inline-block;
+    background: #3a1a1a;
+    color: #ff6b6b;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-left: 6px;
+  }
+  .original-title {
+    color: #666;
+    font-size: 0.8rem;
+    text-decoration: line-through;
+    margin-top: 6px;
+  }
+  footer {
+    text-align: center;
+    padding: 30px 0;
+    color: #555;
+    font-size: 0.8rem;
+  }
+  footer a { color: #7c5cfc; text-decoration: none; }
+  .stats {
+    text-align: center;
+    color: #666;
+    font-size: 0.85rem;
+    margin-bottom: 20px;
+  }
+  .site-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+  .site-card {
+    background: #1a1a2e;
+    border-radius: 12px;
+    padding: 24px;
+    border: 1px solid #2a2a4a;
+    text-align: center;
+    transition: border-color 0.2s;
+    text-decoration: none;
+    display: block;
+    color: inherit;
+  }
+  .site-card:hover { border-color: #7c5cfc; }
+  .site-card img {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+  .site-card h2 { font-size: 1.2rem; color: #fff; margin-bottom: 4px; }
+  .site-card p { color: #888; font-size: 0.85rem; }
+  .recent-section h3 {
+    font-size: 1rem;
+    color: #888;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: 24px 0;
+    font-size: 0.85rem;
+  }
+  .pagination a, .pagination span {
+    padding: 6px 12px;
+    border-radius: 6px;
+    color: #7c5cfc;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .pagination a:hover { background: rgba(124, 92, 252, 0.1); }
+  .pagination .current {
+    background: #7c5cfc;
+    color: #fff;
+    font-weight: 600;
+  }
+  .pagination .disabled { color: #444; pointer-events: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Clickbust — Rewritten Headlines</h1>
+  <p>Clickbait-free headlines from your favourite sites</p>
+  <div class="nav-links">
+    <a href="https://clickbust.cybr.fi/notes/">Notes</a>
+    <a href="https://clickbust.cybr.fi/about.html">About</a>
+  </div>
+  <div style="margin-top: 16px;">
+    <a href="https://google.com/preferences/source?q=clickbust.cybr.fi" class="preferred-source" target="_blank" rel="noopener">
+      <span class="icon">+</span>
+      <span>
+        Add Clickbust as preferred source
+        <span class="hint">Follow clickbust.cybr.fi in Google Discover to get clickbait-free headlines</span>
+      </span>
+    </a>
+  </div>
+</header>
+
+<div class="stats">
+  30 articles shown · 500 total · 9 sites · Generated 2027-01-02 20:05 UTC
+</div>
+
+<div class="site-grid">
+
+  <a href="/bgr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.bgr.com&sz=64" alt="" width="48" height="48">
+    <h2>BGR</h2>
+    <p>26 articles</p>
+  </a>
+
+  <a href="/cbr.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.cbr.com&sz=64" alt="" width="48" height="48">
+    <h2>CBR</h2>
+    <p>116 articles</p>
+  </a>
+
+  <a href="/collider.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=collider.com&sz=64" alt="" width="48" height="48">
+    <h2>Collider</h2>
+    <p>107 articles</p>
+  </a>
+
+  <a href="/giant-freakin-robot.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.giantfreakinrobot.com&sz=64" alt="" width="48" height="48">
+    <h2>Giant Freakin Robot</h2>
+    <p>8 articles</p>
+  </a>
+
+  <a href="/looper.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.looper.com&sz=64" alt="" width="48" height="48">
+    <h2>Looper</h2>
+    <p>10 articles</p>
+  </a>
+
+  <a href="/movieweb.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.movieweb.com&sz=64" alt="" width="48" height="48">
+    <h2>Movieweb</h2>
+    <p>58 articles</p>
+  </a>
+
+  <a href="/polygon.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=www.polygon.com&sz=64" alt="" width="48" height="48">
+    <h2>Polygon</h2>
+    <p>30 articles</p>
+  </a>
+
+  <a href="/screenrant.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=screenrant.com&sz=64" alt="" width="48" height="48">
+    <h2>ScreenRant</h2>
+    <p>139 articles</p>
+  </a>
+
+  <a href="/the-direct.html" class="site-card">
+    <img src="https://www.google.com/s2/favicons?domain=thedirect.com&sz=64" alt="" width="48" height="48">
+    <h2>The Direct</h2>
+    <p>6 articles</p>
+  </a>
+
+</div>
+
+<div class="recent-section">
+<h3>Recent Articles</h3>
+
+<main>
+
+<a href="https://screenrant.com/mr-mrs-smith-prime-video-thriller-worth-watching/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/05/donald-glover-and-maya-erskine-in-mr-and-mrs-smith-season-1.jpg?q=49&fit=contain&w=2560&h=1440&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            All 8 Episodes of Prime Video's Mr. & Mrs. Smith Are Worth Watching
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: All 8 Episodes Of Prime Video's Near-Perfect Spy Thriller Are Worth Watching</div>
+      
+      
+      <div class="summary">One of the best spy shows of the decade is a must-watch remake hiding in plain sight on Prime Video. Thus far, the 2020s have arguably been the best years for espionage dramas since the genre took off in the late 20th century, with acclaimed series l&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/scarlett-johansson-the-exorcist-martyrs-new-trailer/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/sharedimages/2026/12/the-exorcist-martyrs-poster-1.jpg?q=49&fit=contain&w=480&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Scarlett Johansson's 'The Exorcist: Martyrs' Debuts New Trailer, Set for 2027 Release
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Scarlett Johansson’s Very R-Rated Reboot of a 50+ Year Old Classic Officially Debuts New Trailer</div>
+      
+      
+      <div class="summary">If a horror movie has never been on your bingo card for an Oscar win, that’s probably because A-list actors rarely take them. That was true until Scarlett Johansson signed up to star in the seventh installment of The Exorcist franchise.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/lord-of-the-rings-hunt-for-gollum-anya-taylor-joy-breaking-franchise/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/04/anya-taylor-joy-at-the-paris-fashion-week.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Anya Taylor-Joy's Lord of the Rings Character Ends a 26-Year-Old Era For the Franchise
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">After years of waiting, 2027 is the year fans return to Middle-earth on the big screen. The Lord of the Rings: The Hunt for Gollum is set for release later this year, returning to author J.R.R.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/best-steamy-shows-on-hbo-max-right-now/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2025/12/heated-rivalry-hudson-williams-connor-storrie.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            5 Best Steamy Shows to Watch on HBO Max Right Now
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Fans of steamy fiction have plenty to find on HBO Max. Fortunately, the streaming service offers great options for sultry shows. These series delve into the taboos of adult life, scandals, and kink-friendly lifestyles, becoming absolute favorites for&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2359958/doctor-doom-experiment-avengers-doomsday-flashbacks-explained/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/what-doctor-doom-was-building-in-avengers-doomsdays-flashbacks-explained/l-intro-1798643387.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            What Doctor Doom Was Building In Avengers: Doomsday's Flashbacks, Explained
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">What Doctor Doom Was Building In Avengers: Doomsday's Flashbacks, Explained Spoilers for "Avengers: Doomsday" In "Avengers: Doomsday," Victor von Doom's wife and son were killed after a scientific experiment he was running malfunctioned.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://thedirect.com/article/the-rings-of-power-lord-of-the-rings-series-amazon-budget" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://images.thedirect.com/media/article_full/rings-power-prime.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">The Direct</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Amazon TV Boss Defends Massive 'Rings Of Power' Gamble To Give 'The Lord Of The Rings' Spin-off Series A $200M Budget Following Divisive Audience Response
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The Lord of the Rings: The Rings of Power has been an expensive investment for Amazon's Prime Video, but while the show hasn't always been favored by fans, the head of the streamer still feels the multi-million-dollar budget has been worthwhile.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/god-of-war-22-year-tradition-laufey-kratos/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/09/god-of-war-laufey.jpg?q=49&fit=contain&w=3840&h=1920&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            God of War Laufey Breaks a 22-Year Tradition in 2027
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: God Of War Breaks A 22-Year Tradition In 2027</div>
+      
+      
+      <div class="summary">2027 will be a new era for the God of War franchise, with Santa Monica Studio taking things in a completely different direction after wrapping up Kratos' Norse saga in Ragnarök.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/showgirls-elizabeth-berkley-streaming-prime-video-january-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2025/11/img_2025-11-13-135359.jpg?q=49&fit=crop&w=528&h=374&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Showgirls Lands New Streaming Home in 2027
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Elizabeth Berkley's (Very) R-Rated 131-Minute Cult Thriller Officially Lands New Streaming Home</div>
+      
+      
+      <div class="summary">Shortly after Elizabeth Berkley concluded her run on the hit TV series Saved by the Bell, the actress showed a very different side of herself in a film that became one of the biggest box office flops of the '90s.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/lord-of-the-rings-gandalf-wisest-quote-mercy/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2026/07/mw-new-19201080-1-2.jpg?q=49&fit=crop&w=480&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Gandalf's 'True Courage' Quote from The Hobbit: An Unexpected Journey
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: 14 Years Later, Gandalf's Most Meaningful 'Lord of the Rings' Quote Is Still the Wisest in Fantasy History</div>
+      
+      
+      <div class="summary">Gandalf the Grey is one of the best characters in The Lord of the Rings franchise. He serves as a mentor and father figure to many of the other characters and helps them on theirjourneys.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/video/monoco-expedition-33-rich-keeble-favorite-lines/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/monoco-va-s-top-voice-lines-25492b2ef9a259f0f3f0bd96991bcfea.png?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            These are Rich Keeble's favorite Monoco voice lines
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Okay, bye. By Read Story Interested in seeing more? Browse Our Content window.websiteUser = null; window.batchSize = 26; window.childBatchSize = 6; window.commentMonetizationEnabled = true; window.allowNewComments = true window.sortOrder = 'ASC'; win&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/best-hbo-thriller-shows-no-one-remembers/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2022/12/matthew-rhys-1593003580-1.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            6 Greatest HBO Thriller Shows That No One Remembers
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">From compelling dramas like Succession to hilarious comedies like Hacks, HBO is known for delivering prestige TV, with a track record of a few decades worth of hits to back it up. Their thriller shows are also just as captivating, featuring twisty mu&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/legend-of-zelda-twilight-princess-forgotten-sequel-links-crossbow-training/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2024/12/zelda-link-s-crossbow-shooting-targets.jpg?q=70&fit=crop&w=825&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Link's Crossbow Training: The Forgotten Twilight Princess Spinoff
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: The Legend Of Zelda: Twilight Princess' Odd "Sequel" Has Been All But Forgotten</div>
+      
+      
+      <div class="summary">The Legend of Zelda is often cited as a series that repeats its core mechanics (for better or worse), but you can't say the spinoffs weren't experimental.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/tom-hiddleston-loki-streaming-success-disney-plus/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/09/loki-season-2-episode-4-tom-hiddleston-1.jpeg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Loki Returns to #1 on Disney+ After Avengers: Doomsday
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Tom Hiddleston’s 12-Part Fantasy Masterpiece Officially Proves Its Worth at No. 1</div>
+      
+      
+      <div class="summary">One of Marvel's most acclaimed TV series continues to grow in streaming popularity following the release of Avengers: Doomsday. This Marvel original was included on a "must-watch" list to help fans prepare for the blockbuster, as well as a shorter li&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.looper.com/2330335/akira-kurosawa-movies-remade/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.looper.com/img/gallery/5-akira-kurosawa-movies-that-were-later-remade/l-intro-1795989421.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Looper</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            5 Akira Kurosawa Movies That Were Later Remade
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">5 Akira Kurosawa Movies That Were Later Remade Static Media Akira Kurosawa was not only one of the best directors of all time, but one of the most influential.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.bgr.com/2357234/walmart-vs-costco-which-best-buying-hisense-tvs/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://www.bgr.com/img/gallery/walmart-vs-costco-which-is-best-for-buying-hisense-tvs/l-intro-1798409543.jpg" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">BGR</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Walmart Vs. Costco: Which Is Best For Buying Hisense TVs?
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Walmart Vs. Costco: Which Is Best For Buying Hisense TVs? Wladi/Shutterstock If it's been a while since you shopped for a television, you might be surprised to see all the Hisense-branded models on store shelves.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/elite-netflix-shows-binge/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2025/07/the-crown-margaret-gown.jpg?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            8 Elite Netflix Series to Binge Right Now
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Over the last decade or so, Netflix has produced some spectacular shows that transformed what people thought was possible on the small screen.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/florence-pugh-sci-fi-epic-dune-perfect-weekend-binge/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2027/01/florence-pugh-17f41597a588b677eb77cf881abbcf2d.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Collider Readers' Top 10 Movies of 2026
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Florence Pugh’s 3-Part Sci-Fi Epic Is a 10/10 Weekend Binge</div>
+      
+      
+      <div class="summary">Since Florence Pugh’s breakout role in the haunting Midsommar, she has been the definitive talent of her generation. That was even before she was part of the generational accomplishment of Denis Villeneuve’s Dune saga.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/netflix-miniseries-with-endings-masterpieces/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/11/owen-cooper-and-stephen-graham-in-adolescence-1.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            8 Netflix Miniseries With Masterpiece-Level Endings
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The standards of a beautiful movie or TV series ending should be high. They should perhaps be as high as to match the standard of HBO’s Chernobyl’s ending. Or The Godfather trilogy’s ending. Or perhaps The Dark Knight trilogy’s ending.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/best-classic-books-turning-50-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2025/10/the-shining.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            10 Classic Books Turning 50 in 2027
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">The new year just started, and it’s already shaping up to be a banner year for new book releases in horror, sci-fi, and historical fiction.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/1995-super-nintendo-snes-classic-remake-terranigma/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2027/01/terranigma-1-9fb8f4109f5bee9ca3d05dc63c11122c.jpg?q=49&fit=crop&w=825&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Terranigma Returns on Steam January 14
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: A Beloved 1995 SNES JRPG Officially Returns January 14</div>
+      
+      
+      <div class="summary">There really has been a noticeable move towards playing older games in recent years, with players keen to experience the releases that got us to where we are.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/marvel-amazing-spider-man-peter-raelith-mj/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2026/12/amazing-spider-man-raelith-1-5a702452f6e95258c0c2d085408aaaca.png?q=49&fit=contain&w=1988&h=3056&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Amazing Spider-Man #1006 Says Goodbye to Raelith
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Marvel Says Goodbye To Peter Parker’s Newest Love Interest, And That’s A Big Mistake</div>
+      
+      
+      <div class="summary">The Amazing Spider-Man hit a neat, unique, and unprecedented stride recently when Peter Parker was flung into the depths of outer space. Here, Peter conducted tests with Dr.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://movieweb.com/the-a-team-liam-neeson-ridley-scott-streaming-free-january-2027/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.moviewebimages.com/wordpress/wp-content/uploads/2025/10/liam-neeson-and-bradley-cooper-in-the-a-team-1980s-action-remake-streaming-success-netflix.jpg?q=49&fit=contain&w=1920&h=1080&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Movieweb</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Liam Neeson's 'The A-Team' (2010) Now Streaming for Free on Tubi
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Liam Neeson & Ridley Scott's 118-Minute Reboot of an '80s Action Classic Scores New Free Streaming Home</div>
+      
+      
+      <div class="summary">Liam Neeson stars in a high-octane action movie now available on free streaming that's based on a hugely popular 1980s television series.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/mortal-kombat-2-streaming-hbo-max-prime-video/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/mcdmoko_wb046-eebebe032f2801ce7def304c11ce5a8a.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Karl Urban's R-Rated Action Fantasy Movie Now on Prime Video
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Karl Urban’s R-Rated 116-Minute Action Fantasy Officially Lands on Prime Video</div>
+      
+      
+      <div class="summary">Video game movies are having a moment. A glance at the list of 2026 releases shows titles that anyone who’s ever owned a console or walked through an arcade can recognize. Some of these films drew considerable crowds and, in some cases, really good r&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/taylor-sheridan-hates-directing-comments/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2025/12/mcdheor_ec021-1.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Taylor Sheridan Admits He “Hates” Being on His Own Sets
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Over the years, Taylor Sheridan had developed a reputation for being an exacting taskmaster who would manage every aspect of production on his hit shows. In time, however, Sheridan found that he would have to delegate responsibilities because of his &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/funniest-far-side-comics-with-cavemen/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2024/09/10-funniest-the-far-side-comics-with-cavemen.jpg?w=1200&h=675&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            The 10 Funniest The Far Side Comics with Cavemen
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Caveman jokes are fairly unheard of. It's a challenge to think of any other comedy that centers on cavemen. For years, The Far Side has always been an absurdist gem amidst a sea of less subversive, more grounded comic strips.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/star-trek-ds9-hard-time-darkest-episode/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/12/alexander-siddig-and-colm-meaney-in-star-trek-deep-space-nine-d47392b9c7ce97c9dff59e7fa983014e.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            30 Years Later, Star Trek’s Darkest Episode Remains 44 Minutes of Pure Horror
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Star Trek: Deep Space Nine produced some of the franchise's darkest episodes and story arcs. Some of the show's most effective installments stripped away physical battles and external threats, instead focusing on psychological horror.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.cbr.com/most-disappointing-2026-sci-fi-fantasy-movies-list/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.cbrimages.com/wordpress/wp-content/uploads/2026/10/klara-turns-on-in-her-box-in-klara-and-the-sun.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">CBR</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            5 Most Disappointing Sci-Fi and Fantasy Movies of 2026, Ranked
+          
+        </span>
+      </h2>
+      
+      
+      <div class="summary">Every movie year has its heartbreakers — titles that look irresistible on paper, then leave audiences wondering what happened. In 2026, hit the sci-fi and fantasy space particularly hard, from celebrated authors to daring filmmakers, a rising superhe&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://www.polygon.com/gothic-horror-movies-binge-winter/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/04/vampire-hunter-d-mier-link.jpg?w=1600&h=900&fit=crop" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Polygon</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            2026 Movie Poll: Readers Choose Their Top 10 Films
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: 5 Best Gothic Horror Movies To Binge This Winter</div>
+      
+      
+      <div class="summary">Horror as a genre has never been skin deep. Apart from the expected frights and thrills, it is also a vehicle to explore trauma, along with uncomfortable topics with the nuance they deserve. Gothic horror is a unique distillation of this idea, as it &hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://collider.com/the-big-bang-theory-nielsen-ratings-december-2026-847-million-minutes-watched/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.colliderimages.com/wordpress/wp-content/uploads/2026/12/the-big-bang-theory.jpg?q=49&fit=contain&w=2000&h=1000&dpr=2" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">Collider</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            'The Big Bang Theory' Becomes No. 1 Most-Watched Acquired Show on Streaming for Week of Nov 30-Dec 6
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: ‘The Big Bang Theory’ Officially Becomes the No. 1 Most-Watched Show on TV</div>
+      
+      
+      <div class="summary">HBO is known for taking some big swings with its series, and while the platform has developed a sterling reputation thanks to some of its finest prestige dramas, it has also branched out into other genres in recent years.</div>
+      
+    </div>
+  </div>
+</a>
+
+<a href="https://screenrant.com/ubisoft-2-games-unplayable-january-2026-confirmed/" class="article-card">
+  <div class="card-inner">
+    
+    <div class="card-thumb">
+      <img src="https://static0.srcdn.com/wordpress/wp-content/uploads/2022/04/rainbow-six-mobile-announcement-registration-now-open.jpg?q=70&fit=crop&w=825&dpr=1" alt="" loading="lazy">
+    </div>
+    
+    <div class="card-body">
+      <p class="meta">
+        <span class="site-tag">ScreenRant</span>
+        
+        &middot; 02 Jan 2027
+        
+      </p>
+      <h2>
+        <span class="clickable-title">
+          
+            Ubisoft Shutting Down Assassin's Creed: Rebellion and Rainbow Six Mobile in January
+            <span class="clickbait-badge">REWRITTEN</span>
+          
+        </span>
+      </h2>
+      
+      <div class="original-title">Original: Ubisoft Officially Making 2 Games Completely Unplayable In January</div>
+      
+      
+      <div class="summary">Ubisoft is in for a telling 2027. The studio has closed a number of its live-service games in recent years, amid a strategic shift to other IP. Recently, we had the release of Rayman Legends Retold, a fun remake of the original, bundled with an HD re&hellip;</div>
+      
+    </div>
+  </div>
+</a>
+
+</main>
+
+
+<div class="pagination">
+  
+    
+      <a href="https://clickbust.cybr.fi/page/5.html">&laquo; Newer</a>
+    
+  
+
+  
+    
+      <a href="https://clickbust.cybr.fi/">1</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/2.html">2</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/3.html">3</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/4.html">4</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/5.html">5</a>
+    
+  
+    
+      <span class="current">6</span>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/7.html">7</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/8.html">8</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/9.html">9</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/10.html">10</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/11.html">11</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/12.html">12</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/13.html">13</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/14.html">14</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/15.html">15</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/16.html">16</a>
+    
+  
+    
+      <a href="https://clickbust.cybr.fi/page/17.html">17</a>
+    
+  
+
+  
+    <a href="https://clickbust.cybr.fi/page/7.html">Older &raquo;</a>
+  
+</div>
+
+
+</div>
+
+<footer>
+  <p>Powered by <a href="https://github.com/paulkoan/clickbust">Clickbust</a> · All articles link to original sources</p>
+</footer>
+</body>
+</html>
